@@ -1,0 +1,51 @@
+{
+  "id": "7ae9950b7cae7a8c9cbdaffd5978f833",
+  "name": "CMAX.CM-100609GNBSTK",
+  "format": 1,
+  "kind": "part",
+  "standard": "general",
+  "key": "CMAX.CM-100609GNBSTK",
+  "item": {
+    "number": "CMAX.CM-100609GNBSTK",
+    "type_number": "CM-100609GNBSTK",
+    "order_number": "CM-100609GNBSTK",
+    "manufacturer": "CableMAX",
+    "supplier": "",
+    "description": "Patch cable Cat 5e F/UTP shielded, 50 ft, green, 2 x RJ45, booted, Flame Retardant PVC",
+    "note": "",
+    "top_group": "Electrical",
+    "group": "Cables",
+    "subgroup": "Patch cable",
+    "identifier": "W",
+    "price": 0,
+    "currency": "EUR",
+    "price_unit": 1,
+    "pack_quantity": 1,
+    "quantity_unit": "pcs",
+    "voltage": "",
+    "current": "",
+    "power": "",
+    "tech_data": "Category: Cat 5e\nShielding: F/UTP (FTP, foil shielded)\nLength: 50 ft\nColour: green\nConductors: 4 pairs, 26 AWG stranded copper\nJacket: Flame Retardant PVC\nConnectors: shielded RJ45 plug at both ends, 50 micron gold plated contacts, booted\nFrequency rating: 125 MHz\nWiring: T568B",
+    "certificates": "",
+    "datasheet": "",
+    "links": [
+      {
+        "kind": "ProductPage",
+        "url": "https://cablemax.com/50ft-cat5e-shielded-ftp-ethernet-network-booted-cable-green"
+      }
+    ],
+    "width": 0,
+    "height": 0,
+    "depth": 0,
+    "weight": 0,
+    "mounting": "",
+    "functions": [
+      {
+        "kind": "Generic",
+        "pins": "1 2",
+        "description": ""
+      }
+    ],
+    "accessories": []
+  }
+}

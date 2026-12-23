@@ -78,7 +78,7 @@ ghcr.io/nilres/openecraft-parts-server` (see [installation](installation.md)).
   and a file per part below `parts/`, listed in `openecraft_parts::bundled`, which the example projects use too)
   are curated starter sets of real
   manufacturer parts: `abb` (circuit breakers, RCCB, contactors, manual motor
-  starters), `beckhoff` (EtherCAT coupler and terminals), `cosmo` (stainless steel
+  starters), `assmann` (green shielded DIGITUS patch cables Cat 5e - 6A), `beckhoff` (EtherCAT coupler and terminals), `cablemax` (green shielded Cat 5e patch cables), `cosmo` (stainless steel
   heating circuit manifolds for 2 - 14 circuits and single-room control boxes RTL / TH
   for underfloor heating), `dehn` (surge protective devices type 1 - 3, for PV systems and for data lines), `gira` (System 55 socket
   outlets, switch and push button inserts, network outlet Cat.6A with rockers, covers

@@ -17,7 +17,9 @@ const FILES: &[(&str, &str, &[&str])] = include!(concat!(env!("OUT_DIR"), "/bund
 /// licences: `catalogs/logos/README.md`). Administrators replace them on their server.
 const LOGOS: &[(&str, &str)] = &[
     ("abb", include_str!("../catalogs/logos/abb.svg")),
+    ("assmann", include_str!("../catalogs/logos/assmann.svg")),
     ("beckhoff", include_str!("../catalogs/logos/beckhoff.svg")),
+    ("cablemax", include_str!("../catalogs/logos/cablemax.svg")),
     ("cosmo", include_str!("../catalogs/logos/cosmo.svg")),
     ("dehn", include_str!("../catalogs/logos/dehn.svg")),
     ("gira", include_str!("../catalogs/logos/gira.svg")),

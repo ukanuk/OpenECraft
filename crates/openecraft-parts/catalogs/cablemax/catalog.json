@@ -1,0 +1,17 @@
+{
+  "catalog": {
+    "id": "cablemax",
+    "name": "CableMAX",
+    "manufacturer": "CableMAX",
+    "version": "2026.12",
+    "licence": "Compiled by the OpenECraft contributors from public data of CableMAX",
+    "description": "Green booted shielded (FTP) Cat 5e RJ45 patch cables in all lengths of the series. CableMAX is a Coolgear brand. Curated from the manufacturer's public product pages; check against the manufacturer data before ordering.",
+    "links": [
+      {
+        "kind": "Downloads",
+        "url": "https://cablemax.com/patch-cables-cat-5e-6-6a-7-8/cat5e-cables/cat-5e-shielded-cables",
+        "title": "CableMAX Cat.5E shielded cables"
+      }
+    ]
+  }
+}

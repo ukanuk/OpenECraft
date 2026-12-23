@@ -1,0 +1,56 @@
+{
+  "id": "cbda062502631f8d6cb4ef2c3fa0fffc",
+  "name": "ASS.DK-1644-A-100-G",
+  "format": 1,
+  "kind": "part",
+  "standard": "general",
+  "key": "ASS.DK-1644-A-100-G",
+  "item": {
+    "number": "ASS.DK-1644-A-100-G",
+    "type_number": "DK-1644-A-100/G",
+    "order_number": "",
+    "manufacturer": "ASSMANN Electronic",
+    "supplier": "",
+    "description": "DIGITUS patch cable Cat 6A S/FTP, 10 m, green, 2 x RJ45, LSZH",
+    "note": "",
+    "top_group": "Electrical",
+    "group": "Cables",
+    "subgroup": "Patch cable",
+    "identifier": "W",
+    "price": 0,
+    "currency": "EUR",
+    "price_unit": 1,
+    "pack_quantity": 1,
+    "quantity_unit": "pcs",
+    "voltage": "",
+    "current": "",
+    "power": "",
+    "tech_data": "Category: Cat 6A\nShielding: S/FTP (pairs in metal foil and braid shielding)\nLength: 10 m\nColour: green\nConductors: 4 x 2 AWG 26/7, twisted pair\nConductor material: copper (Cu)\nJacket: LSZH\nConnectors: RJ45 (8P8C) plug at both ends, 1:1\nEAN: 4016032327646",
+    "certificates": "",
+    "datasheet": "",
+    "links": [
+      {
+        "kind": "ProductPage",
+        "url": "https://de.assmann.shop/en/Data-Network-Technology/Copper-Cabling/Patch-Cables/CAT-6A-S-FTP-Patch-Cable-10-m-Green.html"
+      },
+      {
+        "kind": "Datasheet",
+        "url": "https://www.assmann.com/product-pdf/4016032327646?PL=en",
+        "title": "Datasheet (assmann.com)"
+      }
+    ],
+    "width": 0,
+    "height": 0,
+    "depth": 0,
+    "weight": 0,
+    "mounting": "",
+    "functions": [
+      {
+        "kind": "Generic",
+        "pins": "1 2",
+        "description": ""
+      }
+    ],
+    "accessories": []
+  }
+}

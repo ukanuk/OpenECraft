@@ -83,7 +83,7 @@ ghcr.io/nilres/openecraft-parts-server` (véase [instalación](installation.md))
   y un archivo por artículo bajo `parts/`, listados en `openecraft_parts::bundled`, que también usan los proyectos de
   ejemplo) son conjuntos iniciales seleccionados de artículos reales de
   fabricantes: `abb` (interruptores automáticos, interruptores diferenciales, contactores,
-  guardamotores manuales), `beckhoff` (acoplador y terminales EtherCAT), `cosmo`
+  guardamotores manuales), `assmann` (latiguillos DIGITUS verdes apantallados Cat 5e - 6A), `beckhoff` (acoplador y terminales EtherCAT), `cablemax` (latiguillos verdes apantallados Cat 5e), `cosmo`
   (colectores de circuitos de calefacción de acero inoxidable para 2 - 14 circuitos y cajas
   de regulación por estancia RTL / TH para suelo radiante), `dehn` (dispositivos de protección contra sobretensiones de tipo 1 - 3, para instalaciones fotovoltaicas y para líneas de datos), `gira` (tomas de corriente
   System 55, mecanismos de interruptor y de pulsador, toma de red Cat.6A con teclas, tapas
