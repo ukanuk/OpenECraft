@@ -347,3 +347,20 @@ fn a_part_without_a_licence_gets_that_of_its_catalog() {
     fill(&mut bundle);
     assert_eq!([&bundle.parts[0].licence, &bundle.parts[1].licence], [&bundle.catalog.licence, "Its own"]);
 }
+
+#[test]
+fn green_patch_cables_have_their_source_and_data() {
+    for (id, n) in [("assmann", 15), ("cablemax", 20)] {
+        let b = load(id).unwrap();
+        assert_eq!(b.parts.len(), n, "{id}");
+        for p in &b.parts {
+            assert_eq!(p.group, "Cables", "{}", p.number);
+            assert_eq!(p.tech_value("Colour"), Some("green"), "{}", p.number);
+            assert!(p.tech_value("Length").is_some() && p.tech_value("Category").is_some() && p.tech_value("Shielding").is_some_and(|s| !s.starts_with("U/UTP")), "{}", p.number);
+            assert!(p.links.iter().any(|l| l.kind == crate::LinkKind::ProductPage && l.url.starts_with("https://")), "{}: product page", p.number);
+        }
+    }
+    let cablemax = load("cablemax").unwrap();
+    let half_foot = cablemax.parts.iter().find(|p| p.number == "CMAX.CM-100614GNBSTK").unwrap();
+    assert_eq!((half_foot.tech_value("Length"), half_foot.tech_value("Category")), (Some("0.5 ft"), Some("Cat 5e")));
+}

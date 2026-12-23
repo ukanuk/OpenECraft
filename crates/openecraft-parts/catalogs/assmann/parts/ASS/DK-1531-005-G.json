@@ -1,0 +1,56 @@
+{
+  "id": "ab5bc58dcc76daa510f800c8ccc9c699",
+  "name": "ASS.DK-1531-005-G",
+  "format": 1,
+  "kind": "part",
+  "standard": "general",
+  "key": "ASS.DK-1531-005-G",
+  "item": {
+    "number": "ASS.DK-1531-005-G",
+    "type_number": "DK-1531-005/G",
+    "order_number": "",
+    "manufacturer": "ASSMANN Electronic",
+    "supplier": "",
+    "description": "DIGITUS patch cable Cat 5e SF/UTP, 0.5 m, green, 2 x RJ45, PVC",
+    "note": "",
+    "top_group": "Electrical",
+    "group": "Cables",
+    "subgroup": "Patch cable",
+    "identifier": "W",
+    "price": 0,
+    "currency": "EUR",
+    "price_unit": 1,
+    "pack_quantity": 1,
+    "quantity_unit": "pcs",
+    "voltage": "",
+    "current": "",
+    "power": "",
+    "tech_data": "Category: Cat 5e\nShielding: SF/UTP (foil and braid shielding)\nLength: 0.5 m\nColour: green\nConductors: 4 x 2 AWG 26/7, twisted pair\nJacket: PVC\nConnectors: RJ45 (8P8C) plug at both ends, 1:1\nEAN: 4016032213727",
+    "certificates": "",
+    "datasheet": "",
+    "links": [
+      {
+        "kind": "ProductPage",
+        "url": "https://de.assmann.shop/en/Data-Network-Technology/Copper-Cabling/Patch-Cables/CAT-5e-SF-UTP-patch-cord-var-2.html"
+      },
+      {
+        "kind": "Datasheet",
+        "url": "https://www.assmann.com/product-pdf/4016032213727?PL=en",
+        "title": "Datasheet (assmann.com)"
+      }
+    ],
+    "width": 0,
+    "height": 0,
+    "depth": 0,
+    "weight": 0,
+    "mounting": "",
+    "functions": [
+      {
+        "kind": "Generic",
+        "pins": "1 2",
+        "description": ""
+      }
+    ],
+    "accessories": []
+  }
+}
