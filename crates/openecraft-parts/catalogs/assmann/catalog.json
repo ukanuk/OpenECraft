@@ -1,0 +1,17 @@
+{
+  "catalog": {
+    "id": "assmann",
+    "name": "ASSMANN Electronic",
+    "manufacturer": "ASSMANN Electronic",
+    "version": "2026.12",
+    "licence": "Compiled by the OpenECraft contributors from public data of ASSMANN Electronic",
+    "description": "Green shielded RJ45 patch cables of the DIGITUS brand in all lengths of the manufacturer's online shop: Cat 5e SF/UTP, Cat 6 S/FTP and Cat 6A S/FTP. Curated from public product pages and data sheets; check against the manufacturer data before ordering.",
+    "links": [
+      {
+        "kind": "Downloads",
+        "url": "https://www.assmann.com/",
+        "title": "ASSMANN Electronic"
+      }
+    ]
+  }
+}
