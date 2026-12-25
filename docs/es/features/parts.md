@@ -16,10 +16,12 @@ montaje (dimensiones, peso), accesorios y una **plantilla de función** por art�
 (la carpeta `parts/default/` de los datos de la aplicación en el escritorio, una carpeta
 del sistema de archivos privado en el navegador). Un número de artículo se conserva
 exactamente como se indica, incluido un `/` que los números de fabricante suelen tener
-(`TB.LNPG/M63`, `WAGO.750-306/000-005`). El archivo del artículo escribe ese `/` como
-`%2F` (`parts/TB/LNPG%2FM63.json`); el número se lee del archivo, nunca de su nombre.
-Un número no debe contener `\`, ni empezar o terminar con `/`, ni contener `//` o un
-segmento de ruta `.` o `..`. *Ajustes › Base de datos de artículos*
+(`TB.LNPG/M63`, `WAGO.750-306/000-005`, `PXC.0825670:/`,
+`PXC.SAC-4P-M12MS-M8FS SH BK/.../.`). El archivo del artículo escribe `/`, `\` y un
+punto al principio o al final como `%2F`, `%5C` y `%2E`
+(`parts/TB/LNPG%2FM63.json`); el número se lee del archivo, nunca de su nombre.
+Un número no debe estar vacío, ni contener un carácter de control, ni empezar o
+terminar con espacios. *Ajustes › Base de datos de artículos*
 lista las carpetas de artículos: una está activa, otra (un checkout de git, un recurso
 compartido) se puede añadir y activar. *Restablecer la base de datos de artículos…*
 empieza una carpeta nueva y vacía y conserva la anterior. El primer arranque de una

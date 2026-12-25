@@ -541,12 +541,8 @@ the licence or source is missing	die Lizenz oder Quelle fehlt	la licence ou la s
 the manufacturer '{}' is spelled '{}' in the other parts	der Hersteller '{}' wird in den anderen Artikeln '{}' geschrieben	le fabricant '{}' s'écrit '{}' dans les autres articles	el fabricante '{}' se escribe '{}' en los demás artículos
 the manufacturer is missing	der Hersteller fehlt	le fabricant manque	falta el fabricante
 the part number '{}' differs from '{}' only in case	die Artikelnummer '{}' unterscheidet sich von '{}' nur in der Groß- und Kleinschreibung	le numéro d'article '{}' ne diffère de '{}' que par la casse	el número de artículo '{}' solo se diferencia de '{}' en mayúsculas y minúsculas
-the part number '{}' has a path segment '.' or '..'	die Artikelnummer '{}' hat ein Pfadsegment '.' oder '..'	le numéro d'article '{}' a un segment de chemin '.' ou '..'	el número de artículo '{}' tiene un segmento de ruta '.' o '..'
-the part number '{}' has an empty path segment	die Artikelnummer '{}' hat ein leeres Pfadsegment	le numéro d'article '{}' a un segment de chemin vide	el número de artículo '{}' tiene un segmento de ruta vacío
-the part number '{}' holds a backslash	die Artikelnummer '{}' enthält einen Rückwärtsschrägstrich	le numéro d'article '{}' contient une barre oblique inverse	el número de artículo '{}' contiene una barra invertida
 the part number '{}' holds a control character	die Artikelnummer '{}' enthält ein Steuerzeichen	le numéro d'article '{}' contient un caractère de commande	el número de artículo '{}' contiene un carácter de control
 the part number '{}' is given twice	die Artikelnummer '{}' ist doppelt angegeben	le numéro d'article '{}' est donné deux fois	el número de artículo '{}' se da dos veces
-the part number '{}' starts or ends with '/'	die Artikelnummer '{}' beginnt oder endet mit '/'	le numéro d'article '{}' commence ou finit par '/'	el número de artículo '{}' empieza o termina con '/'
 the part number '{}' starts or ends with blanks	die Artikelnummer '{}' beginnt oder endet mit Leerzeichen	le numéro d'article '{}' commence ou finit par des espaces	el número de artículo '{}' empieza o termina con espacios
 the part number is missing	die Artikelnummer fehlt	le numéro d'article manque	falta el número de artículo
 the part numbers '{}' and '{}' would have the same file	die Artikelnummern '{}' und '{}' hätten dieselbe Datei	les numéros d'article '{}' et '{}' auraient le même fichier	los números de artículo '{}' y '{}' tendrían el mismo archivo
