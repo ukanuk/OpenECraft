@@ -21,6 +21,7 @@ fn bundled_catalogs_are_consistent() {
             assert!(!prefix.is_empty() && (rest == p.order_number || p.order_number.is_empty()), "{}: number is not MANUFACTURER.ORDER", p.number);
             assert!(!rest.is_empty() && !rest.contains(' '), "{}: number", p.number);
             assert!(crate::quality::number_problems(&p.number).is_empty(), "{}: number", p.number);
+            assert!(p.discrepancies.is_empty(), "{}: bundled catalogs carry no discrepancies yet", p.number);
             assert_eq!(p.manufacturer, c.manufacturer, "{}", p.number);
             assert_eq!(p.catalog, c.id, "{}", p.number);
             assert!(group_id(&p.group).is_some(), "{}: unknown group {}", p.number, p.group);
