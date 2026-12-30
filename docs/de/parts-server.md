@@ -82,7 +82,7 @@ ghcr.io/nilres/openecraft-parts-server` (siehe [Installation](installation.md)).
   `catalog.json` und eine Datei je Artikel unter `parts/`, aufgelistet in `openecraft_parts::bundled`, die auch die
   Beispielprojekte verwenden) sind kuratierte Startsätze echter
   Herstellerartikel: `abb` (Leitungsschutzschalter, FI-Schutzschalter, Schütze,
-  Motorschutzschalter), `beckhoff` (EtherCAT-Koppler und -Klemmen), `cosmo`
+  Motorschutzschalter), `assmann` (grüne geschirmte DIGITUS-Patchkabel Cat 5e - 6A), `beckhoff` (EtherCAT-Koppler und -Klemmen), `cablemax` (grüne geschirmte Cat-5e-Patchkabel), `cosmo`
   (Edelstahl-Heizkreisverteiler für 2 - 14 Kreise und Einzelraumregelboxen RTL / TH
   für Fußbodenheizung), `dehn` (Überspannungsschutzgeräte Typ 1 - 3, für PV-Anlagen und für Datenleitungen), `gira` (System-55-Steckdosen,
   Schalter- und Tastereinsätze, Netzwerkdose Cat.6A mit Wippen, Abdeckungen
