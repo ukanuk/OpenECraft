@@ -1303,6 +1303,19 @@ pub fn clamping_fits(prj: &Project, part: &str, diameter: f32) -> Option<bool> {
     part_by_number(prj, part)?.fits_clamping(diameter)
 }
 
+/// Whether a thread of `part` mates with `thread`. `None` when the part has no threads.
+pub fn thread_fits(prj: &Project, part: &str, thread: &crate::parts::Thread) -> Option<bool> {
+    part_by_number(prj, part)?.fits_thread(thread)
+}
+
+/// Whether a gland or locknut `part` mates with some hub of enclosure `enclosure`.
+/// `None` when either part has no threads or hubs.
+pub fn hub_fits(prj: &Project, part: &str, enclosure: &str) -> Option<bool> {
+    let fitting = part_by_number(prj, part)?;
+    let box_part = part_by_number(prj, enclosure)?;
+    fitting.fits_hubs_of(&box_part)
+}
+
 /// Faces an accessory can be mounted on (part data `Faces: Left, Right`); all faces
 /// without data.
 pub fn allowed_faces(part: &crate::parts::Part) -> Vec<Face> {

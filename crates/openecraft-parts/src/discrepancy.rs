@@ -99,6 +99,8 @@ pub fn part_json_keys() -> &'static BTreeSet<String> {
             discrepancies: vec![Discrepancy { field: "description".into(), reason: "r".into(), sources: vec![PartSource { value: "v".into(), ..Default::default() }] }],
             outer_diameter: crate::OuterDiameter { nominal: 1.0, ..Default::default() },
             clamping_range: vec![crate::ClampingRange { count: 1, min: 1.0, max: 2.0 }],
+            threads: vec![crate::Thread { size: "20".into(), pitch: 1.5, ..Default::default() }],
+            hubs: vec![crate::Hub { thread: crate::Thread { size: "20".into(), pitch: 1.5, gender: crate::ThreadGender::Internal, ..Default::default() }, count: 2 }],
             ..Part::default()
         };
         match serde_json::to_value(part) {

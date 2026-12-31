@@ -53,6 +53,11 @@ const PROPERTIES: &[&str] = &[
     tr_const!("Part {}: the clamping range min {} is above its max {}"),
     tr_const!("Part {}: the clamping range needs both a min and a max"),
     tr_const!("Part {}: the clamping range count {} is below 1"),
+    tr_const!("Part {}: the thread size is missing"),
+    tr_const!("Part {}: the thread pitch {} is not plausible"),
+    tr_const!("Part {}: the thread length {} is not plausible"),
+    tr_const!("Part {}: the thread pitch is missing"),
+    tr_const!("Part {}: the hub count {} is below 1"),
 ];
 
 /// The text of [`PROPERTIES`] for the text `template` of the quality gate; none for one that is not about a

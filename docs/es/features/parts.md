@@ -161,6 +161,21 @@ rápido.
   artículo antiguos y los CSV sin estos campos siguen siendo legibles; las
   importaciones pasan las líneas antiguas de los datos técnicos a los campos
   tipificados.
+- **Roscas y bocas de envolvente** (pestaña *Datos técnicos*): un prensaestopas,
+  una contratuerca o una pieza similar guarda `threads`, una lista de
+  designaciones tipificadas con norma (NPT, métrica ISO con paso, PG), tamaño,
+  paso, longitud de rosca en mm y género (interior / exterior). Una envolvente
+  guarda `hubs`, cada una una rosca más un número `count`. El editor y el CSV
+  escriben el texto canónico como `1/2" NPT`, `1/2-14 NPT`, `M20x1.5` y
+  `PG 13.5`, con género y longitud opcional (`M20x1.5 external 8 mm`). Varias
+  roscas o bocas se separan con ` | `. Un prensaestopas encaja en una boca cuando
+  coinciden norma, tamaño y paso y los géneros son complementarios (exterior en
+  interior). Un paso ausente encaja con cualquier paso de la misma norma y
+  tamaño. Columnas CSV `Threads` y `Hubs`. Los archivos de artículo antiguos y
+  los CSV sin estos campos siguen siendo legibles; las importaciones pasan las
+  líneas `Thread`, `Threads` y `Hubs` de los datos técnicos a los campos
+  tipificados. `mounting_data.hole_thread` sigue siendo el agujero de fijación
+  M3–M10 de un patrón de taladros y no se usa para emparejar prensaestopas y boca.
 - **Conjuntos**: un artículo puede constar de artículos componentes con cantidades
   (pestaña *Accesorios*, columna CSV `Components`: `NUM:2|NUM2`); la lista de materiales
   los lista bajo el conjunto (los conjuntos anidados se resuelven a cualquier profundidad,

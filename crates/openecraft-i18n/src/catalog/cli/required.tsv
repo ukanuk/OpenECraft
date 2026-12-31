@@ -603,6 +603,7 @@ the discrepancy of '{}' has more than {} sources	die Abweichung von '{}' hat meh
 the discrepancy of '{}' has no reason	die Abweichung von '{}' hat keinen Grund	l'écart de '{}' n'a pas de motif	la discrepancia de '{}' no tiene motivo
 the discrepancy of '{}' has no sources	die Abweichung von '{}' hat keine Quellen	l'écart de '{}' n'a pas de sources	la discrepancia de '{}' no tiene fuentes
 the height {} is not plausible	die Höhe {} ist nicht plausibel	la hauteur {} n'est pas plausible	el alto {} no es plausible
+the hub count {} is below 1	die Anzahl {} der Naben liegt unter 1	le nombre {} de moyeux est inférieur à 1	el número {} de bocas es inferior a 1
 the licence or source is missing	die Lizenz oder Quelle fehlt	la licence ou la source manque	falta la licencia o la fuente
 the manufacturer '{}' is spelled '{}' in the other parts	der Hersteller '{}' wird in den anderen Artikeln '{}' geschrieben	le fabricant '{}' s'écrit '{}' dans les autres articles	el fabricante '{}' se escribe '{}' en los demás artículos
 the manufacturer is missing	der Hersteller fehlt	le fabricant manque	falta el fabricante
@@ -629,6 +630,10 @@ the price {} is not plausible	der Preis {} ist nicht plausibel	le prix {} n'est 
 the retrieval date '{}' is no date (YYYY-MM-DD)	das Abrufdatum '{}' ist kein Datum (YYYY-MM-DD)	la date de consultation '{}' n'est pas une date (YYYY-MM-DD)	la fecha de consulta '{}' no es una fecha (YYYY-MM-DD)
 the source address '{}' is no web address (http, https)	die Quellenadresse '{}' ist keine Webadresse (http, https)	l'adresse de source '{}' n'est pas une adresse web (http, https)	la dirección de fuente '{}' no es una dirección web (http, https)
 the source of the discrepancy '{}' holds a control character	die Quelle der Abweichung '{}' enthält ein Steuerzeichen	la source de l'écart '{}' contient un caractère de contrôle	la fuente de la discrepancia '{}' contiene un carácter de control
+the thread length {} is not plausible	die Gewindelänge {} ist nicht plausibel	la longueur du filetage {} n'est pas plausible	la longitud de la rosca {} no es plausible
+the thread pitch is missing	die Gewindesteigung fehlt	le pas du filetage manque	falta el paso de la rosca
+the thread pitch {} is not plausible	die Gewindesteigung {} ist nicht plausibel	le pas du filetage {} n'est pas plausible	el paso de la rosca {} no es plausible
+the thread size is missing	die Gewindegröße fehlt	la taille du filetage manque	falta el tamaño de la rosca
 the type number is missing: fill in the product designation, or the order number '{}' if the manufacturer has no separate one	die Typnummer fehlt: tragen Sie die Produktbezeichnung ein oder die Bestellnummer '{}', wenn der Hersteller keine eigene hat	le numéro de type manque : indiquez la désignation du produit, ou le numéro de commande '{}' si le fabricant n'en a pas de distincte	falta el número de tipo: indique la designación del producto, o el número de pedido '{}' si el fabricante no tiene una aparte
 the type number is missing: fill in the product designation, or the order number if the manufacturer has no separate one	die Typnummer fehlt: tragen Sie die Produktbezeichnung ein oder die Bestellnummer, wenn der Hersteller keine eigene hat	le numéro de type manque : indiquez la désignation du produit, ou le numéro de commande si le fabricant n'en a pas de distincte	falta el número de tipo: indique la designación del producto, o el número de pedido si el fabricante no tiene una aparte
 the voltage '{}' needs its unit, e.g. {}	die Spannung '{}' braucht ihre Einheit, z. B. {}	la tension '{}' doit indiquer son unité, p. ex. {}	la tensión '{}' necesita su unidad, p. ej. {}

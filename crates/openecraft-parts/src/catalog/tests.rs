@@ -117,6 +117,9 @@ fn cable_glands_come_in_both_materials_and_from_a_manufacturer() {
         assert_eq!((plastic.subgroup.as_str(), metal.subgroup.as_str()), ("Cable gland", "Cable gland"));
         assert_eq!((&plastic.clamping_range, plastic.tech_value("Clamping range min")), (&metal.clamping_range, None));
         assert!(plastic.clamping_range.first().is_some_and(|r| r.min > 0.0 && r.max > r.min && r.count == 1), "{size}");
+        assert_eq!(plastic.threads.first().map(|t| t.designation()), Some(format!("{size}x1.5")));
+        assert_eq!(plastic.threads.first().map(|t| t.gender), Some(crate::ThreadGender::External));
+        assert_eq!(plastic.tech_value("Thread"), None);
         assert!(plastic.tech_value("Material").is_some_and(|m| m.contains("Polyamide")) && metal.tech_value("Material").is_some_and(|m| m.contains("nickel")), "{size}");
         // Drawn in their colours: the same shape, a different look.
         let (m1, m2) = (plastic.model_3d.as_ref().unwrap(), metal.model_3d.as_ref().unwrap());
@@ -129,6 +132,14 @@ fn cable_glands_come_in_both_materials_and_from_a_manufacturer() {
     assert_eq!(lapp.tech_value("Clamping range max"), None);
     assert!(lapp.description.contains("SKINTOP") && lapp.model_3d.is_some());
     assert_eq!(part("LAPP.53112020").tech_value("Material"), Some("Brass, nickel-plated"));
+    let enclosure = part("GEN.TS-800X2000X500");
+    assert_eq!(enclosure.hubs.len(), 1);
+    assert_eq!(enclosure.hubs[0].count, 4);
+    assert_eq!(enclosure.hubs[0].thread.designation(), "M20x1.5");
+    assert_eq!(enclosure.hubs[0].thread.gender, crate::ThreadGender::Internal);
+    assert_eq!(enclosure.tech_value("Hubs"), None);
+    assert_eq!(part("GEN.GLAND-M20").fits_hubs_of(enclosure), Some(true));
+    assert_eq!(part("GEN.GLAND-M25").fits_hubs_of(enclosure), Some(false));
 }
 
 /// Two triangles of a model in one plane, facing the same way, one over the other:

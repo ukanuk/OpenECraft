@@ -733,6 +733,46 @@ fn clamping_range_row(ui: &mut egui::Ui, part: &mut Part) {
     ui.end_row();
 }
 
+/// Threads of a gland or locknut (`M20x1.5 external | PG 13.5 internal`).
+fn threads_row(ui: &mut egui::Ui, part: &mut Part) {
+    ui.label(tr("Threads"));
+    let id = ui.make_persistent_id(("threads", &part.number));
+    let mut text = ui.data_mut(|d| d.get_temp::<String>(id)).unwrap_or_else(|| openecraft_parts::threads_text(&part.threads));
+    let ok = openecraft_parts::parse_threads_text(&text).is_some();
+    let r = ui.add(egui::TextEdit::singleline(&mut text).desired_width(f32::INFINITY).hint_text(tr("e.g. M20x1.5 external")).text_color_opt((!ok).then_some(Color32::from_rgb(220, 60, 60))));
+    if r.changed() {
+        if let Some(threads) = openecraft_parts::parse_threads_text(&text) {
+            part.threads = threads;
+        }
+    }
+    if r.has_focus() || openecraft_parts::parse_threads_text(&text).is_none() {
+        ui.data_mut(|d| d.insert_temp(id, text));
+    } else {
+        ui.data_mut(|d| d.remove::<String>(id));
+    }
+    ui.end_row();
+}
+
+/// Hubs of an enclosure (`2 x 1/2" NPT internal`).
+fn hubs_row(ui: &mut egui::Ui, part: &mut Part) {
+    ui.label(tr("Hubs"));
+    let id = ui.make_persistent_id(("hubs", &part.number));
+    let mut text = ui.data_mut(|d| d.get_temp::<String>(id)).unwrap_or_else(|| openecraft_parts::hubs_text(&part.hubs));
+    let ok = openecraft_parts::parse_hubs_text(&text).is_some();
+    let r = ui.add(egui::TextEdit::singleline(&mut text).desired_width(f32::INFINITY).hint_text(tr("e.g. 2 x 1/2\" NPT internal")).text_color_opt((!ok).then_some(Color32::from_rgb(220, 60, 60))));
+    if r.changed() {
+        if let Some(hubs) = openecraft_parts::parse_hubs_text(&text) {
+            part.hubs = hubs;
+        }
+    }
+    if r.has_focus() || openecraft_parts::parse_hubs_text(&text).is_none() {
+        ui.data_mut(|d| d.insert_temp(id, text));
+    } else {
+        ui.data_mut(|d| d.remove::<String>(id));
+    }
+    ui.end_row();
+}
+
 /// What the part editor offers of the other parts of its list.
 #[derive(Clone, Debug, Default)]
 pub struct KnownParts {
@@ -935,7 +975,7 @@ pub fn part_editor(ui: &mut egui::Ui, part: &mut Part, state: &mut EditorState, 
             }
         }
         PartTab::Technical => {
-            let moved = part.tech_data.lines().filter(|l| l.split_once(':').is_some_and(|(k, _)| openecraft_parts::CABLE_KEYS.iter().any(|c| k.trim().eq_ignore_ascii_case(c)))).count();
+            let moved = part.tech_data.lines().filter(|l| l.split_once(':').is_some_and(|(k, _)| openecraft_parts::CABLE_KEYS.iter().chain(openecraft_parts::THREAD_KEYS.iter()).any(|c| k.trim().eq_ignore_ascii_case(c)))).count();
             if moved > 0 && ui.button(tr_fmt!("Take {} values from the technical data", moved)).on_hover_text(tr("Moves lines such as Power loss: 3 W into the typed fields")).clicked() {
                 part.migrate_tech_data();
             }
@@ -947,6 +987,8 @@ pub fn part_editor(ui: &mut egui::Ui, part: &mut Part, state: &mut EditorState, 
                 num_row(ui, tr("Outer diameter min"), &mut part.outer_diameter.min, " mm");
                 num_row(ui, tr("Outer diameter max"), &mut part.outer_diameter.max, " mm");
                 clamping_range_row(ui, part);
+                threads_row(ui, part);
+                hubs_row(ui, part);
                 ui.label(tr("Technical data"));
                 ui.add(egui::TextEdit::multiline(&mut part.tech_data).desired_rows(5).desired_width(f32::INFINITY));
                 ui.end_row();

@@ -137,6 +137,19 @@ used, so a large database opens quickly.
   (nominal), `Outer diameter min`, `Outer diameter max` and `Clamping range`. Older part
   files and CSV files without these fields stay readable; imports move the old
   technical-data lines into the typed fields.
+- **Threads and enclosure hubs** (tab *Technical data*): a gland, locknut or similar
+  fitting stores `threads`, a list of typed designations with standard (NPT, ISO
+  metric with pitch, PG), size, pitch, thread length in mm and gender (internal /
+  external). An enclosure stores `hubs`, each a thread plus a `count`. The editor
+  and CSV write canonical text such as `1/2" NPT`, `1/2-14 NPT`, `M20x1.5` and
+  `PG 13.5`, with gender and optional length (`M20x1.5 external 8 mm`). Several
+  threads or hubs are separated by ` | `. A gland matches a hub when standard, size
+  and pitch agree and the genders are complementary (external into internal). A
+  missing pitch matches any pitch of the same standard and size. CSV columns
+  `Threads` and `Hubs`. Older part files and CSV files without these fields stay
+  readable; imports move the technical-data lines `Thread`, `Threads` and `Hubs`
+  into the typed fields. `mounting_data.hole_thread` stays the M3–M10 fastener
+  hole of a mounting pattern and is not used for gland or hub matching.
 - **Assemblies**: a part can consist of component parts with quantities (tab
   *Accessories*, CSV column `Components`: `NUM:2|NUM2`); the bill of materials lists
   them under the assembly (nested assemblies resolved at any depth, priced as included).

@@ -798,7 +798,7 @@ impl Part {
         if moved > 0 {
             self.tech_data = keep.join("\n");
         }
-        moved + self.migrate_cable_data()
+        moved + self.migrate_cable_data() + self.migrate_thread_data()
     }
 }
 

@@ -635,6 +635,8 @@ fn full() -> Part {
     });
     json["outer_diameter"] = serde_json::json!({ "nominal": 8.2, "min": 7.9, "max": 8.5 });
     json["clamping_range"] = serde_json::json!([{ "count": 1, "min": 4.0, "max": 8.0 }]);
+    json["threads"] = serde_json::json!([{ "standard": "metric", "size": "20", "pitch": 1.5, "gender": "external" }]);
+    json["hubs"] = serde_json::json!([{ "thread": { "standard": "npt", "size": "1/2", "pitch": 14.0, "gender": "internal" }, "count": 2 }]);
     json["mounting_data"] = serde_json::json!({
             "clearance_top": 1.0, "clearance_bottom": 1.0, "clearance_left": 1.0, "clearance_right": 1.0, "clearance_front": 1.0, "emc_clearance": 1.0, "service_space": 1.0,
             "outside": 1.0, "power_loss": 2.5, "hole_thread": "M4", "holes": [[1.0, 2.0]], "door_cutouts": cutout, "front_cutouts": cutout, "cutouts": cutout,

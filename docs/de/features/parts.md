@@ -152,6 +152,22 @@ wird, so öffnet sich auch eine große Datenbank schnell.
   (Nennmaß), `Outer diameter min`, `Outer diameter max` und `Clamping range`. Ältere Artikeldateien und
   CSV-Dateien ohne diese Felder bleiben lesbar; Importe verschieben die alten
   Zeilen der technischen Daten in die typisierten Felder.
+- **Gewinde und Gehäusenaben** (Registerkarte *Technische Daten*): eine
+  Verschraubung, Gegenmutter oder ein ähnliches Teil speichert `threads`, eine
+  Liste typisierter Bezeichnungen mit Norm (NPT, metrisches ISO-Gewinde mit
+  Steigung, PG), Größe, Steigung, Gewindelänge in mm und Geschlecht (innen /
+  außen). Ein Gehäuse speichert `hubs`, jeweils ein Gewinde plus eine Anzahl
+  `count`. Editor und CSV schreiben die kanonische Form wie `1/2" NPT`,
+  `1/2-14 NPT`, `M20x1.5` und `PG 13.5`, mit Geschlecht und optionaler Länge
+  (`M20x1.5 external 8 mm`). Mehrere Gewinde oder Naben stehen durch ` | `
+  getrennt. Eine Verschraubung passt zu einer Nabe, wenn Norm, Größe und
+  Steigung übereinstimmen und die Geschlechter komplementär sind (außen in
+  innen). Eine fehlende Steigung passt zu jeder Steigung derselben Norm und
+  Größe. CSV-Spalten `Threads` und `Hubs`. Ältere Artikeldateien und
+  CSV-Dateien ohne diese Felder bleiben lesbar; Importe verschieben die Zeilen
+  `Thread`, `Threads` und `Hubs` der technischen Daten in die typisierten
+  Felder. `mounting_data.hole_thread` bleibt das Befestigungsloch M3–M10 eines
+  Bohrbilds und dient nicht dem Abgleich von Verschraubung und Nabe.
 - **Baugruppen**: Ein Artikel kann aus Komponentenartikeln mit Mengen bestehen
   (Registerkarte *Zubehör*, CSV-Spalte `Components`: `NUM:2|NUM2`); die Stückliste führt
   sie unter der Baugruppe auf (verschachtelte Baugruppen in jeder Tiefe aufgelöst, im Preis
