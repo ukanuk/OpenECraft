@@ -1309,8 +1309,9 @@ préservent les règles et les propriétés différentes.
 
 `apply_cable_part` (`cable`, `part`) applique un article du projet ou du catalogue intégré à
 un câble existant. Il utilise la même opération que l'éditeur, y compris le type, les noms
-d'âmes fournis et la section, et `Outer diameter` des caractéristiques techniques en
-millimètres. Des diamètres manquants ou invalides remettent la valeur forcée à zéro, de
+d'âmes fournis et la section, et le diamètre extérieur typé (ou `Outer diameter` des
+caractéristiques techniques) en millimètres. Des diamètres manquants ou invalides
+remettent la valeur forcée à zéro, de
 sorte que le cheminement utilise son estimation. Il renvoie les champs de câble configurés
 et `diameter_mm` (zéro signifie estimé), et rejette les noms de câble ou d'article inconnus
 sans changer l'état.

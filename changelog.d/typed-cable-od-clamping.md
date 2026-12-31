@@ -1,0 +1,1 @@
+- **Typed cable diameter and clamping range:** cable parts store a nominal outer diameter with an optional plus/minus tolerance, and glands and clamps store a min/max clamping range, instead of only untyped technical-data lines. The gland fit check and cable-part selection use the typed values and still read the old keys.

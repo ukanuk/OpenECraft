@@ -126,6 +126,20 @@ rápido.
   JSON las llevan; la columna CSV `Discrepancies` las guarda como un arreglo JSON.
   Los archivos de catálogo antiguos y los CSV sin `discrepancies` siguen siendo
   legibles.
+- **Diámetro exterior del cable y rango de sujeción** (pestaña *Datos técnicos*): un
+  artículo de cable guarda `outer_diameter` como medida nominal con una tolerancia
+  más / menos opcional en mm (`8.2` con `plus` `0.3`); un prensaestopas o una
+  abrazadera guarda `clamping_range` como `min` y `max` en mm. Los campos del editor
+  están en milímetros; las celdas CSV y las líneas antiguas de los datos técnicos
+  aceptan mm, cm, m, km, in o ft; un número sin unidad está en mm. Al elegir
+  un artículo de cable se copia el nominal tipificado (o la línea antigua
+  `Outer diameter` de los datos técnicos) al cable del proyecto. La comprobación de
+  ajuste del prensaestopas usa el rango de sujeción tipificado y recurre a
+  `Clamping range min` / `max` de los datos técnicos. Columnas CSV `Outer diameter`,
+  `Outer diameter plus`, `Outer diameter minus`, `Clamping range min` y
+  `Clamping range max`. Los archivos de artículo antiguos y los CSV sin estos campos
+  siguen siendo legibles; las importaciones pasan las líneas antiguas de los datos
+  técnicos a los campos tipificados.
 - **Conjuntos**: un artículo puede constar de artículos componentes con cantidades
   (pestaña *Accesorios*, columna CSV `Components`: `NUM:2|NUM2`); la lista de materiales
   los lista bajo el conjunto (los conjuntos anidados se resuelven a cualquier profundidad,

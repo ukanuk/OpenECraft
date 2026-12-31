@@ -109,7 +109,7 @@ pub fn to_csv(parts: &[Part]) -> String {
     if function_symbols {
         out.push_str(";Function symbols");
     }
-    out.push_str(";Discrepancies");
+    out.push_str(";Discrepancies;Outer diameter;Outer diameter plus;Outer diameter minus;Clamping range min;Clamping range max");
     out.push('\n');
     for p in parts {
         let functions = p
@@ -168,7 +168,8 @@ pub fn to_csv(parts: &[Part]) -> String {
         let numbers = [&p.erp_number, &p.pdm_number].into_iter().filter(|_| system_numbers).cloned();
         let symbols = function_symbols.then(|| function_symbols_cell(&p.functions));
         let discrepancies = [discrepancies_cell(&p.discrepancies)];
-        out.push_str(&row.into_iter().chain(typed).chain(components).chain(numbers).chain(symbols).chain(discrepancies).map(|c| csv_escape(&c)).collect::<Vec<_>>().join(";"));
+        let cable = [p.outer_diameter.nominal, p.outer_diameter.plus, p.outer_diameter.minus, p.clamping_range.min, p.clamping_range.max].map(|v| if v == 0.0 { String::new() } else { v.to_string() });
+        out.push_str(&row.into_iter().chain(typed).chain(components).chain(numbers).chain(symbols).chain(discrepancies).chain(cable).map(|c| csv_escape(&c)).collect::<Vec<_>>().join(";"));
         out.push('\n');
     }
     out
@@ -233,6 +234,7 @@ pub fn from_csv(text: &str) -> Result<Vec<Part>, String> {
     let localized_cols = [col("Descriptions"), col("Notes"), col("Prices"), col("Variant rule")];
     let number_cols = [col("ERP number"), col("PDM number")];
     let discrepancies_col = col("Discrepancies");
+    let cable_cols = [col("Outer diameter"), col("Outer diameter plus"), col("Outer diameter minus"), col("Clamping range min"), col("Clamping range max")];
     let symbols_col = col("Function symbols");
     let variant_cols = [col("Required accessories"), col("Variant of"), col("Variant")];
     let mut parts = Vec::new();
@@ -336,6 +338,12 @@ pub fn from_csv(text: &str) -> Result<Vec<Part>, String> {
             }
             if let Some(c) = discrepancies_col {
                 part.discrepancies = discrepancies_from_text(&part.number, r.get(c).map(|s| s.as_str()).unwrap_or_default())?;
+            }
+            let mm = |c: Option<usize>| c.and_then(|c| r.get(c)).map(|s| s.trim()).filter(|s| !s.is_empty()).and_then(crate::length_mm).filter(|v| v.is_finite()).unwrap_or(0.0);
+            let [nominal, plus, minus, clamp_min, clamp_max] = cable_cols.map(mm);
+            if cable_cols.iter().any(Option::is_some) {
+                part.outer_diameter = crate::OuterDiameter { nominal, plus, minus };
+                part.clamping_range = crate::ClampingRange { min: clamp_min, max: clamp_max };
             }
             // A required accessory is an accessory too; a variant with no accessories of its own
             // takes them from its base, which has to list them.

@@ -118,6 +118,20 @@ wird, so öffnet sich auch eine große Datenbank schnell.
   JSON-Artikeldateien tragen sie; die CSV-Spalte `Discrepancies` hält sie als
   JSON-Array. Ältere Katalogdateien und CSV-Dateien ohne `discrepancies` bleiben
   lesbar.
+- **Kabelaußendurchmesser und Klemmbereich** (Registerkarte *Technische Daten*): ein
+  Kabelartikel speichert `outer_diameter` als Nennmaß mit optionaler Plus-/Minus-
+  Toleranz in mm (`8.2` mit `plus` `0.3`); eine Verschraubung oder Schelle speichert
+  `clamping_range` als `min` und `max` in mm. Die Felder im Editor sind Millimeter;
+  CSV-Zellen und die älteren Zeilen der technischen Daten nehmen mm, cm, m, km, in
+  oder ft an; eine Zahl ohne Einheit ist in mm. Das Auswählen eines
+  Kabelartikels übernimmt das typisierte Nennmaß (oder die ältere Zeile
+  `Outer diameter` der technischen Daten) auf das Projektkabel. Die Prüfung, ob eine
+  Verschraubung passt, nimmt den typisierten Klemmbereich und fällt auf
+  `Clamping range min` / `max` in den technischen Daten zurück. CSV-Spalten
+  `Outer diameter`, `Outer diameter plus`, `Outer diameter minus`,
+  `Clamping range min` und `Clamping range max`. Ältere Artikeldateien und
+  CSV-Dateien ohne diese Felder bleiben lesbar; Importe verschieben die alten
+  Zeilen der technischen Daten in die typisierten Felder.
 - **Baugruppen**: Ein Artikel kann aus Komponentenartikeln mit Mengen bestehen
   (Registerkarte *Zubehör*, CSV-Spalte `Components`: `NUM:2|NUM2`); die Stückliste führt
   sie unter der Baugruppe auf (verschachtelte Baugruppen in jeder Tiefe aufgelöst, im Preis

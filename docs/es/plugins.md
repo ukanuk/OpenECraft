@@ -1307,8 +1307,9 @@ las políticas y propiedades distintas.
 
 `apply_cable_part` (`cable`, `part`) aplica un artículo del proyecto o del catálogo
 integrado a un cable existente. Usa la misma operación que el editor, incluidos el tipo,
-los nombres de núcleo suministrados y la sección, y `Outer diameter` de los datos técnicos
-en milímetros. Los diámetros que faltan o no son válidos restablecen a cero el valor
+los nombres de núcleo suministrados y la sección, y el diámetro exterior tipificado (o
+`Outer diameter` de los datos técnicos) en milímetros. Los diámetros que faltan o no
+son válidos restablecen a cero el valor
 forzado, de modo que el tendido usa su estimación. Devuelve los campos de cable
 configurados y `diameter_mm` (cero significa estimado), y rechaza los nombres de cable o de
 artículo desconocidos sin cambiar el estado.

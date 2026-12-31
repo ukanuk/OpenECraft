@@ -106,6 +106,18 @@ used, so a large database opens quickly.
   the parts server's web page show them under the links. JSON part files carry them;
   CSV column `Discrepancies` holds them as a JSON array. Older catalog files and CSV
   files without `discrepancies` stay readable.
+- **Cable outer diameter and clamping range** (tab *Technical data*): a cable part
+  stores `outer_diameter` as a nominal size with an optional plus / minus tolerance
+  in mm (`8.2` with `plus` `0.3`); a gland or clamp stores `clamping_range` as
+  `min` and `max` in mm. The editor fields are millimetres; CSV cells and the older
+  technical-data lines accept mm, cm, m, km, in or ft, and a number without a unit
+  is in mm. Selecting a cable part copies the typed nominal
+  (or the older technical-data line `Outer diameter`) onto the project cable. The
+  gland fit check uses the typed clamping range and falls back to `Clamping range min`
+  / `max` in the technical data. CSV columns `Outer diameter`, `Outer diameter plus`,
+  `Outer diameter minus`, `Clamping range min` and `Clamping range max`. Older part
+  files and CSV files without these fields stay readable; imports move the old
+  technical-data lines into the typed fields.
 - **Assemblies**: a part can consist of component parts with quantities (tab
   *Accessories*, CSV column `Components`: `NUM:2|NUM2`); the bill of materials lists
   them under the assembly (nested assemblies resolved at any depth, priced as included).

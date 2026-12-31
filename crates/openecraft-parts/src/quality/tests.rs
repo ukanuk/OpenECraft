@@ -476,3 +476,19 @@ fn discrepancy_texts_are_listed() {
         assert!(TEXTS.contains(&text), "{text}");
     }
 }
+
+#[test]
+fn cable_dimensions_are_checked() {
+    let ok = Part { outer_diameter: crate::OuterDiameter { nominal: 8.2, plus: 0.3, minus: 0.2 }, clamping_range: crate::ClampingRange { min: 4.0, max: 8.0 }, ..good() };
+    assert_eq!(problems(&ok, &[], true), Vec::<String>::new());
+    one(Part { outer_diameter: crate::OuterDiameter { nominal: -1.0, ..Default::default() }, ..good() }, "outer diameter");
+    one(Part { clamping_range: crate::ClampingRange { min: 9.0, max: 4.0 }, ..good() }, "above its max");
+    one(Part { clamping_range: crate::ClampingRange { min: 4.0, max: 0.0 }, ..good() }, "both a min and a max");
+    one(Part { outer_diameter: crate::OuterDiameter { nominal: 8.0, plus: 0.0, minus: 9.0 }, ..good() }, "tolerance band");
+    let warn = Part { outer_diameter: crate::OuterDiameter { plus: 0.3, ..Default::default() }, ..good() };
+    assert_eq!(problems(&warn, &[], true), Vec::<String>::new());
+    assert!(warnings(&warn).iter().any(|w| w.contains("without a nominal")), "{:?}", warnings(&warn));
+    for text in [OUTER_DIAMETER, OUTER_PLUS, OUTER_MINUS, OUTER_BAND, OUTER_TOLERANCE, CLAMP_MIN, CLAMP_MAX, CLAMP_ORDER, CLAMP_INCOMPLETE] {
+        assert!(TEXTS.contains(&text), "{text}");
+    }
+}

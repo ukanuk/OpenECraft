@@ -675,6 +675,17 @@
                 "certificates": {
                   "type": "string"
                 },
+                "clamping_range": {
+                  "properties": {
+                    "max": {
+                      "type": "number"
+                    },
+                    "min": {
+                      "type": "number"
+                    }
+                  },
+                  "type": "object"
+                },
                 "currency": {
                   "type": "string"
                 },

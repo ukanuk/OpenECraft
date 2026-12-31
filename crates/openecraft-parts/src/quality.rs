@@ -96,6 +96,15 @@ pub const TEXTS: &[&str] = &[
     BLANKS,
     CURRENT_POWER,
     ACCESSORY_HOLDS,
+    OUTER_DIAMETER,
+    OUTER_PLUS,
+    OUTER_MINUS,
+    OUTER_BAND,
+    OUTER_TOLERANCE,
+    CLAMP_MIN,
+    CLAMP_MAX,
+    CLAMP_ORDER,
+    CLAMP_INCOMPLETE,
 ];
 const MISSING_NUMBER: &str = "the part number is missing";
 const MISSING_DESCRIPTION: &str = "the description is missing";
@@ -143,6 +152,15 @@ const BLANKS: &str = "the part number '{}' starts or ends with blanks";
 const CURRENT_POWER: &str = "the current '{}' is far above power over voltage (about {} A): an inrush current?";
 
 const ACCESSORY_HOLDS: &str = "the part is an accessory and cannot have accessories of its own";
+const OUTER_DIAMETER: &str = "the outer diameter {} is not plausible";
+const OUTER_PLUS: &str = "the outer diameter plus tolerance {} is not plausible";
+const OUTER_MINUS: &str = "the outer diameter minus tolerance {} is not plausible";
+const OUTER_BAND: &str = "the outer diameter {} is outside its tolerance band {}–{}";
+const OUTER_TOLERANCE: &str = "the outer diameter tolerance is given without a nominal diameter";
+const CLAMP_MIN: &str = "the clamping range min {} is not plausible";
+const CLAMP_MAX: &str = "the clamping range max {} is not plausible";
+const CLAMP_ORDER: &str = "the clamping range min {} is above its max {}";
+const CLAMP_INCOMPLETE: &str = "the clamping range needs both a min and a max";
 
 /// One finding of [`check_parts`]: its text in English and, to translate it where it is shown,
 /// the text without its values and the values.
@@ -217,6 +235,7 @@ pub fn check_parts(parts: &[Part], shared: bool) -> Vec<(usize, Finding)> {
             out.push((i, Finding::new(Severity::Warning, "accessory", ACCESSORY_HOLDS, Vec::new())));
         }
         out.extend(discrepancy_warnings(part).into_iter().map(|(text, args)| (i, Finding::new(Severity::Warning, "part", text, args))));
+        out.extend(cable_warnings(part).into_iter().map(|(text, args)| (i, Finding::new(Severity::Warning, "part", text, args))));
     }
     out
 }
@@ -248,6 +267,7 @@ pub fn warnings(part: &Part) -> Vec<String> {
         .map(|args| fill(CURRENT_POWER, &args))
         .into_iter()
         .chain(discrepancy_warnings(part).into_iter().map(|(text, args)| fill(text, &args)))
+        .chain(cable_warnings(part).into_iter().map(|(text, args)| fill(text, &args)))
         .collect()
 }
 
@@ -382,7 +402,59 @@ fn texts(part: &Part, manufacturers: &[String], shared: bool) -> Vec<(&'static s
         }
     }
     out.extend(discrepancy_problems(part));
+    out.extend(cable_problems(part));
     out
+}
+
+/// Whether `value` is a finite millimetre size the gate accepts (0 = not given).
+fn plausible_mm(value: f32) -> bool {
+    value.is_finite() && (0.0..=MAX_SIZE).contains(&value)
+}
+
+/// Errors of the typed outer diameter and clamping range of `part`.
+fn cable_problems(part: &Part) -> Vec<(&'static str, Vec<String>)> {
+    let mut out = Vec::new();
+    let d = part.outer_diameter;
+    if !d.is_empty() {
+        for (text, value) in [(OUTER_DIAMETER, d.nominal), (OUTER_PLUS, d.plus), (OUTER_MINUS, d.minus)] {
+            if !plausible_mm(value) {
+                out.push((text, vec![value.to_string()]));
+            }
+        }
+        if plausible_mm(d.nominal) && plausible_mm(d.plus) && plausible_mm(d.minus) && d.nominal > 0.0 {
+            let (min, max) = (d.min(), d.max());
+            if d.nominal < min || d.nominal > max || min < 0.0 {
+                out.push((OUTER_BAND, vec![d.nominal.to_string(), min.to_string(), max.to_string()]));
+            }
+        }
+    }
+    let r = part.clamping_range;
+    if !r.is_empty() {
+        if !plausible_mm(r.min) {
+            out.push((CLAMP_MIN, vec![r.min.to_string()]));
+        }
+        if !plausible_mm(r.max) {
+            out.push((CLAMP_MAX, vec![r.max.to_string()]));
+        }
+        if plausible_mm(r.min) && plausible_mm(r.max) {
+            if r.min == 0.0 || r.max == 0.0 {
+                out.push((CLAMP_INCOMPLETE, Vec::new()));
+            } else if r.min > r.max {
+                out.push((CLAMP_ORDER, vec![r.min.to_string(), r.max.to_string()]));
+            }
+        }
+    }
+    out
+}
+
+/// Warnings of the typed cable fields: a tolerance without a nominal diameter.
+fn cable_warnings(part: &Part) -> Vec<(&'static str, Vec<String>)> {
+    let d = part.outer_diameter;
+    if d.nominal == 0.0 && (d.plus != 0.0 || d.minus != 0.0) {
+        vec![(OUTER_TOLERANCE, Vec::new())]
+    } else {
+        Vec::new()
+    }
 }
 
 /// Errors of the [`crate::Discrepancy`] list of `part`.

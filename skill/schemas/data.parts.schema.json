@@ -21,6 +21,17 @@
         "certificates": {
           "type": "string"
         },
+        "clamping_range": {
+          "properties": {
+            "max": {
+              "type": "number"
+            },
+            "min": {
+              "type": "number"
+            }
+          },
+          "type": "object"
+        },
         "connection_points": {
           "items": {
             "properties": {
@@ -424,6 +435,17 @@
           },
           "certificates": {
             "type": "string"
+          },
+          "clamping_range": {
+            "properties": {
+              "max": {
+                "type": "number"
+              },
+              "min": {
+                "type": "number"
+              }
+            },
+            "type": "object"
           },
           "connection_points": {
             "items": {

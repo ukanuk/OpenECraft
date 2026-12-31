@@ -126,6 +126,20 @@ l'article est affiché, modifié ou utilisé, si bien qu'une grande base s'ouvre
   fichiers d'article JSON les portent ; la colonne CSV `Discrepancies` les tient
   comme un tableau JSON. Les anciens fichiers de catalogue et les fichiers CSV
   sans `discrepancies` restent lisibles.
+- **Diamètre extérieur de câble et plage de serrage** (onglet *Caractéristiques
+  techniques*) : un article de câble enregistre `outer_diameter` comme cote nominale
+  avec une tolérance plus / moins facultative en mm (`8.2` avec `plus` `0.3`) ; un
+  presse-étoupe ou un collier enregistre `clamping_range` comme `min` et `max` en mm.
+  Les champs de l'éditeur sont en millimètres ; les cellules CSV et les anciennes
+  lignes des caractéristiques techniques acceptent mm, cm, m, km, in ou ft ; un
+  nombre sans unité est en mm. Choisir un article de câble copie la cote nominale typée (ou l'ancienne
+  ligne `Outer diameter` des caractéristiques techniques) sur le câble du projet. Le
+  contrôle d'ajustement du presse-étoupe utilise la plage de serrage typée et se
+  rabat sur `Clamping range min` / `max` des caractéristiques techniques. Colonnes
+  CSV `Outer diameter`, `Outer diameter plus`, `Outer diameter minus`,
+  `Clamping range min` et `Clamping range max`. Les anciens fichiers d'article et
+  fichiers CSV sans ces champs restent lisibles ; les imports déplacent les anciennes
+  lignes des caractéristiques techniques vers les champs typés.
 - **Ensembles** : un article peut se composer d'articles composants avec des quantités
   (onglet *Accessoires*, colonne CSV `Components` : `NUM:2|NUM2`) ; la nomenclature les
   liste sous l'ensemble (ensembles imbriqués résolus à toute profondeur, prix considéré

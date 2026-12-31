@@ -915,10 +915,19 @@ pub fn part_editor(ui: &mut egui::Ui, part: &mut Part, state: &mut EditorState, 
             }
         }
         PartTab::Technical => {
+            let moved = part.tech_data.lines().filter(|l| l.split_once(':').is_some_and(|(k, _)| openecraft_parts::CABLE_KEYS.iter().any(|c| k.trim().eq_ignore_ascii_case(c)))).count();
+            if moved > 0 && ui.button(tr_fmt!("Take {} values from the technical data", moved)).on_hover_text(tr("Moves lines such as Power loss: 3 W into the typed fields")).clicked() {
+                part.migrate_tech_data();
+            }
             egui::Grid::new("pt").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
                 text_row(ui, tr("Voltage"), &mut part.voltage);
                 text_row(ui, tr("Current"), &mut part.current);
                 text_row(ui, tr("Power"), &mut part.power);
+                num_row(ui, tr("Outer diameter"), &mut part.outer_diameter.nominal, " mm");
+                num_row(ui, tr("Outer diameter plus"), &mut part.outer_diameter.plus, " mm");
+                num_row(ui, tr("Outer diameter minus"), &mut part.outer_diameter.minus, " mm");
+                num_row(ui, tr("Clamping range min"), &mut part.clamping_range.min, " mm");
+                num_row(ui, tr("Clamping range max"), &mut part.clamping_range.max, " mm");
                 ui.label(tr("Technical data"));
                 ui.add(egui::TextEdit::multiline(&mut part.tech_data).desired_rows(5).desired_width(f32::INFINITY));
                 ui.end_row();

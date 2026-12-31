@@ -23,7 +23,7 @@ pub fn material(prj: &Project) -> Vec<(String, f32, Vec<String>)> {
     m.into_iter().map(|(k, (q, u))| (k, q, u)).collect()
 }
 
-/// Clamping range of a part in mm (technical data "Clamping range min" / "max").
+/// Clamping range of a part in mm (typed field, otherwise technical data "Clamping range min" / "max").
 pub fn clamping_range(prj: &Project, part: &str) -> Option<(f32, f32)> {
     crate::panel::clamping_range(prj, part)
 }

@@ -81,7 +81,7 @@ fn connection_points_in_csv() {
     ];
     let csv = to_csv(std::slice::from_ref(&part));
     let header = csv.lines().next().unwrap();
-    assert!(header.contains(";Connection points;Catalog;Lifecycle;Successor;Clearance top;") && header.ends_with(";Terminal type;Wall mounting;Floor mounting;Restricted areas;Mounting points;Components;Accessory;Accessory mounting;Fits;Links;Required accessories;Variant of;Variant;Archive links;Accessory list;Descriptions;Notes;Prices;Variant rule;Discrepancies"));
+    assert!(header.contains(";Connection points;Catalog;Lifecycle;Successor;Clearance top;") && header.ends_with(";Terminal type;Wall mounting;Floor mounting;Restricted areas;Mounting points;Components;Accessory;Accessory mounting;Fits;Links;Required accessories;Variant of;Variant;Archive links;Accessory list;Descriptions;Notes;Prices;Variant rule;Discrepancies;Outer diameter;Outer diameter plus;Outer diameter minus;Clamping range min;Clamping range max"));
     assert!(csv.contains("A1:5.5/0/60/up|14:40/74/55.25/down"));
     assert_eq!(from_csv(&csv).unwrap()[0].connection_points, part.connection_points);
     // Files without the column (older exports) have no points.
@@ -156,7 +156,7 @@ fn discrepancies_round_trip_in_csv() {
         ..Default::default()
     };
     let csv = to_csv(std::slice::from_ref(&part));
-    assert!(csv.lines().next().unwrap().ends_with(";Discrepancies"), "{csv}");
+    assert!(csv.lines().next().unwrap().ends_with(";Discrepancies;Outer diameter;Outer diameter plus;Outer diameter minus;Clamping range min;Clamping range max"), "{csv}");
     assert!(csv.contains("description") && csv.contains("NEMA 5-20R"), "{csv}");
     assert_eq!(from_csv(&csv).unwrap()[0].discrepancies, part.discrepancies);
 }
@@ -323,6 +323,21 @@ fn a_slash_in_the_part_number_is_kept_in_csv() {
     let back = from_csv(&csv).unwrap();
     assert_eq!(back[0].number, "WAGO.750-306/000-005");
     assert_eq!(back[0].accessories, ["TB.LNPG/M63"]);
+}
+
+#[test]
+fn cable_dimensions_round_trip_in_csv() {
+    let part = Part { number: "OWN.CBL".into(), outer_diameter: crate::OuterDiameter { nominal: 8.2, plus: 0.3, minus: 0.2 }, clamping_range: crate::ClampingRange { min: 4.0, max: 8.0 }, ..Default::default() };
+    let csv = to_csv(std::slice::from_ref(&part));
+    assert!(csv.lines().next().unwrap().ends_with(";Outer diameter;Outer diameter plus;Outer diameter minus;Clamping range min;Clamping range max"), "{csv}");
+    let back = from_csv(&csv).unwrap();
+    assert_eq!((back[0].outer_diameter, back[0].clamping_range), (part.outer_diameter, part.clamping_range));
+    // Inch input is stored in mm; files without the columns stay empty.
+    let inch = from_csv("Part number;Outer diameter;Clamping range min;Clamping range max\nOWN.IN;0.25 in;0.16 in;0.31 in\n").unwrap();
+    assert!((inch[0].outer_diameter.nominal - 6.35).abs() < 1e-4);
+    assert!((inch[0].clamping_range.min - 4.064).abs() < 1e-3 && (inch[0].clamping_range.max - 7.874).abs() < 1e-3);
+    let old = from_csv("Part number;Description\nOWN.OLD;Gland\n").unwrap();
+    assert!(old[0].outer_diameter.is_empty() && old[0].clamping_range.is_empty());
 }
 
 #[test]

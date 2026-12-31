@@ -199,6 +199,20 @@ fn accessories_material_glands_and_shields() {
 }
 
 #[test]
+fn a_gland_fit_check_prefers_the_typed_clamping_range_and_falls_back() {
+    let (mut prj, _, _) = plant();
+    prj.cables[0].diameter = 10.0;
+    prj.parts.push(crate::parts::Part { number: "OWN.GLAND".into(), clamping_range: crate::parts::ClampingRange { min: 12.0, max: 16.0 }, tech_data: "Clamping range min: 4\nClamping range max: 8".into(), ..Default::default() });
+    prj.parts.push(crate::parts::Part { number: "OWN.OLD".into(), tech_data: "Clamping range min: 9\nClamping range max: 11".into(), ..Default::default() });
+    assert_eq!(accessories::clamping_range(&prj, "OWN.GLAND"), Some((12.0, 16.0)));
+    assert_eq!(accessories::clamping_range(&prj, "OWN.OLD"), Some((9.0, 11.0)));
+    prj.field.accessories.push(Accessory { id: 1, cable: "-W1".into(), kind: AccessoryKind::Gland, part: "OWN.GLAND".into(), count: 1, ..Default::default() });
+    assert!(planned(&prj).issues.iter().any(|i| i.message().contains("clamping range")), "10 mm is outside the typed 12–16 mm range");
+    prj.parts.iter_mut().find(|p| p.number == "OWN.GLAND").unwrap().clamping_range = crate::parts::ClampingRange { min: 8.0, max: 12.0 };
+    assert!(!planned(&prj).issues.iter().any(|i| i.message().contains("clamping range")));
+}
+
+#[test]
 fn renames_and_removal_keep_references() {
     let (mut prj, n, s) = plant();
     prj.field.route_mut("-W1").via.push(n[3]);

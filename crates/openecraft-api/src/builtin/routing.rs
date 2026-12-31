@@ -1842,7 +1842,7 @@ fn list_cable_parts(prj: &Project, _a: &Args) -> Result<Value, String> {
     let choices:Vec<Value>=openecraft_core::parts::group_choices(&prj.parts,None,"Cables").into_iter().map(|part|json!({
         "number":part.number,"type_number":part.type_number,"description":part.description,"manufacturer":part.manufacturer,
         "cores":part.tech_value("Cores"),"cross_section":part.tech_value("Cross-section"),
-        "diameter_mm":part.dimension_mm("Outer diameter").filter(|d|*d>0.0),
+        "diameter_mm":part.outer_diameter_mm(),
     })).collect();
     Ok(json!(choices))
 }
