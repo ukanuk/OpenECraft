@@ -713,7 +713,7 @@ fn num_row(ui: &mut egui::Ui, label: &str, value: &mut f32, suffix: &str) {
     ui.end_row();
 }
 
-/// Clamping openings in the manufacturer notation (`2 x 2 - 2 mm, 4 x 6 - 6 mm`).
+/// Clamping openings in the manufacturer notation (`2 x 2 - 2 mm | 4 x 6 - 6 mm`).
 fn clamping_range_row(ui: &mut egui::Ui, part: &mut Part) {
     ui.label(tr("Clamping range"));
     let id = ui.make_persistent_id(("clamping_range", &part.number));

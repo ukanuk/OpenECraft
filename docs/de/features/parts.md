@@ -130,11 +130,12 @@ wird, so öffnet sich auch eine große Datenbank schnell.
   [KT 4|6 gy, Art.-Nr. 39932](https://www.icotek.com/en-us/products/cable-grommets/kt-multi-gy-39932)
   (vier Kabel mit 6 mm); `1 x 10 - 11 mm` ist
   [KT 10 gy, Art.-Nr. 41210](https://www.icotek.com/en-us/products/cable-grommets/kt-gy-41210)
-  (ein Kabel mit 10 bis 11 mm); `1 x 1 - 9.5 mm, 4 x 1 - 14.5 mm` ist icotek
+  (ein Kabel mit 10 bis 11 mm); `1 x 1 - 9.5 mm | 4 x 1 - 14.5 mm` ist icotek
   [KT-DT 5, Art.-Nr. 41540](https://www.icotek.com/en/products/cable-grommets/kt-dt-41540)
   (ein Kabel mit 1 bis 9,5 mm und vier Kabel mit 1 bis 14,5 mm); `4 x 6.5 - 9.0 mm` ist der
-  Lapp [SKINTOP DIX-M automation 53611008](https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-gland-accessories-metric/multiple-sealing-insertsdust-protection/skintop-dix-m-automation.html)
-  Mehrfachdichteinsatz (vier Kabel mit 6,5 bis 9,0 mm). Mehrere Öffnungen einer Mehrfachtülle stehen durch Kommas getrennt. Die
+  Lapp [SKINTOP DIX-M CUT 53611008](https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-gland-accessories-metric/multiple-sealing-insertsdust-protection/skintop-dix-m-automation.html)
+  Mehrfachdichteinsatz (vier Kabel mit 6,5 bis 9,0 mm). Mehrere Öffnungen einer Mehrfachtülle stehen durch ` | ` getrennt. Ein Komma ist ein
+  Dezimalkomma (`4 x 6,5 - 9 mm`). Die
   Felder im Editor sind Millimeter; CSV-Zellen und die älteren Zeilen der
   technischen Daten nehmen mm, cm, m, km, in oder ft an; eine Zahl ohne Einheit ist
   in mm. Das Auswählen eines Kabelartikels übernimmt das typisierte Nennmaß (oder

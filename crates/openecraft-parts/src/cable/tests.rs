@@ -92,7 +92,7 @@ fn migrate_moves_the_technical_data_keys() {
 fn clamping_notation_parses_and_prints_like_a_data_sheet() {
     // Notation examples, not catalog parts: icotek KT 2|2 gy 39935 (`2 x 2 - 2 mm`),
     // KT 4|6 gy 39932 (`4 x 6 - 6 mm`), KT 10 gy 41210 (`1 x 10 - 11 mm`).
-    let text = "2 x 2 - 2 mm, 4 x 6 - 6 mm, 1 x 10 - 11 mm";
+    let text = "2 x 2 - 2 mm | 4 x 6 - 6 mm | 1 x 10 - 11 mm";
     let ranges = parse_clamping_text(text).unwrap();
     assert_eq!(
         ranges,
@@ -102,24 +102,28 @@ fn clamping_notation_parses_and_prints_like_a_data_sheet() {
             ClampingRange { count: 1, min: 10.0, max: 11.0 },
         ]
     );
-    assert_eq!(clamping_text(&ranges), "2 x 2 - 2 mm, 4 x 6 - 6 mm, 1 x 10 - 11 mm");
+    assert_eq!(clamping_text(&ranges), "2 x 2 - 2 mm | 4 x 6 - 6 mm | 1 x 10 - 11 mm");
     assert_eq!(parse_clamping_text("4 - 8 mm").unwrap(), one(4.0, 8.0));
     let inch = parse_clamping_text("1 x 0.16 in - 0.31 in").unwrap();
     assert!((inch[0].min - 4.064).abs() < 1e-3 && (inch[0].max - 7.874).abs() < 1e-3);
     // icotek KT-DT 5, part no. 41540: two differently sized openings of one grommet.
-    let ktdt = parse_clamping_text("1 x 1 - 9.5 mm, 4 x 1 - 14.5 mm").unwrap();
+    let ktdt = parse_clamping_text("1 x 1 - 9.5 mm | 4 x 1 - 14.5 mm").unwrap();
     assert_eq!(ktdt, vec![ClampingRange { count: 1, min: 1.0, max: 9.5 }, ClampingRange { count: 4, min: 1.0, max: 14.5 }]);
-    assert_eq!(clamping_text(&ktdt), "1 x 1 - 9.5 mm, 4 x 1 - 14.5 mm");
-    // Lapp SKINTOP DIX-M automation 53611008: four cables, min differs from max.
+    assert_eq!(clamping_text(&ktdt), "1 x 1 - 9.5 mm | 4 x 1 - 14.5 mm");
+    // Lapp SKINTOP DIX-M CUT 53611008: four cables, min differs from max.
     let lapp = parse_clamping_text("4 x 6.5 - 9.0 mm").unwrap();
     assert_eq!(lapp, vec![ClampingRange { count: 4, min: 6.5, max: 9.0 }]);
     assert_eq!(clamping_text(&lapp), "4 x 6.5 - 9 mm");
+    // A comma is a decimal comma; only `|` separates openings.
+    assert_eq!(parse_clamping_text("1 x 1 - 9,5 mm | 4 x 1 - 14,5 mm").unwrap(), ktdt);
+    assert_eq!(parse_clamping_text("4 x 6,5 - 9,0 mm").unwrap(), lapp);
+    assert_eq!(parse_clamping_text("4 x 6,5 - 9 mm | 1 x 10 - 11 mm").unwrap(), vec![ClampingRange { count: 4, min: 6.5, max: 9.0 }, ClampingRange { count: 1, min: 10.0, max: 11.0 }]);
 }
 
 #[test]
 fn a_cable_fits_when_some_opening_takes_its_diameter() {
     let part = Part {
-        clamping_range: parse_clamping_text("2 x 2 - 2 mm, 4 x 6 - 6 mm").unwrap(),
+        clamping_range: parse_clamping_text("2 x 2 - 2 mm | 4 x 6 - 6 mm").unwrap(),
         ..Default::default()
     };
     assert_eq!(part.fits_clamping(2.0), Some(true));

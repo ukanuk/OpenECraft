@@ -327,10 +327,10 @@ fn a_slash_in_the_part_number_is_kept_in_csv() {
 
 #[test]
 fn cable_dimensions_round_trip_in_csv() {
-    let part = Part { number: "OWN.CBL".into(), outer_diameter: crate::OuterDiameter { nominal: 8.2, plus: 0.3, minus: 0.2 }, clamping_range: crate::parse_clamping_text("2 x 2 - 2 mm, 4 x 6 - 6 mm").unwrap(), ..Default::default() };
+    let part = Part { number: "OWN.CBL".into(), outer_diameter: crate::OuterDiameter { nominal: 8.2, plus: 0.3, minus: 0.2 }, clamping_range: crate::parse_clamping_text("2 x 2 - 2 mm | 4 x 6 - 6 mm").unwrap(), ..Default::default() };
     let csv = to_csv(std::slice::from_ref(&part));
     assert!(csv.lines().next().unwrap().ends_with(";Outer diameter;Outer diameter plus;Outer diameter minus;Clamping range"), "{csv}");
-    assert!(csv.contains("2 x 2 - 2 mm, 4 x 6 - 6 mm"), "{csv}");
+    assert!(csv.contains("2 x 2 - 2 mm | 4 x 6 - 6 mm"), "{csv}");
     let back = from_csv(&csv).unwrap();
     assert_eq!((back[0].outer_diameter, back[0].clamping_range.clone()), (part.outer_diameter, part.clamping_range.clone()));
     // Inch input is stored in mm; older min/max columns become one opening of count 1.
@@ -341,13 +341,16 @@ fn cable_dimensions_round_trip_in_csv() {
     assert_eq!(old_cols[0].clamping_range, vec![crate::ClampingRange { count: 1, min: 4.0, max: 8.0 }]);
     let old = from_csv("Part number;Description\nOWN.OLD;Gland\n").unwrap();
     assert!(old[0].outer_diameter.is_empty() && old[0].clamping_range.is_empty());
-    // icotek KT-DT 5, part no. 41540 (two differently sized openings), and Lapp SKINTOP DIX-M automation 53611008 (min differs from max).
-    let ktdt = from_csv("Part number;Clamping range\nOWN.KTDT5;1 x 1 - 9.5 mm, 4 x 1 - 14.5 mm\n").unwrap();
+    // icotek KT-DT 5, part no. 41540 (two differently sized openings), and Lapp SKINTOP DIX-M CUT 53611008 (min differs from max).
+    let ktdt = from_csv("Part number;Clamping range\nOWN.KTDT5;1 x 1 - 9.5 mm | 4 x 1 - 14.5 mm\n").unwrap();
     assert_eq!(ktdt[0].clamping_range, vec![crate::ClampingRange { count: 1, min: 1.0, max: 9.5 }, crate::ClampingRange { count: 4, min: 1.0, max: 14.5 }]);
-    assert!(to_csv(&ktdt).contains(";1 x 1 - 9.5 mm, 4 x 1 - 14.5 mm"), "{}", to_csv(&ktdt));
+    assert!(to_csv(&ktdt).contains(";1 x 1 - 9.5 mm | 4 x 1 - 14.5 mm"), "{}", to_csv(&ktdt));
     let lapp = from_csv("Part number;Clamping range\nOWN.DIXM;4 x 6.5 - 9.0 mm\n").unwrap();
     assert_eq!(lapp[0].clamping_range, vec![crate::ClampingRange { count: 4, min: 6.5, max: 9.0 }]);
     assert_eq!(from_csv(&to_csv(&lapp)).unwrap()[0].clamping_range, lapp[0].clamping_range);
+    // A comma in a cell is a decimal comma.
+    let decimal_comma = from_csv("Part number;Clamping range\nOWN.DIXM;4 x 6,5 - 9,0 mm\n").unwrap();
+    assert_eq!(decimal_comma[0].clamping_range, lapp[0].clamping_range);
 }
 
 #[test]

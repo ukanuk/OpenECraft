@@ -108,25 +108,27 @@ pub fn clamping_ranges_from<'de, D: Deserializer<'de>>(deserializer: D) -> Resul
     })
 }
 
-/// The manufacturer notation of `ranges`: `2 x 2 - 2 mm, 4 x 6 - 6 mm`.
+/// The manufacturer notation of `ranges`: `2 x 2 - 2 mm | 4 x 6 - 6 mm`. Several
+/// openings are separated by ` | `, as on icotek data sheets.
 pub fn clamping_text(ranges: &[ClampingRange]) -> String {
     ranges
         .iter()
         .filter(|r| !r.is_empty())
         .map(|r| format!("{} x {} - {} mm", r.count.max(1), r.min, r.max))
         .collect::<Vec<_>>()
-        .join(", ")
+        .join(" | ")
 }
 
 /// Openings from the manufacturer notation, or from a bare `min - max` window (count 1).
-/// Several openings are separated by `,` or `;`. Empty text is an empty list.
+/// Several openings are separated by `|`, `;` or a line break. A comma is always a
+/// decimal comma (`4 x 6,5 - 9 mm`). Empty text is an empty list.
 pub fn parse_clamping_text(text: &str) -> Option<Vec<ClampingRange>> {
     let text = text.trim();
     if text.is_empty() {
         return Some(Vec::new());
     }
     let mut out = Vec::new();
-    for piece in text.split([',', ';', '\n']) {
+    for piece in text.split(['|', ';', '\n']) {
         let piece = piece.trim();
         if piece.is_empty() {
             continue;
