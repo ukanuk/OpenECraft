@@ -110,9 +110,14 @@ used, so a large database opens quickly.
   stores `outer_diameter` as a nominal size with an optional plus / minus tolerance
   in mm (`8.2` with `plus` `0.3`); a gland, clamp or grommet stores `clamping_range`
   as a list of openings, each with a cable `count` and a `min` / `max` window in mm.
-  The editor and CSV show the manufacturer notation `N x MIN - MAX mm`
-  (`2 x 2 - 2 mm` = two cables of 2 mm, `4 x 6 - 6 mm` = four cables of 6 mm,
-  `1 x 10 - 11 mm` = one cable of 10 to 11 mm). Several openings of a multi-hole
+  The editor and CSV show the manufacturer notation `N x MIN - MAX mm`.
+  Examples of that notation, not catalog parts of this project:
+  `2 x 2 - 2 mm` is icotek [KT 2|2 gy, part no. 39935](https://www.icotek.com/en-us/products/cable-grommets/kt-multi-gy-39935)
+  (two cables of 2 mm);
+  `4 x 6 - 6 mm` is [KT 4|6 gy, part no. 39932](https://www.icotek.com/en-us/products/cable-grommets/kt-multi-gy-39932)
+  (four cables of 6 mm);
+  `1 x 10 - 11 mm` is [KT 10 gy, part no. 41210](https://www.icotek.com/en-us/products/cable-grommets/kt-gy-41210)
+  (one cable of 10 to 11 mm). Several openings of a multi-hole
   grommet are separated by commas. The editor fields are millimetres; CSV cells and
   the older technical-data lines accept mm, cm, m, km, in or ft, and a number without
   a unit is in mm. Selecting a cable part copies the typed nominal

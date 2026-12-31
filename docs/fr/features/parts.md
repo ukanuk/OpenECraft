@@ -132,8 +132,14 @@ l'article est affiché, modifié ou utilisé, si bien qu'une grande base s'ouvre
   presse-étoupe, un collier ou un passe-câble enregistre `clamping_range` comme une
   liste d'ouvertures, chacune avec un nombre de câbles `count` et une fenêtre
   `min` / `max` en mm. L'éditeur et le CSV affichent la notation du fabricant
-  `N x MIN - MAX mm` (`2 x 2 - 2 mm` = deux câbles de 2 mm, `4 x 6 - 6 mm` = quatre
-  câbles de 6 mm, `1 x 10 - 11 mm` = un câble de 10 à 11 mm). Plusieurs ouvertures
+  `N x MIN - MAX mm`. Exemples de cette notation, pas des articles du catalogue
+  de ce projet : `2 x 2 - 2 mm` est icotek
+  [KT 2|2 gy, no. 39935](https://www.icotek.com/en-us/products/cable-grommets/kt-multi-gy-39935)
+  (deux câbles de 2 mm) ; `4 x 6 - 6 mm` est
+  [KT 4|6 gy, no. 39932](https://www.icotek.com/en-us/products/cable-grommets/kt-multi-gy-39932)
+  (quatre câbles de 6 mm) ; `1 x 10 - 11 mm` est
+  [KT 10 gy, no. 41210](https://www.icotek.com/en-us/products/cable-grommets/kt-gy-41210)
+  (un câble de 10 à 11 mm). Plusieurs ouvertures
   d'un passe-câble multiple sont séparées par des virgules. Les champs de l'éditeur
   sont en millimètres ; les cellules CSV et les anciennes lignes des
   caractéristiques techniques acceptent mm, cm, m, km, in ou ft ; un nombre sans

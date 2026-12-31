@@ -131,9 +131,15 @@ rápido.
   más / menos opcional en mm (`8.2` con `plus` `0.3`); un prensaestopas, una
   abrazadera o un pasamuros guarda `clamping_range` como una lista de aberturas,
   cada una con un número de cables `count` y una ventana `min` / `max` en mm. El
-  editor y el CSV muestran la notación del fabricante `N x MIN - MAX mm`
-  (`2 x 2 - 2 mm` = dos cables de 2 mm, `4 x 6 - 6 mm` = cuatro cables de 6 mm,
-  `1 x 10 - 11 mm` = un cable de 10 a 11 mm). Varias aberturas de un pasamuros
+  editor y el CSV muestran la notación del fabricante `N x MIN - MAX mm`.
+  Ejemplos de esa notación, no artículos del catálogo de este proyecto:
+  `2 x 2 - 2 mm` es icotek
+  [KT 2|2 gy, no. 39935](https://www.icotek.com/en-us/products/cable-grommets/kt-multi-gy-39935)
+  (dos cables de 2 mm); `4 x 6 - 6 mm` es
+  [KT 4|6 gy, no. 39932](https://www.icotek.com/en-us/products/cable-grommets/kt-multi-gy-39932)
+  (cuatro cables de 6 mm); `1 x 10 - 11 mm` es
+  [KT 10 gy, no. 41210](https://www.icotek.com/en-us/products/cable-grommets/kt-gy-41210)
+  (un cable de 10 a 11 mm). Varias aberturas de un pasamuros
   múltiple se separan con comas. Los campos del editor están en milímetros; las
   celdas CSV y las líneas antiguas de los datos técnicos aceptan mm, cm, m, km, in
   o ft; un número sin unidad está en mm. Al elegir un artículo de cable se copia el

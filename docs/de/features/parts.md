@@ -123,9 +123,14 @@ wird, so öffnet sich auch eine große Datenbank schnell.
   Toleranz in mm (`8.2` mit `plus` `0.3`); eine Verschraubung, Schelle oder Tülle
   speichert `clamping_range` als Liste von Öffnungen, jede mit einer Kabelanzahl
   `count` und einem Fenster `min` / `max` in mm. Editor und CSV zeigen die
-  Herstellerschreibweise `N x MIN - MAX mm` (`2 x 2 - 2 mm` = zwei Kabel mit 2 mm,
-  `4 x 6 - 6 mm` = vier Kabel mit 6 mm, `1 x 10 - 11 mm` = ein Kabel mit 10 bis
-  11 mm). Mehrere Öffnungen einer Mehrfachtülle stehen durch Kommas getrennt. Die
+  Herstellerschreibweise `N x MIN - MAX mm`. Beispiele dieser Schreibweise, keine
+  Katalogartikel dieses Projekts: `2 x 2 - 2 mm` ist icotek
+  [KT 2|2 gy, Art.-Nr. 39935](https://www.icotek.com/en-us/products/cable-grommets/kt-multi-gy-39935)
+  (zwei Kabel mit 2 mm); `4 x 6 - 6 mm` ist
+  [KT 4|6 gy, Art.-Nr. 39932](https://www.icotek.com/en-us/products/cable-grommets/kt-multi-gy-39932)
+  (vier Kabel mit 6 mm); `1 x 10 - 11 mm` ist
+  [KT 10 gy, Art.-Nr. 41210](https://www.icotek.com/en-us/products/cable-grommets/kt-gy-41210)
+  (ein Kabel mit 10 bis 11 mm). Mehrere Öffnungen einer Mehrfachtülle stehen durch Kommas getrennt. Die
   Felder im Editor sind Millimeter; CSV-Zellen und die älteren Zeilen der
   technischen Daten nehmen mm, cm, m, km, in oder ft an; eine Zahl ohne Einheit ist
   in mm. Das Auswählen eines Kabelartikels übernimmt das typisierte Nennmaß (oder

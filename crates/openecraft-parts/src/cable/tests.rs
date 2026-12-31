@@ -90,7 +90,8 @@ fn migrate_moves_the_technical_data_keys() {
 
 #[test]
 fn clamping_notation_parses_and_prints_like_a_data_sheet() {
-    // Notation examples of the form manufacturers print; not catalog parts.
+    // Notation examples, not catalog parts: icotek KT 2|2 gy 39935 (`2 x 2 - 2 mm`),
+    // KT 4|6 gy 39932 (`4 x 6 - 6 mm`), KT 10 gy 41210 (`1 x 10 - 11 mm`).
     let text = "2 x 2 - 2 mm, 4 x 6 - 6 mm, 1 x 10 - 11 mm";
     let ranges = parse_clamping_text(text).unwrap();
     assert_eq!(
