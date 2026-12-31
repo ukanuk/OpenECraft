@@ -38,8 +38,7 @@ fn a_new_cable_out_of_an_enclosure_gets_a_gland_of_its_size() {
     assert_eq!(g.face, Face::Bottom);
     // Of the size of the cable, clear of the gland there was.
     let d = cable_diameter(prj.cables.iter().find(|c| c.tag == "-W2").unwrap());
-    let (lo, hi) = panel::clamping_range(&prj, &g.part).unwrap();
-    assert!(d >= lo && d <= hi, "{d} in {lo} – {hi}");
+    assert_eq!(panel::clamping_fits(&prj, &g.part, d), Some(true), "{d} in {:?}", panel::clamping_ranges(&prj, &g.part));
     let other = e.items.iter().find(|i| i.face == Face::Bottom && i.id != g.id).unwrap();
     assert!(g.x >= other.x + other.w || g.x + g.w <= other.x || g.y >= other.y + other.h || g.y + g.h <= other.y);
     // Both cables are routed, each through a gland.

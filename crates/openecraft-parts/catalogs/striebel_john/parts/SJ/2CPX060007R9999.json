@@ -26,10 +26,12 @@
     "current": "",
     "power": "",
     "tech_data": "EAN: 4011617600077",
-    "clamping_range": {
-      "min": 64,
-      "max": 70
-    },
+    "clamping_range": [
+      {
+        "min": 64,
+        "max": 70
+      }
+    ],
     "certificates": "",
     "datasheet": "",
     "width": 0,

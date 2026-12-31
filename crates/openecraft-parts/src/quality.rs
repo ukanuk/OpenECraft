@@ -105,6 +105,7 @@ pub const TEXTS: &[&str] = &[
     CLAMP_MAX,
     CLAMP_ORDER,
     CLAMP_INCOMPLETE,
+    CLAMP_COUNT,
 ];
 const MISSING_NUMBER: &str = "the part number is missing";
 const MISSING_DESCRIPTION: &str = "the description is missing";
@@ -161,6 +162,7 @@ const CLAMP_MIN: &str = "the clamping range min {} is not plausible";
 const CLAMP_MAX: &str = "the clamping range max {} is not plausible";
 const CLAMP_ORDER: &str = "the clamping range min {} is above its max {}";
 const CLAMP_INCOMPLETE: &str = "the clamping range needs both a min and a max";
+const CLAMP_COUNT: &str = "the clamping range count {} is below 1";
 
 /// One finding of [`check_parts`]: its text in English and, to translate it where it is shown,
 /// the text without its values and the values.
@@ -428,8 +430,13 @@ fn cable_problems(part: &Part) -> Vec<(&'static str, Vec<String>)> {
             }
         }
     }
-    let r = part.clamping_range;
-    if !r.is_empty() {
+    for r in &part.clamping_range {
+        if r.count < 1 {
+            out.push((CLAMP_COUNT, vec![r.count.to_string()]));
+        }
+        if r.is_empty() && r.count <= 1 {
+            continue;
+        }
         if !plausible_mm(r.min) {
             out.push((CLAMP_MIN, vec![r.min.to_string()]));
         }

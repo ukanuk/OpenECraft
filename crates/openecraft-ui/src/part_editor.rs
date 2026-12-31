@@ -713,6 +713,26 @@ fn num_row(ui: &mut egui::Ui, label: &str, value: &mut f32, suffix: &str) {
     ui.end_row();
 }
 
+/// Clamping openings in the manufacturer notation (`2 x 2 - 2 mm, 4 x 6 - 6 mm`).
+fn clamping_range_row(ui: &mut egui::Ui, part: &mut Part) {
+    ui.label(tr("Clamping range"));
+    let id = ui.make_persistent_id(("clamping_range", &part.number));
+    let mut text = ui.data_mut(|d| d.get_temp::<String>(id)).unwrap_or_else(|| openecraft_parts::clamping_text(&part.clamping_range));
+    let ok = openecraft_parts::parse_clamping_text(&text).is_some();
+    let r = ui.add(egui::TextEdit::singleline(&mut text).desired_width(f32::INFINITY).hint_text(tr("e.g. 2 x 2 - 2 mm")).text_color_opt((!ok).then_some(Color32::from_rgb(220, 60, 60))));
+    if r.changed() {
+        if let Some(ranges) = openecraft_parts::parse_clamping_text(&text) {
+            part.clamping_range = ranges;
+        }
+    }
+    if r.has_focus() || openecraft_parts::parse_clamping_text(&text).is_none() {
+        ui.data_mut(|d| d.insert_temp(id, text));
+    } else {
+        ui.data_mut(|d| d.remove::<String>(id));
+    }
+    ui.end_row();
+}
+
 /// What the part editor offers of the other parts of its list.
 #[derive(Clone, Debug, Default)]
 pub struct KnownParts {
@@ -926,8 +946,7 @@ pub fn part_editor(ui: &mut egui::Ui, part: &mut Part, state: &mut EditorState, 
                 num_row(ui, tr("Outer diameter"), &mut part.outer_diameter.nominal, " mm");
                 num_row(ui, tr("Outer diameter plus"), &mut part.outer_diameter.plus, " mm");
                 num_row(ui, tr("Outer diameter minus"), &mut part.outer_diameter.minus, " mm");
-                num_row(ui, tr("Clamping range min"), &mut part.clamping_range.min, " mm");
-                num_row(ui, tr("Clamping range max"), &mut part.clamping_range.max, " mm");
+                clamping_range_row(ui, part);
                 ui.label(tr("Technical data"));
                 ui.add(egui::TextEdit::multiline(&mut part.tech_data).desired_rows(5).desired_width(f32::INFINITY));
                 ui.end_row();

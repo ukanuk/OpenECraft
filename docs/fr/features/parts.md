@@ -129,17 +129,24 @@ l'article est affiché, modifié ou utilisé, si bien qu'une grande base s'ouvre
 - **Diamètre extérieur de câble et plage de serrage** (onglet *Caractéristiques
   techniques*) : un article de câble enregistre `outer_diameter` comme cote nominale
   avec une tolérance plus / moins facultative en mm (`8.2` avec `plus` `0.3`) ; un
-  presse-étoupe ou un collier enregistre `clamping_range` comme `min` et `max` en mm.
-  Les champs de l'éditeur sont en millimètres ; les cellules CSV et les anciennes
-  lignes des caractéristiques techniques acceptent mm, cm, m, km, in ou ft ; un
-  nombre sans unité est en mm. Choisir un article de câble copie la cote nominale typée (ou l'ancienne
-  ligne `Outer diameter` des caractéristiques techniques) sur le câble du projet. Le
-  contrôle d'ajustement du presse-étoupe utilise la plage de serrage typée et se
-  rabat sur `Clamping range min` / `max` des caractéristiques techniques. Colonnes
-  CSV `Outer diameter`, `Outer diameter plus`, `Outer diameter minus`,
-  `Clamping range min` et `Clamping range max`. Les anciens fichiers d'article et
-  fichiers CSV sans ces champs restent lisibles ; les imports déplacent les anciennes
-  lignes des caractéristiques techniques vers les champs typés.
+  presse-étoupe, un collier ou un passe-câble enregistre `clamping_range` comme une
+  liste d'ouvertures, chacune avec un nombre de câbles `count` et une fenêtre
+  `min` / `max` en mm. L'éditeur et le CSV affichent la notation du fabricant
+  `N x MIN - MAX mm` (`2 x 2 - 2 mm` = deux câbles de 2 mm, `4 x 6 - 6 mm` = quatre
+  câbles de 6 mm, `1 x 10 - 11 mm` = un câble de 10 à 11 mm). Plusieurs ouvertures
+  d'un passe-câble multiple sont séparées par des virgules. Les champs de l'éditeur
+  sont en millimètres ; les cellules CSV et les anciennes lignes des
+  caractéristiques techniques acceptent mm, cm, m, km, in ou ft ; un nombre sans
+  unité est en mm. Choisir un article de câble copie la cote nominale typée (ou
+  l'ancienne ligne `Outer diameter` des caractéristiques techniques) sur le câble
+  du projet. Le contrôle d'ajustement du presse-étoupe utilise la plage de serrage
+  typée et se rabat sur `Clamping range min` / `max` des caractéristiques
+  techniques (une ouverture de nombre 1). Un câble convient lorsque la fenêtre
+  d'une ouverture contient son diamètre extérieur. Colonnes CSV `Outer diameter`,
+  `Outer diameter plus`, `Outer diameter minus` et `Clamping range`. Les anciens
+  fichiers d'article et fichiers CSV sans ces champs restent lisibles ; les imports
+  déplacent les anciennes lignes des caractéristiques techniques vers les champs
+  typés.
 - **Ensembles** : un article peut se composer d'articles composants avec des quantités
   (onglet *Accessoires*, colonne CSV `Components` : `NUM:2|NUM2`) ; la nomenclature les
   liste sous l'ensemble (ensembles imbriqués résolus à toute profondeur, prix considéré

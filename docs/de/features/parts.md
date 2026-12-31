@@ -120,16 +120,21 @@ wird, so öffnet sich auch eine große Datenbank schnell.
   lesbar.
 - **Kabelaußendurchmesser und Klemmbereich** (Registerkarte *Technische Daten*): ein
   Kabelartikel speichert `outer_diameter` als Nennmaß mit optionaler Plus-/Minus-
-  Toleranz in mm (`8.2` mit `plus` `0.3`); eine Verschraubung oder Schelle speichert
-  `clamping_range` als `min` und `max` in mm. Die Felder im Editor sind Millimeter;
-  CSV-Zellen und die älteren Zeilen der technischen Daten nehmen mm, cm, m, km, in
-  oder ft an; eine Zahl ohne Einheit ist in mm. Das Auswählen eines
-  Kabelartikels übernimmt das typisierte Nennmaß (oder die ältere Zeile
-  `Outer diameter` der technischen Daten) auf das Projektkabel. Die Prüfung, ob eine
-  Verschraubung passt, nimmt den typisierten Klemmbereich und fällt auf
-  `Clamping range min` / `max` in den technischen Daten zurück. CSV-Spalten
-  `Outer diameter`, `Outer diameter plus`, `Outer diameter minus`,
-  `Clamping range min` und `Clamping range max`. Ältere Artikeldateien und
+  Toleranz in mm (`8.2` mit `plus` `0.3`); eine Verschraubung, Schelle oder Tülle
+  speichert `clamping_range` als Liste von Öffnungen, jede mit einer Kabelanzahl
+  `count` und einem Fenster `min` / `max` in mm. Editor und CSV zeigen die
+  Herstellerschreibweise `N x MIN - MAX mm` (`2 x 2 - 2 mm` = zwei Kabel mit 2 mm,
+  `4 x 6 - 6 mm` = vier Kabel mit 6 mm, `1 x 10 - 11 mm` = ein Kabel mit 10 bis
+  11 mm). Mehrere Öffnungen einer Mehrfachtülle stehen durch Kommas getrennt. Die
+  Felder im Editor sind Millimeter; CSV-Zellen und die älteren Zeilen der
+  technischen Daten nehmen mm, cm, m, km, in oder ft an; eine Zahl ohne Einheit ist
+  in mm. Das Auswählen eines Kabelartikels übernimmt das typisierte Nennmaß (oder
+  die ältere Zeile `Outer diameter` der technischen Daten) auf das Projektkabel.
+  Die Prüfung, ob eine Verschraubung passt, nimmt den typisierten Klemmbereich und
+  fällt auf `Clamping range min` / `max` in den technischen Daten zurück (eine
+  Öffnung mit Anzahl 1). Ein Kabel passt, wenn das Fenster einer Öffnung seinen
+  Außendurchmesser enthält. CSV-Spalten `Outer diameter`, `Outer diameter plus`,
+  `Outer diameter minus` und `Clamping range`. Ältere Artikeldateien und
   CSV-Dateien ohne diese Felder bleiben lesbar; Importe verschieben die alten
   Zeilen der technischen Daten in die typisierten Felder.
 - **Baugruppen**: Ein Artikel kann aus Komponentenartikeln mit Mengen bestehen

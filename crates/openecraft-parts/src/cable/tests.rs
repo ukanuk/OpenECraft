@@ -1,6 +1,10 @@
 use super::*;
 use crate::Part;
 
+fn one(min: f32, max: f32) -> Vec<ClampingRange> {
+    vec![ClampingRange { count: 1, min, max }]
+}
+
 #[test]
 fn typed_outer_diameter_and_clamping_range_round_trip_in_json() {
     let part = Part {
@@ -10,7 +14,10 @@ fn typed_outer_diameter_and_clamping_range_round_trip_in_json() {
             plus: 0.3,
             minus: 0.2,
         },
-        clamping_range: ClampingRange { min: 4.0, max: 8.0 },
+        clamping_range: vec![
+            ClampingRange { count: 2, min: 2.0, max: 2.0 },
+            ClampingRange { count: 4, min: 6.0, max: 6.0 },
+        ],
         ..Default::default()
     };
     let json = serde_json::to_string(&part).unwrap();
@@ -39,7 +46,9 @@ fn an_old_part_file_without_the_typed_fields_still_loads() {
     let old = r#"{"number":"OWN.G","tech_data":"Clamping range min: 4\nClamping range max: 8"}"#;
     let part: Part = serde_json::from_str(old).unwrap();
     assert!(part.outer_diameter.is_empty() && part.clamping_range.is_empty());
-    assert_eq!(part.clamping_range_mm(), Some((4.0, 8.0)));
+    assert_eq!(part.clamping_ranges(), one(4.0, 8.0));
+    let object = r#"{"number":"OWN.O","clamping_range":{"min":4,"max":8}}"#;
+    assert_eq!(serde_json::from_str::<Part>(object).unwrap().clamping_range, one(4.0, 8.0));
     let cable: Part =
         serde_json::from_str(r#"{"number":"OWN.C","tech_data":"Outer diameter: 6.3 mm"}"#).unwrap();
     assert_eq!(cable.outer_diameter_mm(), Some(6.3));
@@ -53,11 +62,11 @@ fn typed_values_win_over_the_technical_data() {
             nominal: 7.0,
             ..Default::default()
         },
-        clamping_range: ClampingRange { min: 5.0, max: 9.0 },
+        clamping_range: one(5.0, 9.0),
         ..Default::default()
     };
     assert_eq!(part.outer_diameter_mm(), Some(7.0));
-    assert_eq!(part.clamping_range_mm(), Some((5.0, 9.0)));
+    assert_eq!(part.clamping_ranges(), one(5.0, 9.0));
 }
 
 #[test]
@@ -70,11 +79,41 @@ fn migrate_moves_the_technical_data_keys() {
     };
     assert_eq!(part.migrate_cable_data(), 3);
     assert!((part.outer_diameter.nominal - 6.35).abs() < 1e-4);
-    assert_eq!(part.clamping_range, ClampingRange { min: 4.0, max: 8.0 });
+    assert_eq!(part.clamping_range, one(4.0, 8.0));
     assert_eq!(part.tech_data, "Material: PA");
     assert_eq!(
         part.migrate_cable_data(),
         0,
         "a typed value is not overwritten"
     );
+}
+
+#[test]
+fn clamping_notation_parses_and_prints_like_a_data_sheet() {
+    // Notation examples of the form manufacturers print; not catalog parts.
+    let text = "2 x 2 - 2 mm, 4 x 6 - 6 mm, 1 x 10 - 11 mm";
+    let ranges = parse_clamping_text(text).unwrap();
+    assert_eq!(
+        ranges,
+        vec![
+            ClampingRange { count: 2, min: 2.0, max: 2.0 },
+            ClampingRange { count: 4, min: 6.0, max: 6.0 },
+            ClampingRange { count: 1, min: 10.0, max: 11.0 },
+        ]
+    );
+    assert_eq!(clamping_text(&ranges), "2 x 2 - 2 mm, 4 x 6 - 6 mm, 1 x 10 - 11 mm");
+    assert_eq!(parse_clamping_text("4 - 8 mm").unwrap(), one(4.0, 8.0));
+    let inch = parse_clamping_text("1 x 0.16 in - 0.31 in").unwrap();
+    assert!((inch[0].min - 4.064).abs() < 1e-3 && (inch[0].max - 7.874).abs() < 1e-3);
+}
+
+#[test]
+fn a_cable_fits_when_some_opening_takes_its_diameter() {
+    let part = Part {
+        clamping_range: parse_clamping_text("2 x 2 - 2 mm, 4 x 6 - 6 mm").unwrap(),
+        ..Default::default()
+    };
+    assert_eq!(part.fits_clamping(2.0), Some(true));
+    assert_eq!(part.fits_clamping(6.0), Some(true));
+    assert_eq!(part.fits_clamping(4.0), Some(false));
 }

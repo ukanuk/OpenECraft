@@ -39,6 +39,7 @@ Cannot write {} to the storage of the browser	{} kann nicht in den Speicher des 
 Change {}	{} ändern	Modifier {}	Modificar {}
 Check the parts database for updates	Artikeldatenbank auf Aktualisierungen prüfen	Vérifier les mises à jour de la base d'articles	Comprobar actualizaciones de la base de datos de artículos
 Checking for part updates…	Artikel werden auf Aktualisierungen geprüft…	Recherche de mises à jour des articles…	Buscando actualizaciones de artículos…
+Clamping range	Klemmbereich	Plage de serrage	Rango de sujeción
 Clamping range max	Klemmbereich max.	Plage de serrage max.	Rango de sujeción máx.
 Clamping range min	Klemmbereich min.	Plage de serrage min.	Rango de sujeción mín.
 Clearance front	Abstand vorne	Dégagement à l'avant	Distancia delantera
@@ -299,6 +300,7 @@ Zooms (mouse wheel)	Zoomt (Mausrad)	Zoome (molette)	Hace zoom (rueda del ratón)
 changes with token	Änderungen mit Token	modifications avec jeton	cambios con token
 created in your EPLAN account (ePulse)	in Ihrem EPLAN-Konto (ePulse) erstellt	créé dans votre compte EPLAN (ePulse)	creado en su cuenta EPLAN (ePulse)
 down	nach unten	vers le bas	hacia abajo
+e.g. 2 x 2 - 2 mm	z. B. 2 x 2 - 2 mm	p. ex. 2 x 2 - 2 mm	p. ej. 2 x 2 - 2 mm
 e.g. 25.4 for models in inch, 1000 for models in metres	z. B. 25,4 für Modelle in Zoll, 1000 für Modelle in Metern	p. ex. 25,4 pour des modèles en pouces, 1000 pour des modèles en mètres	p. ej. 25,4 para modelos en pulgadas, 1000 para modelos en metros
 e.g. for a drawing in inch that names no unit	z. B. für eine Zeichnung in Zoll, die keine Einheit nennt	p. ex. pour un dessin en pouces qui n'indique pas d'unité	p. ej. para un dibujo en pulgadas que no indica unidad
 from {} mm²	ab {} mm²	à partir de {} mm²	desde {} mm²

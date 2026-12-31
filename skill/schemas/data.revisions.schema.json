@@ -676,15 +676,18 @@
                   "type": "string"
                 },
                 "clamping_range": {
-                  "properties": {
-                    "max": {
-                      "type": "number"
+                  "items": {
+                    "properties": {
+                      "max": {
+                        "type": "number"
+                      },
+                      "min": {
+                        "type": "number"
+                      }
                     },
-                    "min": {
-                      "type": "number"
-                    }
+                    "type": "object"
                   },
-                  "type": "object"
+                  "type": "array"
                 },
                 "currency": {
                   "type": "string"
