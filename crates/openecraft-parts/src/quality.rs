@@ -97,10 +97,10 @@ pub const TEXTS: &[&str] = &[
     CURRENT_POWER,
     ACCESSORY_HOLDS,
     OUTER_DIAMETER,
-    OUTER_PLUS,
-    OUTER_MINUS,
+    OUTER_MIN,
+    OUTER_MAX,
+    OUTER_ORDER,
     OUTER_BAND,
-    OUTER_TOLERANCE,
     CLAMP_MIN,
     CLAMP_MAX,
     CLAMP_ORDER,
@@ -154,10 +154,10 @@ const CURRENT_POWER: &str = "the current '{}' is far above power over voltage (a
 
 const ACCESSORY_HOLDS: &str = "the part is an accessory and cannot have accessories of its own";
 const OUTER_DIAMETER: &str = "the outer diameter {} is not plausible";
-const OUTER_PLUS: &str = "the outer diameter plus tolerance {} is not plausible";
-const OUTER_MINUS: &str = "the outer diameter minus tolerance {} is not plausible";
-const OUTER_BAND: &str = "the outer diameter {} is outside its tolerance band {}–{}";
-const OUTER_TOLERANCE: &str = "the outer diameter tolerance is given without a nominal diameter";
+const OUTER_MIN: &str = "the outer diameter min {} is not plausible";
+const OUTER_MAX: &str = "the outer diameter max {} is not plausible";
+const OUTER_ORDER: &str = "the outer diameter min {} is above its max {}";
+const OUTER_BAND: &str = "the outer diameter {} is outside its limits {}–{}";
 const CLAMP_MIN: &str = "the clamping range min {} is not plausible";
 const CLAMP_MAX: &str = "the clamping range max {} is not plausible";
 const CLAMP_ORDER: &str = "the clamping range min {} is above its max {}";
@@ -237,7 +237,6 @@ pub fn check_parts(parts: &[Part], shared: bool) -> Vec<(usize, Finding)> {
             out.push((i, Finding::new(Severity::Warning, "accessory", ACCESSORY_HOLDS, Vec::new())));
         }
         out.extend(discrepancy_warnings(part).into_iter().map(|(text, args)| (i, Finding::new(Severity::Warning, "part", text, args))));
-        out.extend(cable_warnings(part).into_iter().map(|(text, args)| (i, Finding::new(Severity::Warning, "part", text, args))));
     }
     out
 }
@@ -269,7 +268,6 @@ pub fn warnings(part: &Part) -> Vec<String> {
         .map(|args| fill(CURRENT_POWER, &args))
         .into_iter()
         .chain(discrepancy_warnings(part).into_iter().map(|(text, args)| fill(text, &args)))
-        .chain(cable_warnings(part).into_iter().map(|(text, args)| fill(text, &args)))
         .collect()
 }
 
@@ -418,16 +416,17 @@ fn cable_problems(part: &Part) -> Vec<(&'static str, Vec<String>)> {
     let mut out = Vec::new();
     let d = part.outer_diameter;
     if !d.is_empty() {
-        for (text, value) in [(OUTER_DIAMETER, d.nominal), (OUTER_PLUS, d.plus), (OUTER_MINUS, d.minus)] {
+        for (text, value) in [(OUTER_DIAMETER, d.nominal), (OUTER_MIN, d.min), (OUTER_MAX, d.max)] {
             if !plausible_mm(value) {
                 out.push((text, vec![value.to_string()]));
             }
         }
-        if plausible_mm(d.nominal) && plausible_mm(d.plus) && plausible_mm(d.minus) && d.nominal > 0.0 {
-            let (min, max) = (d.min(), d.max());
-            if d.nominal < min || d.nominal > max || min < 0.0 {
-                out.push((OUTER_BAND, vec![d.nominal.to_string(), min.to_string(), max.to_string()]));
-            }
+        if plausible_mm(d.min) && plausible_mm(d.max) && d.min > 0.0 && d.max > 0.0 && d.min > d.max {
+            out.push((OUTER_ORDER, vec![d.min.to_string(), d.max.to_string()]));
+        }
+        // The nominal is checked against the limits that are known.
+        if plausible_mm(d.nominal) && d.nominal > 0.0 && (d.nominal < d.min() || d.nominal > d.max()) {
+            out.push((OUTER_BAND, vec![d.nominal.to_string(), d.min().to_string(), d.max().to_string()]));
         }
     }
     for r in &part.clamping_range {
@@ -452,16 +451,6 @@ fn cable_problems(part: &Part) -> Vec<(&'static str, Vec<String>)> {
         }
     }
     out
-}
-
-/// Warnings of the typed cable fields: a tolerance without a nominal diameter.
-fn cable_warnings(part: &Part) -> Vec<(&'static str, Vec<String>)> {
-    let d = part.outer_diameter;
-    if d.nominal == 0.0 && (d.plus != 0.0 || d.minus != 0.0) {
-        vec![(OUTER_TOLERANCE, Vec::new())]
-    } else {
-        Vec::new()
-    }
 }
 
 /// Errors of the [`crate::Discrepancy`] list of `part`.

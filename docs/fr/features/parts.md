@@ -127,8 +127,14 @@ l'article est affiché, modifié ou utilisé, si bien qu'une grande base s'ouvre
   comme un tableau JSON. Les anciens fichiers de catalogue et les fichiers CSV
   sans `discrepancies` restent lisibles.
 - **Diamètre extérieur de câble et plage de serrage** (onglet *Caractéristiques
-  techniques*) : un article de câble enregistre `outer_diameter` comme cote nominale
-  avec une tolérance plus / moins facultative en mm (`8.2` avec `plus` `0.3`) ; un
+  techniques*) : un article de câble enregistre `outer_diameter` comme cote nominale,
+  minimum et maximum facultatifs en mm (0 ou absent : inconnu), de sorte que chaque
+  forme de fiche technique est conservée : une cote nominale seule (`8.2 mm`), une
+  cote nominale avec tolérance (`8.2 ± 0.3 mm`, `8.2 +/- 0.3 mm`,
+  `8.2 +0.4/-0.2 mm`, enregistrée comme nominale, minimum et maximum), des limites
+  sans cote nominale (`6.6 - 8.2 mm`) ou une seule limite (`max. 8.5 mm`,
+  `min. 6.6 mm`). Écrit, il vaut `8.2 mm`, `6.6 - 8.2 mm`, `8.2 mm (7.9 - 8.5 mm)`,
+  `max. 8.5 mm` ou `min. 6.6 mm` ; un
   presse-étoupe, un collier ou un passe-câble enregistre `clamping_range` comme une
   liste d'ouvertures, chacune avec un nombre de câbles `count` et une fenêtre
   `min` / `max` en mm. L'éditeur et le CSV affichent la notation du fabricant
@@ -153,8 +159,8 @@ l'article est affiché, modifié ou utilisé, si bien qu'une grande base s'ouvre
   du projet. Le contrôle d'ajustement du presse-étoupe utilise la plage de serrage
   typée et se rabat sur `Clamping range min` / `max` des caractéristiques
   techniques (une ouverture de nombre 1). Un câble convient lorsque la fenêtre
-  d'une ouverture contient son diamètre extérieur. Colonnes CSV `Outer diameter`,
-  `Outer diameter plus`, `Outer diameter minus` et `Clamping range`. Les anciens
+  d'une ouverture contient son diamètre extérieur. Colonnes CSV `Outer diameter`
+  (nominale), `Outer diameter min`, `Outer diameter max` et `Clamping range`. Les anciens
   fichiers d'article et fichiers CSV sans ces champs restent lisibles ; les imports
   déplacent les anciennes lignes des caractéristiques techniques vers les champs
   typés.

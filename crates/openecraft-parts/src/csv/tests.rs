@@ -81,7 +81,7 @@ fn connection_points_in_csv() {
     ];
     let csv = to_csv(std::slice::from_ref(&part));
     let header = csv.lines().next().unwrap();
-    assert!(header.contains(";Connection points;Catalog;Lifecycle;Successor;Clearance top;") && header.ends_with(";Terminal type;Wall mounting;Floor mounting;Restricted areas;Mounting points;Components;Accessory;Accessory mounting;Fits;Links;Required accessories;Variant of;Variant;Archive links;Accessory list;Descriptions;Notes;Prices;Variant rule;Discrepancies;Outer diameter;Outer diameter plus;Outer diameter minus;Clamping range"));
+    assert!(header.contains(";Connection points;Catalog;Lifecycle;Successor;Clearance top;") && header.ends_with(";Terminal type;Wall mounting;Floor mounting;Restricted areas;Mounting points;Components;Accessory;Accessory mounting;Fits;Links;Required accessories;Variant of;Variant;Archive links;Accessory list;Descriptions;Notes;Prices;Variant rule;Discrepancies;Outer diameter;Outer diameter min;Outer diameter max;Clamping range"));
     assert!(csv.contains("A1:5.5/0/60/up|14:40/74/55.25/down"));
     assert_eq!(from_csv(&csv).unwrap()[0].connection_points, part.connection_points);
     // Files without the column (older exports) have no points.
@@ -156,7 +156,7 @@ fn discrepancies_round_trip_in_csv() {
         ..Default::default()
     };
     let csv = to_csv(std::slice::from_ref(&part));
-    assert!(csv.lines().next().unwrap().ends_with(";Discrepancies;Outer diameter;Outer diameter plus;Outer diameter minus;Clamping range"), "{csv}");
+    assert!(csv.lines().next().unwrap().ends_with(";Discrepancies;Outer diameter;Outer diameter min;Outer diameter max;Clamping range"), "{csv}");
     assert!(csv.contains("description") && csv.contains("NEMA 5-20R"), "{csv}");
     assert_eq!(from_csv(&csv).unwrap()[0].discrepancies, part.discrepancies);
 }
@@ -327,15 +327,25 @@ fn a_slash_in_the_part_number_is_kept_in_csv() {
 
 #[test]
 fn cable_dimensions_round_trip_in_csv() {
-    let part = Part { number: "OWN.CBL".into(), outer_diameter: crate::OuterDiameter { nominal: 8.2, plus: 0.3, minus: 0.2 }, clamping_range: crate::parse_clamping_text("2 x 2 - 2 mm | 4 x 6 - 6 mm").unwrap(), ..Default::default() };
+    let part = Part { number: "OWN.CBL".into(), outer_diameter: crate::OuterDiameter { nominal: 8.2, min: 8.0, max: 8.5 }, clamping_range: crate::parse_clamping_text("2 x 2 - 2 mm | 4 x 6 - 6 mm").unwrap(), ..Default::default() };
     let csv = to_csv(std::slice::from_ref(&part));
-    assert!(csv.lines().next().unwrap().ends_with(";Outer diameter;Outer diameter plus;Outer diameter minus;Clamping range"), "{csv}");
+    assert!(csv.lines().next().unwrap().ends_with(";Outer diameter;Outer diameter min;Outer diameter max;Clamping range"), "{csv}");
     assert!(csv.contains("2 x 2 - 2 mm | 4 x 6 - 6 mm"), "{csv}");
     let back = from_csv(&csv).unwrap();
     assert_eq!((back[0].outer_diameter, back[0].clamping_range.clone()), (part.outer_diameter, part.clamping_range.clone()));
     // Inch input is stored in mm; older min/max columns become one opening of count 1.
     let inch = from_csv("Part number;Outer diameter;Clamping range\nOWN.IN;0.25 in;1 x 0.16 in - 0.31 in\n").unwrap();
     assert!((inch[0].outer_diameter.nominal - 6.35).abs() < 1e-4);
+    // Limits without a nominal, and a maximum only.
+    let limits = from_csv("Part number;Outer diameter min;Outer diameter max
+OWN.LIM;6.6;8.2
+OWN.MAX;;8.5
+").unwrap();
+    assert_eq!((limits[0].outer_diameter, limits[1].outer_diameter), (crate::OuterDiameter { nominal: 0.0, min: 6.6, max: 8.2 }, crate::OuterDiameter { nominal: 0.0, min: 0.0, max: 8.5 }));
+    let csv = to_csv(&limits);
+    assert!(csv.lines().any(|l| l.starts_with("OWN.LIM;") && l.ends_with(";6.6;8.2;")), "{csv}");
+    assert!(csv.lines().any(|l| l.starts_with("OWN.MAX;") && l.ends_with(";;8.5;")), "{csv}");
+    assert_eq!(from_csv(&csv).unwrap().iter().map(|p| p.outer_diameter).collect::<Vec<_>>(), limits.iter().map(|p| p.outer_diameter).collect::<Vec<_>>());
     assert!((inch[0].clamping_range[0].min - 4.064).abs() < 1e-3 && (inch[0].clamping_range[0].max - 7.874).abs() < 1e-3);
     let old_cols = from_csv("Part number;Clamping range min;Clamping range max\nOWN.OLDG;4;8\n").unwrap();
     assert_eq!(old_cols[0].clamping_range, vec![crate::ClampingRange { count: 1, min: 4.0, max: 8.0 }]);

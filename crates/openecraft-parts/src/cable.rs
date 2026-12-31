@@ -21,38 +21,165 @@ fn is_one(v: &u32) -> bool {
 /// Keys of the technical data that the typed cable fields replace.
 pub const CABLE_KEYS: [&str; 3] = ["Outer diameter", "Clamping range min", "Clamping range max"];
 
-/// Outer diameter of a cable: a nominal size and an optional plus / minus tolerance, mm.
+/// Outer diameter of a cable, mm: a nominal size, a minimum and a maximum, each
+/// optional. Zero means not known, as for the cross-section limits of a
+/// [connection point](crate::ConnectionPoint).
 ///
-/// Cable data sheets give the outer diameter as a nominal with a tolerance (`8.2 mm ± 0.3 mm`),
-/// not as a clamping window, so plus / minus keeps that form. A gland's clamping range stays
-/// a list of openings ([`ClampingRange`]). Zero [`Self::nominal`] means the part has none.
+/// Cable data sheets give the outer diameter as a nominal only ("approx. 8.2 mm"), as a
+/// nominal with a tolerance ("8.2 ± 0.3 mm", "8.2 +0.4/-0.2 mm"), as limits without a
+/// nominal ("6.6 - 8.2 mm") or as a maximum only ("max. 8.5 mm"). All of these are
+/// stored as they are. [parse_outer_diameter_text] reads them and
+/// [outer_diameter_text] writes them.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct OuterDiameter {
-    /// Nominal outer diameter, mm.
+    /// Nominal outer diameter, mm; 0 = not known.
+    #[serde(skip_serializing_if = "is_zero")]
     pub nominal: f32,
-    /// Plus tolerance, mm; 0 = none.
+    /// Smallest outer diameter, mm; 0 = not known.
     #[serde(skip_serializing_if = "is_zero")]
-    pub plus: f32,
-    /// Minus tolerance, mm; 0 = none.
+    pub min: f32,
+    /// Largest outer diameter, mm; 0 = not known.
     #[serde(skip_serializing_if = "is_zero")]
-    pub minus: f32,
+    pub max: f32,
 }
 
 impl OuterDiameter {
     /// Whether every value is at its default.
     pub fn is_empty(&self) -> bool {
-        self.nominal == 0.0 && self.plus == 0.0 && self.minus == 0.0
+        self.nominal == 0.0 && self.min == 0.0 && self.max == 0.0
     }
 
-    /// Lower end of the tolerance band, mm.
+    /// Lower end of the diameter band, mm: the minimum, otherwise the nominal
+    /// (0 when neither is known).
     pub fn min(self) -> f32 {
-        self.nominal - self.minus
+        if self.min > 0.0 { self.min } else { self.nominal }
     }
 
-    /// Upper end of the tolerance band, mm.
+    /// Upper end of the diameter band, mm: the maximum, otherwise the nominal
+    /// (0 when neither is known).
     pub fn max(self) -> f32 {
-        self.nominal + self.plus
+        if self.max > 0.0 { self.max } else { self.nominal }
+    }
+
+    /// One diameter for the cable, mm: the nominal, otherwise the middle of the
+    /// known limits, otherwise the one known limit.
+    pub fn diameter(self) -> Option<f32> {
+        let known = |v: f32| (v.is_finite() && v > 0.0).then_some(v);
+        if let Some(n) = known(self.nominal) {
+            Some(n)
+        } else {
+            match (known(self.min), known(self.max)) {
+                (Some(min), Some(max)) => Some(round_mm((min + max) / 2.0)),
+                (min, max) => min.or(max),
+            }
+        }
+    }
+}
+
+/// Millimetres without binary rounding noise (0.001 mm).
+fn round_mm(v: f32) -> f32 {
+    (v * 1000.0).round() / 1000.0
+}
+
+/// A length in mm from one number with an optional unit; "None" for text that is
+/// not just a length.
+fn od_mm(text: &str) -> Option<f32> {
+    let text = text.trim();
+    let digits = text.chars().take_while(|c| c.is_ascii_digit() || *c == '.').count();
+    if digits == 0 {
+        return None;
+    }
+    let unit = text[digits..].trim().to_ascii_lowercase();
+    if !matches!(unit.as_str(), "" | "mm" | "cm" | "m" | "km" | "in" | "ft" | "\"") {
+        return None;
+    }
+    length_mm(text).filter(|v| v.is_finite() && *v > 0.0)
+}
+
+/// The outer diameter from data-sheet text: "8.2 mm", "8.2 ± 0.3 mm",
+/// "8.2 +/- 0.3 mm", "8.2 +0.4/-0.2 mm", "6.6 - 8.2 mm", "max. 8.5 mm", "min. 6.6 mm".
+/// A tolerance is stored as the minimum and maximum around the nominal. A comma is a
+/// decimal comma. Empty text is an empty diameter; text that is none of these is "None".
+pub fn parse_outer_diameter_text(text: &str) -> Option<OuterDiameter> {
+    let mut t = text.trim().replace(',', ".");
+    if t.is_empty() {
+        return Some(OuterDiameter::default());
+    }
+    // A unit written once at the end (`0.25 ± 0.01 in`) holds for every number.
+    let unit = ["km", "cm", "mm", "ft", "in", "m", "\""].into_iter().find(|u| t.to_ascii_lowercase().ends_with(u)).unwrap_or("");
+    let with_unit = |s: &str| {
+        let s = s.trim();
+        if s.chars().last().is_some_and(|c| c.is_ascii_digit()) { format!("{s} {unit}") } else { s.to_string() }
+    };
+    for prefix in ["approx.", "approx", "ca.", "~", "Ø", "ø"] {
+        if let Some(rest) = t.strip_prefix(prefix) {
+            t = rest.trim_start().to_string();
+        }
+    }
+    // The canonical form with limits in brackets: "8.2 mm (7.9 - 8.5 mm)".
+    if let Some((nominal, rest)) = t.split_once('(') {
+        let limits = parse_outer_diameter_text(rest.trim_end().strip_suffix(')')?)?;
+        let nominal = parse_outer_diameter_text(nominal)?;
+        if nominal.nominal <= 0.0 || limits.nominal > 0.0 {
+            return None;
+        }
+        return Some(OuterDiameter { nominal: nominal.nominal, min: limits.min, max: limits.max });
+    }
+    let lower = t.to_ascii_lowercase();
+    for (word, is_max) in [("maximum", true), ("max", true), ("minimum", false), ("min", false)] {
+        if let Some(rest) = lower.strip_prefix(word) {
+            if rest.chars().next().is_some_and(|c| c.is_ascii_alphabetic()) {
+                continue;
+            }
+            let rest = &t[t.len() - rest.len()..];
+            let rest = rest.trim_start_matches(['.', ':', '=']).trim_start();
+            let v = od_mm(&with_unit(rest))?;
+            return Some(if is_max { OuterDiameter { max: v, ..Default::default() } } else { OuterDiameter { min: v, ..Default::default() } });
+        }
+    }
+    // Nominal with a tolerance.
+    for sep in ["±", "+/-", "-/+"] {
+        if let Some((nominal, tol)) = t.split_once(sep) {
+            let nominal = od_mm(&with_unit(nominal))?;
+            let tol = od_mm(&with_unit(tol))?;
+            return Some(OuterDiameter { nominal, min: round_mm(nominal - tol), max: round_mm(nominal + tol) });
+        }
+    }
+    if let Some((nominal, rest)) = t.split_once('+') {
+        if let Some((plus, minus)) = rest.split_once('/') {
+            let nominal = od_mm(&with_unit(nominal))?;
+            let plus = od_mm(&with_unit(plus))?;
+            let minus = od_mm(&with_unit(minus.trim().trim_start_matches('-')))?;
+            return Some(OuterDiameter { nominal, min: round_mm(nominal - minus), max: round_mm(nominal + plus) });
+        }
+    }
+    // Limits without a nominal.
+    for sep in [" - ", " – ", "-", "–"] {
+        if let Some((min, max)) = t.split_once(sep) {
+            let (min, max) = (od_mm(&with_unit(min))?, od_mm(&with_unit(max))?);
+            return Some(OuterDiameter { min, max, ..Default::default() });
+        }
+    }
+    Some(OuterDiameter { nominal: od_mm(&with_unit(&t))?, ..Default::default() })
+}
+
+/// The outer diameter in a canonical text: "8.2 mm" (nominal only), "6.6 - 8.2 mm"
+/// (limits without a nominal), "8.2 mm (7.9 - 8.5 mm)" (nominal and limits),
+/// "max. 8.5 mm" or "min. 6.6 mm" (one limit), "8.2 mm (max. 8.5 mm)" (nominal and
+/// one limit). Empty when nothing is known.
+pub fn outer_diameter_text(d: OuterDiameter) -> String {
+    let known = |v: f32| v.is_finite() && v > 0.0;
+    let limits = match (known(d.min), known(d.max)) {
+        (true, true) => format!("{} - {} mm", d.min, d.max),
+        (true, false) => format!("min. {} mm", d.min),
+        (false, true) => format!("max. {} mm", d.max),
+        (false, false) => String::new(),
+    };
+    match (known(d.nominal), limits.is_empty()) {
+        (true, true) => format!("{} mm", d.nominal),
+        (true, false) => format!("{} mm ({limits})", d.nominal),
+        (false, _) => limits,
     }
 }
 
@@ -185,11 +312,11 @@ fn tech_mm(part: &Part, key: &str) -> Option<f32> {
 }
 
 impl Part {
-    /// Outer diameter in mm: the typed nominal, otherwise the technical data `Outer diameter`.
+    /// Outer diameter in mm: the typed diameter ([`OuterDiameter::diameter`]), otherwise
+    /// the technical data `Outer diameter`.
     pub fn outer_diameter_mm(&self) -> Option<f32> {
-        let typed = self.outer_diameter.nominal;
-        if typed.is_finite() && typed > 0.0 {
-            Some(typed)
+        if let Some(d) = self.outer_diameter.diameter() {
+            Some(d)
         } else {
             tech_mm(self, "Outer diameter").filter(|d| *d > 0.0)
         }
@@ -222,7 +349,7 @@ impl Part {
     /// the typed fields. A typed value already set is kept. Returns how many lines moved.
     pub(crate) fn migrate_cable_data(&mut self) -> usize {
         let mut moved = 0;
-        if self.outer_diameter.nominal == 0.0 {
+        if self.outer_diameter.is_empty() {
             if let Some(d) = tech_mm(self, "Outer diameter").filter(|d| *d > 0.0) {
                 self.outer_diameter.nominal = d;
                 self.set_tech_value("Outer diameter", None);

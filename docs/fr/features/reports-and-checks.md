@@ -61,8 +61,8 @@ qui a besoin d'une longueur.
 Un câble compté à la pièce garde sa quantité d'une pièce quand aucune longueur n'est
 fournie.
 
-Les articles de câble peuvent fournir un `outer_diameter` typé (cote nominale, avec
-une tolérance plus / moins facultative) ou l'ancienne ligne `Outer diameter: 6.3 mm`
+Les articles de câble peuvent fournir un `outer_diameter` typé (cote nominale, minimum et
+maximum, chacun facultatif) ou l'ancienne ligne `Outer diameter: 6.3 mm`
 des données techniques. Sélectionner l'article applique cette dimension au
 cheminement ; un article sans dimension valide revient à l'estimation d'après ses
 conducteurs et sa section. `apply_cable_part` expose la même opération de catalogue

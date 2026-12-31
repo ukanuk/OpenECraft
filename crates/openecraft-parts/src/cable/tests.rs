@@ -11,8 +11,8 @@ fn typed_outer_diameter_and_clamping_range_round_trip_in_json() {
         number: "OWN.CBL".into(),
         outer_diameter: OuterDiameter {
             nominal: 8.2,
-            plus: 0.3,
-            minus: 0.2,
+            min: 8.0,
+            max: 8.5,
         },
         clamping_range: vec![
             ClampingRange { count: 2, min: 2.0, max: 2.0 },
@@ -86,6 +86,41 @@ fn migrate_moves_the_technical_data_keys() {
         0,
         "a typed value is not overwritten"
     );
+}
+
+#[test]
+fn outer_diameter_notation_stores_every_data_sheet_form() {
+    let od = |nominal, min, max| OuterDiameter { nominal, min, max };
+    let cases = [
+        ("8.2 mm", od(8.2, 0.0, 0.0), "8.2 mm"),
+        ("approx. 8.2 mm", od(8.2, 0.0, 0.0), "8.2 mm"),
+        ("8.2 ± 0.3 mm", od(8.2, 7.9, 8.5), "8.2 mm (7.9 - 8.5 mm)"),
+        ("8.2 +/- 0.3 mm", od(8.2, 7.9, 8.5), "8.2 mm (7.9 - 8.5 mm)"),
+        ("8.2 +0.4/-0.2 mm", od(8.2, 8.0, 8.6), "8.2 mm (8 - 8.6 mm)"),
+        ("6.6 - 8.2 mm", od(0.0, 6.6, 8.2), "6.6 - 8.2 mm"),
+        ("max. 8.5 mm", od(0.0, 0.0, 8.5), "max. 8.5 mm"),
+        ("min. 6,6 mm", od(0.0, 6.6, 0.0), "min. 6.6 mm"),
+        ("8,2 ± 0,3 mm", od(8.2, 7.9, 8.5), "8.2 mm (7.9 - 8.5 mm)"),
+    ];
+    for (text, want, printed) in cases {
+        let got = parse_outer_diameter_text(text).unwrap_or_else(|| panic!("{text}"));
+        assert!((got.nominal - want.nominal).abs() < 1e-4 && (got.min - want.min).abs() < 1e-4 && (got.max - want.max).abs() < 1e-4, "{text}: {got:?}");
+        assert_eq!(outer_diameter_text(got), printed, "{text}");
+        assert_eq!(parse_outer_diameter_text(printed).unwrap(), got, "{printed} reads back");
+    }
+    let inch = parse_outer_diameter_text("0.25 ± 0.01 in").unwrap();
+    assert!((inch.nominal - 6.35).abs() < 1e-4 && (inch.min - 6.096).abs() < 1e-3 && (inch.max - 6.604).abs() < 1e-3, "{inch:?}");
+    assert_eq!(parse_outer_diameter_text("").unwrap(), OuterDiameter::default());
+    assert_eq!(parse_outer_diameter_text("about a finger"), None);
+    // Effective band and one diameter.
+    assert_eq!((od(8.2, 0.0, 0.0).min(), od(8.2, 0.0, 0.0).max()), (8.2, 8.2));
+    assert_eq!((od(0.0, 6.6, 8.2).min(), od(0.0, 6.6, 8.2).max()), (6.6, 8.2));
+    assert_eq!(od(0.0, 6.6, 8.2).diameter(), Some(7.4));
+    assert_eq!(od(0.0, 0.0, 8.5).diameter(), Some(8.5));
+    assert_eq!(od(8.2, 7.9, 8.5).diameter(), Some(8.2));
+    assert_eq!(OuterDiameter::default().diameter(), None);
+    let limits_only = Part { outer_diameter: od(0.0, 6.6, 8.2), tech_data: "Outer diameter: 6.3 mm".into(), ..Default::default() };
+    assert_eq!(limits_only.outer_diameter_mm(), Some(7.4), "typed limits win over the technical data");
 }
 
 #[test]

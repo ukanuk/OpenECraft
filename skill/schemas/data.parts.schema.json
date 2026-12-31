@@ -315,6 +315,20 @@
         "order_number": {
           "type": "string"
         },
+        "outer_diameter": {
+          "properties": {
+            "max": {
+              "type": "number"
+            },
+            "min": {
+              "type": "number"
+            },
+            "nominal": {
+              "type": "number"
+            }
+          },
+          "type": "object"
+        },
         "pack_quantity": {
           "type": "number"
         },
@@ -732,6 +746,20 @@
           },
           "order_number": {
             "type": "string"
+          },
+          "outer_diameter": {
+            "properties": {
+              "max": {
+                "type": "number"
+              },
+              "min": {
+                "type": "number"
+              },
+              "nominal": {
+                "type": "number"
+              }
+            },
+            "type": "object"
           },
           "pack_quantity": {
             "type": "number"

@@ -119,8 +119,13 @@ wird, so öffnet sich auch eine große Datenbank schnell.
   JSON-Array. Ältere Katalogdateien und CSV-Dateien ohne `discrepancies` bleiben
   lesbar.
 - **Kabelaußendurchmesser und Klemmbereich** (Registerkarte *Technische Daten*): ein
-  Kabelartikel speichert `outer_diameter` als Nennmaß mit optionaler Plus-/Minus-
-  Toleranz in mm (`8.2` mit `plus` `0.3`); eine Verschraubung, Schelle oder Tülle
+  Kabelartikel speichert `outer_diameter` als optionales Nennmaß, Minimum und
+  Maximum in mm (0 oder fehlend: nicht bekannt), sodass jede Datenblattform erhalten
+  bleibt: nur ein Nennmaß (`8.2 mm`), ein Nennmaß mit Toleranz (`8.2 ± 0.3 mm`,
+  `8.2 +/- 0.3 mm`, `8.2 +0.4/-0.2 mm`, gespeichert als Nennmaß, Minimum und
+  Maximum), Grenzen ohne Nennmaß (`6.6 - 8.2 mm`) oder eine Grenze (`max. 8.5 mm`,
+  `min. 6.6 mm`). Ausgeschrieben lautet es `8.2 mm`, `6.6 - 8.2 mm`,
+  `8.2 mm (7.9 - 8.5 mm)`, `max. 8.5 mm` oder `min. 6.6 mm`; eine Verschraubung, Schelle oder Tülle
   speichert `clamping_range` als Liste von Öffnungen, jede mit einer Kabelanzahl
   `count` und einem Fenster `min` / `max` in mm. Editor und CSV zeigen die
   Herstellerschreibweise `N x MIN - MAX mm`. Beispiele dieser Schreibweise, keine
@@ -143,8 +148,8 @@ wird, so öffnet sich auch eine große Datenbank schnell.
   Die Prüfung, ob eine Verschraubung passt, nimmt den typisierten Klemmbereich und
   fällt auf `Clamping range min` / `max` in den technischen Daten zurück (eine
   Öffnung mit Anzahl 1). Ein Kabel passt, wenn das Fenster einer Öffnung seinen
-  Außendurchmesser enthält. CSV-Spalten `Outer diameter`, `Outer diameter plus`,
-  `Outer diameter minus` und `Clamping range`. Ältere Artikeldateien und
+  Außendurchmesser enthält. CSV-Spalten `Outer diameter`
+  (Nennmaß), `Outer diameter min`, `Outer diameter max` und `Clamping range`. Ältere Artikeldateien und
   CSV-Dateien ohne diese Felder bleiben lesbar; Importe verschieben die alten
   Zeilen der technischen Daten in die typisierten Felder.
 - **Baugruppen**: Ein Artikel kann aus Komponentenartikeln mit Mengen bestehen

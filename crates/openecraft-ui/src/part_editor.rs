@@ -944,8 +944,8 @@ pub fn part_editor(ui: &mut egui::Ui, part: &mut Part, state: &mut EditorState, 
                 text_row(ui, tr("Current"), &mut part.current);
                 text_row(ui, tr("Power"), &mut part.power);
                 num_row(ui, tr("Outer diameter"), &mut part.outer_diameter.nominal, " mm");
-                num_row(ui, tr("Outer diameter plus"), &mut part.outer_diameter.plus, " mm");
-                num_row(ui, tr("Outer diameter minus"), &mut part.outer_diameter.minus, " mm");
+                num_row(ui, tr("Outer diameter min"), &mut part.outer_diameter.min, " mm");
+                num_row(ui, tr("Outer diameter max"), &mut part.outer_diameter.max, " mm");
                 clamping_range_row(ui, part);
                 ui.label(tr("Technical data"));
                 ui.add(egui::TextEdit::multiline(&mut part.tech_data).desired_rows(5).desired_width(f32::INFINITY));

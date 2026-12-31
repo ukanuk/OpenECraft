@@ -107,8 +107,13 @@ used, so a large database opens quickly.
   CSV column `Discrepancies` holds them as a JSON array. Older catalog files and CSV
   files without `discrepancies` stay readable.
 - **Cable outer diameter and clamping range** (tab *Technical data*): a cable part
-  stores `outer_diameter` as a nominal size with an optional plus / minus tolerance
-  in mm (`8.2` with `plus` `0.3`); a gland, clamp or grommet stores `clamping_range`
+  stores `outer_diameter` as an optional nominal size, minimum and maximum in mm
+  (0 or missing: not known), so every data-sheet form is kept as it is: a nominal
+  only (`8.2 mm`), a nominal with a tolerance (`8.2 ± 0.3 mm`, `8.2 +/- 0.3 mm`,
+  `8.2 +0.4/-0.2 mm`, stored as nominal, min and max), limits without a nominal
+  (`6.6 - 8.2 mm`) or one limit (`max. 8.5 mm`, `min. 6.6 mm`). Written out, it is
+  `8.2 mm`, `6.6 - 8.2 mm`, `8.2 mm (7.9 - 8.5 mm)`, `max. 8.5 mm` or
+  `min. 6.6 mm`; a gland, clamp or grommet stores `clamping_range`
   as a list of openings, each with a cable `count` and a `min` / `max` window in mm.
   The editor and CSV show the manufacturer notation `N x MIN - MAX mm`.
   Examples of that notation, not catalog parts of this project:
@@ -128,8 +133,8 @@ used, so a large database opens quickly.
   (or the older technical-data line `Outer diameter`) onto the project cable. The
   gland fit check uses the typed clamping range and falls back to `Clamping range min`
   / `max` in the technical data (one opening of count 1). A cable fits when some
-  opening's window contains its outer diameter. CSV columns `Outer diameter`,
-  `Outer diameter plus`, `Outer diameter minus` and `Clamping range`. Older part
+  opening's window contains its outer diameter. CSV columns `Outer diameter`
+  (nominal), `Outer diameter min`, `Outer diameter max` and `Clamping range`. Older part
   files and CSV files without these fields stay readable; imports move the old
   technical-data lines into the typed fields.
 - **Assemblies**: a part can consist of component parts with quantities (tab

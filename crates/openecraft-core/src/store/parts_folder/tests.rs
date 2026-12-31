@@ -633,7 +633,7 @@ fn full() -> Part {
         "discrepancies": [{ "field": "note", "reason": "r", "sources": [{ "value": "v", "source": "s", "url": "u", "archive_url": "a", "retrieved": "2026-01-01" }] }],
         "width": 45.0, "height": 90.5, "depth": 70.0, "weight": 0.3, "mounting": "DIN rail"
     });
-    json["outer_diameter"] = serde_json::json!({ "nominal": 8.2, "plus": 0.3, "minus": 0.2 });
+    json["outer_diameter"] = serde_json::json!({ "nominal": 8.2, "min": 7.9, "max": 8.5 });
     json["clamping_range"] = serde_json::json!([{ "count": 1, "min": 4.0, "max": 8.0 }]);
     json["mounting_data"] = serde_json::json!({
             "clearance_top": 1.0, "clearance_bottom": 1.0, "clearance_left": 1.0, "clearance_right": 1.0, "clearance_front": 1.0, "emc_clearance": 1.0, "service_space": 1.0,

@@ -127,8 +127,13 @@ rápido.
   Los archivos de catálogo antiguos y los CSV sin `discrepancies` siguen siendo
   legibles.
 - **Diámetro exterior del cable y rango de sujeción** (pestaña *Datos técnicos*): un
-  artículo de cable guarda `outer_diameter` como medida nominal con una tolerancia
-  más / menos opcional en mm (`8.2` con `plus` `0.3`); un prensaestopas, una
+  artículo de cable guarda `outer_diameter` como medida nominal, mínimo y máximo
+  opcionales en mm (0 o ausente: desconocido), de modo que se conserva cada forma de
+  la hoja de datos: solo un nominal (`8.2 mm`), un nominal con tolerancia
+  (`8.2 ± 0.3 mm`, `8.2 +/- 0.3 mm`, `8.2 +0.4/-0.2 mm`, guardado como nominal,
+  mínimo y máximo), límites sin nominal (`6.6 - 8.2 mm`) o un solo límite
+  (`max. 8.5 mm`, `min. 6.6 mm`). Escrito, es `8.2 mm`, `6.6 - 8.2 mm`,
+  `8.2 mm (7.9 - 8.5 mm)`, `max. 8.5 mm` o `min. 6.6 mm`; un prensaestopas, una
   abrazadera o un pasamuros guarda `clamping_range` como una lista de aberturas,
   cada una con un número de cables `count` y una ventana `min` / `max` en mm. El
   editor y el CSV muestran la notación del fabricante `N x MIN - MAX mm`.
@@ -151,8 +156,8 @@ rápido.
   cable del proyecto. La comprobación de ajuste del prensaestopas usa el rango de
   sujeción tipificado y recurre a `Clamping range min` / `max` de los datos
   técnicos (una abertura de número 1). Un cable encaja cuando la ventana de alguna
-  abertura contiene su diámetro exterior. Columnas CSV `Outer diameter`,
-  `Outer diameter plus`, `Outer diameter minus` y `Clamping range`. Los archivos de
+  abertura contiene su diámetro exterior. Columnas CSV `Outer diameter`
+  (nominal), `Outer diameter min`, `Outer diameter max` y `Clamping range`. Los archivos de
   artículo antiguos y los CSV sin estos campos siguen siendo legibles; las
   importaciones pasan las líneas antiguas de los datos técnicos a los campos
   tipificados.

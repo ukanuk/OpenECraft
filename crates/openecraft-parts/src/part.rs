@@ -496,7 +496,7 @@ pub struct Part {
     pub current: String,
     pub power: String,
     pub tech_data: String,
-    /// Outer diameter of a cable, mm, with an optional plus / minus tolerance
+    /// Outer diameter of a cable, mm: optional nominal, minimum and maximum
     /// ([`OuterDiameter`]). Older parts keep `Outer diameter` in [`Self::tech_data`].
     #[serde(default, skip_serializing_if = "OuterDiameter::is_empty")]
     pub outer_diameter: OuterDiameter,
