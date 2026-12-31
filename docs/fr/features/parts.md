@@ -139,7 +139,11 @@ l'article est affiché, modifié ou utilisé, si bien qu'une grande base s'ouvre
   [KT 4|6 gy, no. 39932](https://www.icotek.com/en-us/products/cable-grommets/kt-multi-gy-39932)
   (quatre câbles de 6 mm) ; `1 x 10 - 11 mm` est
   [KT 10 gy, no. 41210](https://www.icotek.com/en-us/products/cable-grommets/kt-gy-41210)
-  (un câble de 10 à 11 mm). Plusieurs ouvertures
+  (un câble de 10 à 11 mm) ; `1 x 1 - 9.5 mm, 4 x 1 - 14.5 mm` est icotek
+  [KT-DT 5, no. 41540](https://www.icotek.com/en/products/cable-grommets/kt-dt-41540)
+  (un câble de 1 à 9,5 mm et quatre câbles de 1 à 14,5 mm) ; `4 x 6.5 - 9.0 mm` est l'insert
+  d'étanchéité multiple Lapp [SKINTOP DIX-M automation 53611008](https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-gland-accessories-metric/multiple-sealing-insertsdust-protection/skintop-dix-m-automation.html)
+  (quatre câbles de 6,5 à 9,0 mm). Plusieurs ouvertures
   d'un passe-câble multiple sont séparées par des virgules. Les champs de l'éditeur
   sont en millimètres ; les cellules CSV et les anciennes lignes des
   caractéristiques techniques acceptent mm, cm, m, km, in ou ft ; un nombre sans

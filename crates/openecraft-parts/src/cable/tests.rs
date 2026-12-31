@@ -106,6 +106,14 @@ fn clamping_notation_parses_and_prints_like_a_data_sheet() {
     assert_eq!(parse_clamping_text("4 - 8 mm").unwrap(), one(4.0, 8.0));
     let inch = parse_clamping_text("1 x 0.16 in - 0.31 in").unwrap();
     assert!((inch[0].min - 4.064).abs() < 1e-3 && (inch[0].max - 7.874).abs() < 1e-3);
+    // icotek KT-DT 5, part no. 41540: two differently sized openings of one grommet.
+    let ktdt = parse_clamping_text("1 x 1 - 9.5 mm, 4 x 1 - 14.5 mm").unwrap();
+    assert_eq!(ktdt, vec![ClampingRange { count: 1, min: 1.0, max: 9.5 }, ClampingRange { count: 4, min: 1.0, max: 14.5 }]);
+    assert_eq!(clamping_text(&ktdt), "1 x 1 - 9.5 mm, 4 x 1 - 14.5 mm");
+    // Lapp SKINTOP DIX-M automation 53611008: four cables, min differs from max.
+    let lapp = parse_clamping_text("4 x 6.5 - 9.0 mm").unwrap();
+    assert_eq!(lapp, vec![ClampingRange { count: 4, min: 6.5, max: 9.0 }]);
+    assert_eq!(clamping_text(&lapp), "4 x 6.5 - 9 mm");
 }
 
 #[test]

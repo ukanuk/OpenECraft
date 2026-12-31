@@ -341,6 +341,13 @@ fn cable_dimensions_round_trip_in_csv() {
     assert_eq!(old_cols[0].clamping_range, vec![crate::ClampingRange { count: 1, min: 4.0, max: 8.0 }]);
     let old = from_csv("Part number;Description\nOWN.OLD;Gland\n").unwrap();
     assert!(old[0].outer_diameter.is_empty() && old[0].clamping_range.is_empty());
+    // icotek KT-DT 5, part no. 41540 (two differently sized openings), and Lapp SKINTOP DIX-M automation 53611008 (min differs from max).
+    let ktdt = from_csv("Part number;Clamping range\nOWN.KTDT5;1 x 1 - 9.5 mm, 4 x 1 - 14.5 mm\n").unwrap();
+    assert_eq!(ktdt[0].clamping_range, vec![crate::ClampingRange { count: 1, min: 1.0, max: 9.5 }, crate::ClampingRange { count: 4, min: 1.0, max: 14.5 }]);
+    assert!(to_csv(&ktdt).contains(";1 x 1 - 9.5 mm, 4 x 1 - 14.5 mm"), "{}", to_csv(&ktdt));
+    let lapp = from_csv("Part number;Clamping range\nOWN.DIXM;4 x 6.5 - 9.0 mm\n").unwrap();
+    assert_eq!(lapp[0].clamping_range, vec![crate::ClampingRange { count: 4, min: 6.5, max: 9.0 }]);
+    assert_eq!(from_csv(&to_csv(&lapp)).unwrap()[0].clamping_range, lapp[0].clamping_range);
 }
 
 #[test]

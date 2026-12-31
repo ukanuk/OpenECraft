@@ -117,7 +117,11 @@ used, so a large database opens quickly.
   `4 x 6 - 6 mm` is [KT 4|6 gy, part no. 39932](https://www.icotek.com/en-us/products/cable-grommets/kt-multi-gy-39932)
   (four cables of 6 mm);
   `1 x 10 - 11 mm` is [KT 10 gy, part no. 41210](https://www.icotek.com/en-us/products/cable-grommets/kt-gy-41210)
-  (one cable of 10 to 11 mm). Several openings of a multi-hole
+  (one cable of 10 to 11 mm);
+  `1 x 1 - 9.5 mm, 4 x 1 - 14.5 mm` is icotek [KT-DT 5, part no. 41540](https://www.icotek.com/en/products/cable-grommets/kt-dt-41540)
+  (one cable of 1 to 9.5 mm and four cables of 1 to 14.5 mm);
+  `4 x 6.5 - 9.0 mm` is the Lapp [SKINTOP DIX-M automation 53611008](https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-gland-accessories-metric/multiple-sealing-insertsdust-protection/skintop-dix-m-automation.html)
+  multiple sealing insert (four cables of 6.5 to 9.0 mm). Several openings of a multi-hole
   grommet are separated by commas. The editor fields are millimetres; CSV cells and
   the older technical-data lines accept mm, cm, m, km, in or ft, and a number without
   a unit is in mm. Selecting a cable part copies the typed nominal

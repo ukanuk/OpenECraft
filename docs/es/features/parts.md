@@ -139,7 +139,11 @@ rápido.
   [KT 4|6 gy, no. 39932](https://www.icotek.com/en-us/products/cable-grommets/kt-multi-gy-39932)
   (cuatro cables de 6 mm); `1 x 10 - 11 mm` es
   [KT 10 gy, no. 41210](https://www.icotek.com/en-us/products/cable-grommets/kt-gy-41210)
-  (un cable de 10 a 11 mm). Varias aberturas de un pasamuros
+  (un cable de 10 a 11 mm); `1 x 1 - 9.5 mm, 4 x 1 - 14.5 mm` es icotek
+  [KT-DT 5, no. 41540](https://www.icotek.com/en/products/cable-grommets/kt-dt-41540)
+  (un cable de 1 a 9,5 mm y cuatro cables de 1 a 14,5 mm); `4 x 6.5 - 9.0 mm` es el inserto
+  de sellado múltiple Lapp [SKINTOP DIX-M automation 53611008](https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-gland-accessories-metric/multiple-sealing-insertsdust-protection/skintop-dix-m-automation.html)
+  (cuatro cables de 6,5 a 9,0 mm). Varias aberturas de un pasamuros
   múltiple se separan con comas. Los campos del editor están en milímetros; las
   celdas CSV y las líneas antiguas de los datos técnicos aceptan mm, cm, m, km, in
   o ft; un número sin unidad está en mm. Al elegir un artículo de cable se copia el
