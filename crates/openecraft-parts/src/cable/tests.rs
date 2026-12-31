@@ -94,13 +94,23 @@ fn outer_diameter_notation_stores_every_data_sheet_form() {
     let cases = [
         ("8.2 mm", od(8.2, 0.0, 0.0), "8.2 mm"),
         ("approx. 8.2 mm", od(8.2, 0.0, 0.0), "8.2 mm"),
-        ("8.2 ± 0.3 mm", od(8.2, 7.9, 8.5), "8.2 mm (7.9 - 8.5 mm)"),
-        ("8.2 +/- 0.3 mm", od(8.2, 7.9, 8.5), "8.2 mm (7.9 - 8.5 mm)"),
-        ("8.2 +0.4/-0.2 mm", od(8.2, 8.0, 8.6), "8.2 mm (8 - 8.6 mm)"),
-        ("6.6 - 8.2 mm", od(0.0, 6.6, 8.2), "6.6 - 8.2 mm"),
-        ("max. 8.5 mm", od(0.0, 0.0, 8.5), "max. 8.5 mm"),
-        ("min. 6,6 mm", od(0.0, 6.6, 0.0), "min. 6.6 mm"),
-        ("8,2 ± 0,3 mm", od(8.2, 7.9, 8.5), "8.2 mm (7.9 - 8.5 mm)"),
+        ("8.2 ± 0.3 mm", od(8.2, 7.9, 8.5), "8.2 ± 0.3 mm"),
+        ("8.2 +/- 0.3 mm", od(8.2, 7.9, 8.5), "8.2 ± 0.3 mm"),
+        ("8.2 +0.4/-0.2 mm", od(8.2, 8.0, 8.6), "8.2 +0.4/−0.2 mm"),
+        ("8.2 +0.4/−0.2 mm", od(8.2, 8.0, 8.6), "8.2 +0.4/−0.2 mm"),
+        ("6.6 - 8.2 mm", od(0.0, 6.6, 8.2), "6.6 … 8.2 mm"),
+        ("6.6 … 8.2 mm", od(0.0, 6.6, 8.2), "6.6 … 8.2 mm"),
+        ("6.6 ... 8.2 mm", od(0.0, 6.6, 8.2), "6.6 … 8.2 mm"),
+        ("max. 8.5 mm", od(0.0, 0.0, 8.5), "≤ 8.5 mm"),
+        ("≤ 8.5 mm", od(0.0, 0.0, 8.5), "≤ 8.5 mm"),
+        ("<= 8.5 mm", od(0.0, 0.0, 8.5), "≤ 8.5 mm"),
+        ("min. 6,6 mm", od(0.0, 6.6, 0.0), "≥ 6.6 mm"),
+        ("≥ 6,6 mm", od(0.0, 6.6, 0.0), "≥ 6.6 mm"),
+        (">= 6.6 mm", od(0.0, 6.6, 0.0), "≥ 6.6 mm"),
+        ("8.2 +0.3 mm", od(8.2, 0.0, 8.5), "8.2 +0.3 mm"),
+        ("8.2 −0.2 mm", od(8.2, 8.0, 0.0), "8.2 −0.2 mm"),
+        ("8.2 -0.2 mm", od(8.2, 8.0, 0.0), "8.2 −0.2 mm"),
+        ("8,2 ± 0,3 mm", od(8.2, 7.9, 8.5), "8.2 ± 0.3 mm"),
     ];
     for (text, want, printed) in cases {
         let got = parse_outer_diameter_text(text).unwrap_or_else(|| panic!("{text}"));
@@ -112,15 +122,16 @@ fn outer_diameter_notation_stores_every_data_sheet_form() {
     assert!((inch.nominal - 6.35).abs() < 1e-4 && (inch.min - 6.096).abs() < 1e-3 && (inch.max - 6.604).abs() < 1e-3, "{inch:?}");
     assert_eq!(parse_outer_diameter_text("").unwrap(), OuterDiameter::default());
     assert_eq!(parse_outer_diameter_text("about a finger"), None);
-    // Effective band and one diameter.
+    // Effective band.
     assert_eq!((od(8.2, 0.0, 0.0).min(), od(8.2, 0.0, 0.0).max()), (8.2, 8.2));
     assert_eq!((od(0.0, 6.6, 8.2).min(), od(0.0, 6.6, 8.2).max()), (6.6, 8.2));
-    assert_eq!(od(0.0, 6.6, 8.2).diameter(), Some(7.4));
-    assert_eq!(od(0.0, 0.0, 8.5).diameter(), Some(8.5));
-    assert_eq!(od(8.2, 7.9, 8.5).diameter(), Some(8.2));
-    assert_eq!(OuterDiameter::default().diameter(), None);
     let limits_only = Part { outer_diameter: od(0.0, 6.6, 8.2), tech_data: "Outer diameter: 6.3 mm".into(), ..Default::default() };
-    assert_eq!(limits_only.outer_diameter_mm(), Some(7.4), "typed limits win over the technical data");
+    assert_eq!(limits_only.outer_diameter_mm(), Some(6.3), "limits without a nominal fall back to the technical data");
+    let limits_alone = Part { outer_diameter: od(0.0, 6.6, 8.2), ..Default::default() };
+    assert_eq!(limits_alone.outer_diameter_mm(), None, "no midpoint or single limit is invented");
+    // Deviations are rounded to 0.001 mm.
+    assert_eq!(outer_diameter_text(od(8.2, 7.9, 8.5)), "8.2 ± 0.3 mm");
+    assert_eq!(parse_outer_diameter_text("8.2 mm (7.9 - 8.5 mm)"), None, "the bracket form is not read");
 }
 
 #[test]

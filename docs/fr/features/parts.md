@@ -133,8 +133,16 @@ l'article est affiché, modifié ou utilisé, si bien qu'une grande base s'ouvre
   cote nominale avec tolérance (`8.2 ± 0.3 mm`, `8.2 +/- 0.3 mm`,
   `8.2 +0.4/-0.2 mm`, enregistrée comme nominale, minimum et maximum), des limites
   sans cote nominale (`6.6 - 8.2 mm`) ou une seule limite (`max. 8.5 mm`,
-  `min. 6.6 mm`). Écrit, il vaut `8.2 mm`, `6.6 - 8.2 mm`, `8.2 mm (7.9 - 8.5 mm)`,
-  `max. 8.5 mm` ou `min. 6.6 mm` ; un
+  `min. 6.6 mm`). Affiché comme un seul texte en lecture seule, il suit la
+  notation des écarts ISO 129 / ASME : `8.2 mm` (cote nominale seule),
+  `8.2 ± 0.3 mm` (tolérance symétrique), `8.2 +0.4/−0.2 mm` (tolérance
+  asymétrique), `6.6 … 8.2 mm` (limites sans cote nominale), `≤ 8.5 mm` ou
+  `≥ 6.6 mm` (une seule limite) et `8.2 +0.3 mm` ou `8.2 −0.2 mm` (cote
+  nominale et une limite). Ce texte apparaît sous les trois champs numériques
+  de l'éditeur, dans le résumé de l'article et comme propriétés d'article en
+  lecture seule `part.outer_diameter` (et `part.clamping_range` pour la
+  notation de la plage de serrage) dans les espaces réservés, les rapports et
+  les étiquettes ; il n'est pas enregistré. Un
   presse-étoupe, un collier ou un passe-câble enregistre `clamping_range` comme une
   liste d'ouvertures, chacune avec un nombre de câbles `count` et une fenêtre
   `min` / `max` en mm. L'éditeur et le CSV affichent la notation du fabricant
@@ -156,7 +164,8 @@ l'article est affiché, modifié ou utilisé, si bien qu'une grande base s'ouvre
   caractéristiques techniques acceptent mm, cm, m, km, in ou ft ; un nombre sans
   unité est en mm. Choisir un article de câble copie la cote nominale typée (ou
   l'ancienne ligne `Outer diameter` des caractéristiques techniques) sur le câble
-  du projet. Le contrôle d'ajustement du presse-étoupe utilise la plage de serrage
+  du projet ; des limites sans cote nominale ne
+  donnent pas un diamètre unique, l'ancienne ligne est alors utilisée. Le contrôle d'ajustement du presse-étoupe utilise la plage de serrage
   typée et se rabat sur `Clamping range min` / `max` des caractéristiques
   techniques (une ouverture de nombre 1). Un câble convient lorsque la fenêtre
   d'une ouverture contient son diamètre extérieur. Colonnes CSV `Outer diameter`

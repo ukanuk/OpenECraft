@@ -63,7 +63,9 @@ fournie.
 
 Les articles de câble peuvent fournir un `outer_diameter` typé (cote nominale, minimum et
 maximum, chacun facultatif) ou l'ancienne ligne `Outer diameter: 6.3 mm`
-des données techniques. Sélectionner l'article applique cette dimension au
+des données techniques. Sélectionner l'article applique sa cote nominale (ou
+l'ancienne ligne si aucune cote nominale n'est saisie ; des limites sans cote
+nominale ne donnent pas un diamètre unique) au
 cheminement ; un article sans dimension valide revient à l'estimation d'après ses
 conducteurs et sa section. `apply_cable_part` expose la même opération de catalogue
 par le registre de commandes partagé.

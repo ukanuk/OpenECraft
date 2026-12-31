@@ -713,6 +713,19 @@ fn num_row(ui: &mut egui::Ui, label: &str, value: &mut f32, suffix: &str) {
     ui.end_row();
 }
 
+/// The outer diameter of a cable as one read-only text in the ISO 129 / ASME
+/// deviation style (openecraft_parts::outer_diameter_text), shown under the
+/// nominal, minimum and maximum. Not stored.
+fn outer_diameter_text_row(ui: &mut egui::Ui, part: &Part) {
+    let text = openecraft_parts::outer_diameter_text(part.outer_diameter);
+    if text.is_empty() {
+        return;
+    }
+    ui.label("");
+    ui.label(RichText::new(text).weak()).on_hover_text(tr("Nominal, minimum and maximum written as one text"));
+    ui.end_row();
+}
+
 /// Clamping openings in the manufacturer notation (`2 x 2 - 2 mm | 4 x 6 - 6 mm`).
 fn clamping_range_row(ui: &mut egui::Ui, part: &mut Part) {
     ui.label(tr("Clamping range"));
@@ -946,6 +959,7 @@ pub fn part_editor(ui: &mut egui::Ui, part: &mut Part, state: &mut EditorState, 
                 num_row(ui, tr("Outer diameter"), &mut part.outer_diameter.nominal, " mm");
                 num_row(ui, tr("Outer diameter min"), &mut part.outer_diameter.min, " mm");
                 num_row(ui, tr("Outer diameter max"), &mut part.outer_diameter.max, " mm");
+                outer_diameter_text_row(ui, part);
                 clamping_range_row(ui, part);
                 ui.label(tr("Technical data"));
                 ui.add(egui::TextEdit::multiline(&mut part.tech_data).desired_rows(5).desired_width(f32::INFINITY));
@@ -2508,6 +2522,8 @@ pub fn part_summary(ui: &mut egui::Ui, p: &Part) {
                 (tr("Order number"), p.order_number.clone()),
                 (tr("Product group"), format!("{} / {}", group_text(&p.group), group_text(&p.subgroup))),
                 (tr("Voltage / current"), format!("{} {}", p.voltage, p.current)),
+                (tr("Outer diameter"), openecraft_parts::outer_diameter_text(p.outer_diameter)),
+                (tr("Clamping range"), openecraft_parts::clamping_text(&p.clamping_ranges())),
                 (tr("Price"), if p.price > 0.0 { format!("{} {} / {} {}", openecraft_i18n::decimal(p.price.into(), 2), p.currency, p.price_unit, quantity_unit(&p.quantity_unit)) } else { String::new() }),
                 (tr("Further prices"), p.prices.iter().filter(|(_, l)| l.price > 0.0).map(|(c, l)| format!("{} {c} / {}", openecraft_i18n::decimal(l.price.into(), 2), l.price_unit)).collect::<Vec<_>>().join(", ")),
                 (tr("Dimensions"), if p.width > 0.0 || p.height > 0.0 || p.depth > 0.0 { tr_fmt!("{} × {} × {} mm", p.width, p.height, p.depth) } else { String::new() }),
