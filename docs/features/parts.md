@@ -111,9 +111,15 @@ used, so a large database opens quickly.
   (0 or missing: not known), so every data-sheet form is kept as it is: a nominal
   only (`8.2 mm`), a nominal with a tolerance (`8.2 ± 0.3 mm`, `8.2 +/- 0.3 mm`,
   `8.2 +0.4/-0.2 mm`, stored as nominal, min and max), limits without a nominal
-  (`6.6 - 8.2 mm`) or one limit (`max. 8.5 mm`, `min. 6.6 mm`). Written out, it is
-  `8.2 mm`, `6.6 - 8.2 mm`, `8.2 mm (7.9 - 8.5 mm)`, `max. 8.5 mm` or
-  `min. 6.6 mm`; a gland, clamp or grommet stores `clamping_range`
+  (`6.6 - 8.2 mm`) or one limit (`max. 8.5 mm`, `min. 6.6 mm`). Shown as one
+  read-only text, it is written in the ISO 129 / ASME deviation style: `8.2 mm`
+  (nominal only), `8.2 ± 0.3 mm` (symmetric tolerance), `8.2 +0.4/−0.2 mm`
+  (asymmetric tolerance), `6.6 … 8.2 mm` (limits without a nominal),
+  `≤ 8.5 mm` or `≥ 6.6 mm` (one limit) and `8.2 +0.3 mm` or `8.2 −0.2 mm`
+  (nominal and one limit). This text appears under the three number fields in
+  the editor, in the part summary, and as the read-only part properties
+  `part.outer_diameter` (and `part.clamping_range` for the clamping notation)
+  in placeholders, reports and labels; it is not stored. A gland, clamp or grommet stores `clamping_range`
   as a list of openings, each with a cable `count` and a `min` / `max` window in mm.
   The editor and CSV show the manufacturer notation `N x MIN - MAX mm`.
   Examples of that notation, not catalog parts of this project:
@@ -130,7 +136,8 @@ used, so a large database opens quickly.
   grommet are separated by ` | `. A comma is a decimal comma (`4 x 6,5 - 9 mm`). The editor fields are millimetres; CSV cells and
   the older technical-data lines accept mm, cm, m, km, in or ft, and a number without
   a unit is in mm. Selecting a cable part copies the typed nominal
-  (or the older technical-data line `Outer diameter`) onto the project cable. The
+  (or the older technical-data line `Outer diameter`) onto the project cable;
+  limits without a nominal give no single diameter, so the older line is used. The
   gland fit check uses the typed clamping range and falls back to `Clamping range min`
   / `max` in the technical data (one opening of count 1). A cable fits when some
   opening's window contains its outer diameter. CSV columns `Outer diameter`

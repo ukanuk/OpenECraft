@@ -63,7 +63,8 @@ cantidad de una pieza cuando no se indica longitud.
 
 Los artículos de cable pueden indicar un `outer_diameter` tipificado (nominal, mínimo y
 máximo, cada uno opcional) o la línea antigua `Outer diameter: 6.3 mm` de los
-datos técnicos. Seleccionar el artículo aplica esta dimensión al tendido; un
+datos técnicos. Seleccionar el artículo aplica su nominal (o la línea antigua si no
+hay nominal; los límites sin nominal no dan un único diámetro) al tendido; un
 artículo sin una dimensión válida vuelve a la estimación a partir de sus
 conductores y su sección. `apply_cable_part` expone la misma operación de catálogo
 a través del registro de comandos compartido.

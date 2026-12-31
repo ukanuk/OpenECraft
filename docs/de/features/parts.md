@@ -124,8 +124,16 @@ wird, so öffnet sich auch eine große Datenbank schnell.
   bleibt: nur ein Nennmaß (`8.2 mm`), ein Nennmaß mit Toleranz (`8.2 ± 0.3 mm`,
   `8.2 +/- 0.3 mm`, `8.2 +0.4/-0.2 mm`, gespeichert als Nennmaß, Minimum und
   Maximum), Grenzen ohne Nennmaß (`6.6 - 8.2 mm`) oder eine Grenze (`max. 8.5 mm`,
-  `min. 6.6 mm`). Ausgeschrieben lautet es `8.2 mm`, `6.6 - 8.2 mm`,
-  `8.2 mm (7.9 - 8.5 mm)`, `max. 8.5 mm` oder `min. 6.6 mm`; eine Verschraubung, Schelle oder Tülle
+  `min. 6.6 mm`). Als ein schreibgeschützter Text wird es in der
+  Abweichungsschreibweise nach ISO 129 / ASME angezeigt: `8.2 mm` (nur Nennmaß),
+  `8.2 ± 0.3 mm` (symmetrische Toleranz), `8.2 +0.4/−0.2 mm` (asymmetrische
+  Toleranz), `6.6 … 8.2 mm` (Grenzen ohne Nennmaß), `≤ 8.5 mm` oder `≥ 6.6 mm`
+  (eine Grenze) sowie `8.2 +0.3 mm` oder `8.2 −0.2 mm` (Nennmaß und eine
+  Grenze). Dieser Text steht unter den drei Zahlenfeldern im Editor, in der
+  Artikelübersicht und als schreibgeschützte Artikeleigenschaften
+  `part.outer_diameter` (sowie `part.clamping_range` für die
+  Klemmbereichsschreibweise) in Platzhaltern, Auswertungen und Beschriftungen;
+  er wird nicht gespeichert. Eine Verschraubung, Schelle oder Tülle
   speichert `clamping_range` als Liste von Öffnungen, jede mit einer Kabelanzahl
   `count` und einem Fenster `min` / `max` in mm. Editor und CSV zeigen die
   Herstellerschreibweise `N x MIN - MAX mm`. Beispiele dieser Schreibweise, keine
@@ -144,7 +152,8 @@ wird, so öffnet sich auch eine große Datenbank schnell.
   Felder im Editor sind Millimeter; CSV-Zellen und die älteren Zeilen der
   technischen Daten nehmen mm, cm, m, km, in oder ft an; eine Zahl ohne Einheit ist
   in mm. Das Auswählen eines Kabelartikels übernimmt das typisierte Nennmaß (oder
-  die ältere Zeile `Outer diameter` der technischen Daten) auf das Projektkabel.
+  die ältere Zeile `Outer diameter` der technischen Daten) auf das Projektkabel;
+  Grenzen ohne Nennmaß ergeben keinen einzelnen Durchmesser, dann gilt die ältere Zeile.
   Die Prüfung, ob eine Verschraubung passt, nimmt den typisierten Klemmbereich und
   fällt auf `Clamping range min` / `max` in den technischen Daten zurück (eine
   Öffnung mit Anzahl 1). Ein Kabel passt, wenn das Fenster einer Öffnung seinen

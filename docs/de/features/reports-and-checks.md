@@ -64,7 +64,9 @@ angegeben ist.
 
 Kabelartikel können einen typisierten `outer_diameter` (Nennmaß, Minimum und
 Maximum, jeweils optional) oder die ältere Zeile `Outer diameter: 6.3 mm` der technischen
-Daten angeben. Das Auswählen des Artikels übernimmt dieses Maß für die Verlegung;
+Daten angeben. Das Auswählen des Artikels übernimmt sein Nennmaß (oder die ältere
+Zeile, wenn kein Nennmaß eingetragen ist; Grenzen ohne Nennmaß ergeben keinen
+einzelnen Durchmesser) für die Verlegung;
 ein Artikel ohne gültiges Maß kehrt zur Schätzung aus seinen Adern und dem
 Querschnitt zurück. `apply_cable_part` stellt dieselbe Katalogoperation über das
 gemeinsame Befehlsregister bereit.

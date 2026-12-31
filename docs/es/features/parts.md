@@ -132,8 +132,15 @@ rápido.
   la hoja de datos: solo un nominal (`8.2 mm`), un nominal con tolerancia
   (`8.2 ± 0.3 mm`, `8.2 +/- 0.3 mm`, `8.2 +0.4/-0.2 mm`, guardado como nominal,
   mínimo y máximo), límites sin nominal (`6.6 - 8.2 mm`) o un solo límite
-  (`max. 8.5 mm`, `min. 6.6 mm`). Escrito, es `8.2 mm`, `6.6 - 8.2 mm`,
-  `8.2 mm (7.9 - 8.5 mm)`, `max. 8.5 mm` o `min. 6.6 mm`; un prensaestopas, una
+  (`max. 8.5 mm`, `min. 6.6 mm`). Como un solo texto de solo lectura, se muestra
+  con la notación de desviaciones ISO 129 / ASME: `8.2 mm` (solo nominal),
+  `8.2 ± 0.3 mm` (tolerancia simétrica), `8.2 +0.4/−0.2 mm` (tolerancia
+  asimétrica), `6.6 … 8.2 mm` (límites sin nominal), `≤ 8.5 mm` o `≥ 6.6 mm`
+  (un solo límite) y `8.2 +0.3 mm` o `8.2 −0.2 mm` (nominal y un límite). Este
+  texto aparece bajo los tres campos numéricos del editor, en el resumen del
+  artículo y como propiedades de solo lectura `part.outer_diameter` (y
+  `part.clamping_range` para la notación del rango de sujeción) en marcadores,
+  informes y etiquetas; no se guarda. Un prensaestopas, una
   abrazadera o un pasamuros guarda `clamping_range` como una lista de aberturas,
   cada una con un número de cables `count` y una ventana `min` / `max` en mm. El
   editor y el CSV muestran la notación del fabricante `N x MIN - MAX mm`.
@@ -153,7 +160,8 @@ rápido.
   celdas CSV y las líneas antiguas de los datos técnicos aceptan mm, cm, m, km, in
   o ft; un número sin unidad está en mm. Al elegir un artículo de cable se copia el
   nominal tipificado (o la línea antigua `Outer diameter` de los datos técnicos) al
-  cable del proyecto. La comprobación de ajuste del prensaestopas usa el rango de
+  cable del proyecto; los límites sin
+  nominal no dan un único diámetro, así que se usa la línea antigua. La comprobación de ajuste del prensaestopas usa el rango de
   sujeción tipificado y recurre a `Clamping range min` / `max` de los datos
   técnicos (una abertura de número 1). Un cable encaja cuando la ventana de alguna
   abertura contiene su diámetro exterior. Columnas CSV `Outer diameter`
