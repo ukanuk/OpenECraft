@@ -109,7 +109,7 @@ pub fn to_csv(parts: &[Part]) -> String {
     if function_symbols {
         out.push_str(";Function symbols");
     }
-    out.push_str(";Discrepancies;Outer diameter;Outer diameter min;Outer diameter max;Clamping range");
+    out.push_str(";Discrepancies;Outer diameter;Clamping range");
     out.push('\n');
     for p in parts {
         let functions = p
@@ -168,7 +168,7 @@ pub fn to_csv(parts: &[Part]) -> String {
         let numbers = [&p.erp_number, &p.pdm_number].into_iter().filter(|_| system_numbers).cloned();
         let symbols = function_symbols.then(|| function_symbols_cell(&p.functions));
         let discrepancies = [discrepancies_cell(&p.discrepancies)];
-        let cable = [p.outer_diameter.nominal, p.outer_diameter.min, p.outer_diameter.max].map(|v| if v == 0.0 { String::new() } else { v.to_string() });
+        let cable = [crate::outer_diameter_text(&p.outer_diameter)];
         let clamping = [crate::clamping_text(&p.clamping_range)];
         out.push_str(&row.into_iter().chain(typed).chain(components).chain(numbers).chain(symbols).chain(discrepancies).chain(cable).chain(clamping).map(|c| csv_escape(&c)).collect::<Vec<_>>().join(";"));
         out.push('\n');
@@ -343,20 +343,33 @@ pub fn from_csv(text: &str) -> Result<Vec<Part>, String> {
             if let Some(c) = discrepancies_col {
                 part.discrepancies = discrepancies_from_text(&part.number, r.get(c).map(|s| s.as_str()).unwrap_or_default())?;
             }
-            let mm = |c: Option<usize>| c.and_then(|c| r.get(c)).map(|s| s.trim()).filter(|s| !s.is_empty()).and_then(crate::length_mm).filter(|v| v.is_finite()).unwrap_or(0.0);
-            let [nominal, min, max] = cable_cols.map(mm);
+            let cell = |c: Option<usize>| c.and_then(|c| r.get(c)).map(|s| s.trim().to_string()).filter(|s| !s.is_empty());
+            let [nominal, min, max] = cable_cols.map(cell);
             if cable_cols.iter().any(Option::is_some) {
-                part.outer_diameter = crate::OuterDiameter { nominal, min, max };
+                // The "Outer diameter" cell holds the notation (digits and unit as printed);
+                // older files with separate min / max columns are read as limits.
+                let mut d = nominal.as_deref().and_then(crate::parse_outer_diameter_text).unwrap_or_default();
+                if min.is_some() || max.is_some() {
+                    d.min = min;
+                    d.max = max;
+                    if d.nominal.is_none() {
+                        d.plus = None;
+                        d.minus = None;
+                    }
+                }
+                part.outer_diameter = d;
             }
             if let Some(c) = clamping_col {
                 if let Some(ranges) = crate::parse_clamping_text(r.get(c).map(|s| s.as_str()).unwrap_or_default()) {
                     part.clamping_range = ranges;
                 }
             } else if clamp_min_col.is_some() || clamp_max_col.is_some() {
-                let min = mm(clamp_min_col);
-                let max = mm(clamp_max_col);
-                if min != 0.0 || max != 0.0 {
-                    part.clamping_range = vec![crate::ClampingRange { count: 1, min, max }];
+                let (min, max) = (cell(clamp_min_col), cell(clamp_max_col));
+                if min.is_some() || max.is_some() {
+                    let unit = |s: &Option<String>| s.as_deref().map(|s| s.trim_start_matches(|c: char| c.is_ascii_digit() || c == '.' || c == ',').trim().to_string()).filter(|u| !u.is_empty());
+                    let digits = |s: Option<String>| s.map(|s| s.chars().take_while(|c| c.is_ascii_digit() || *c == '.' || *c == ',').collect::<String>()).unwrap_or_default();
+                    let unit = unit(&max).or_else(|| unit(&min));
+                    part.clamping_range = vec![crate::ClampingRange { count: 1, min: digits(min), max: digits(max), unit }];
                 }
             }
             // A required accessory is an accessory too; a variant with no accessories of its own

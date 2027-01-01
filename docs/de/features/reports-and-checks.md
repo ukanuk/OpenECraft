@@ -62,8 +62,8 @@ braucht.
 Kabel, das stückweise gezählt wird, behält seine Menge von einem Stück, wenn keine Länge
 angegeben ist.
 
-Kabelartikel können einen typisierten `outer_diameter` (Nennmaß, Minimum und
-Maximum, jeweils optional) oder die ältere Zeile `Outer diameter: 6.3 mm` der technischen
+Kabelartikel können einen typisierten `outer_diameter` (das gedruckte Nennmaß,
+Abmaße oder Grenzen als Dezimaltext, mit der gedruckten Einheit) oder die ältere Zeile `Outer diameter: 6.3 mm` der technischen
 Daten angeben. Das Auswählen des Artikels übernimmt sein Nennmaß (oder die ältere
 Zeile, wenn kein Nennmaß eingetragen ist; Grenzen ohne Nennmaß ergeben keinen
 einzelnen Durchmesser) für die Verlegung;

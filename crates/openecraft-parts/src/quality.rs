@@ -406,27 +406,39 @@ fn texts(part: &Part, manufacturers: &[String], shared: bool) -> Vec<(&'static s
     out
 }
 
-/// Whether `value` is a finite millimetre size the gate accepts (0 = not given).
-fn plausible_mm(value: f32) -> bool {
-    value.is_finite() && (0.0..=MAX_SIZE).contains(&value)
+
+/// Whether `value` mm is a finite size the gate accepts.
+fn plausible_size(value: f64) -> bool {
+    value.is_finite() && (0.0..=f64::from(MAX_SIZE)).contains(&value)
 }
 
-/// Errors of the typed outer diameter and clamping range of `part`.
+/// Errors of the typed outer diameter and clamping range of `part`. Values are the
+/// printed decimal texts; they are converted to mm only to compare them.
 fn cable_problems(part: &Part) -> Vec<(&'static str, Vec<String>)> {
     let mut out = Vec::new();
-    let d = part.outer_diameter;
+    let d = &part.outer_diameter;
     if !d.is_empty() {
-        for (text, value) in [(OUTER_DIAMETER, d.nominal), (OUTER_MIN, d.min), (OUTER_MAX, d.max)] {
-            if !plausible_mm(value) {
-                out.push((text, vec![value.to_string()]));
+        if crate::cable::unit_mm(d.unit.as_deref().unwrap_or("")).is_none() {
+            out.push((OUTER_DIAMETER, vec![d.unit.clone().unwrap_or_default()]));
+        }
+        let names = [("nominal", OUTER_DIAMETER), ("plus", OUTER_DIAMETER), ("minus", OUTER_DIAMETER), ("min", OUTER_MIN), ("max", OUTER_MAX)];
+        for (name, text, mm) in d.values_mm() {
+            if !mm.is_some_and(plausible_size) {
+                let label = names.iter().find(|(n, _)| *n == name).map_or(OUTER_DIAMETER, |(_, l)| *l);
+                out.push((label, vec![text.to_string()]));
             }
         }
-        if plausible_mm(d.min) && plausible_mm(d.max) && d.min > 0.0 && d.max > 0.0 && d.min > d.max {
-            out.push((OUTER_ORDER, vec![d.min.to_string(), d.max.to_string()]));
+        // Only limits given as such can be out of order; a nominal outside them is the band error.
+        if let (Some(min), Some(max)) = (d.min_mm().filter(|_| d.min.is_some() || d.nominal.is_none()), d.max_mm().filter(|_| d.max.is_some() || d.nominal.is_none())) {
+            if plausible_size(min) && plausible_size(max) && min > max {
+                out.push((OUTER_ORDER, vec![format!("{min}"), format!("{max}")]));
+            }
         }
         // The nominal is checked against the limits that are known.
-        if plausible_mm(d.nominal) && d.nominal > 0.0 && (d.nominal < d.min() || d.nominal > d.max()) {
-            out.push((OUTER_BAND, vec![d.nominal.to_string(), d.min().to_string(), d.max().to_string()]));
+        if let (Some(n), Some(min), Some(max)) = (d.nominal_mm(), d.min_mm(), d.max_mm()) {
+            if plausible_size(n) && (n < min || n > max) {
+                out.push((OUTER_BAND, vec![d.nominal.clone().unwrap_or_default(), format!("{min}"), format!("{max}")]));
+            }
         }
     }
     for r in &part.clamping_range {
@@ -436,18 +448,22 @@ fn cable_problems(part: &Part) -> Vec<(&'static str, Vec<String>)> {
         if r.is_empty() && r.count <= 1 {
             continue;
         }
-        if !plausible_mm(r.min) {
-            out.push((CLAMP_MIN, vec![r.min.to_string()]));
+        if crate::cable::unit_mm(r.unit.as_deref().unwrap_or("")).is_none() {
+            out.push((CLAMP_MIN, vec![r.unit.clone().unwrap_or_default()]));
         }
-        if !plausible_mm(r.max) {
-            out.push((CLAMP_MAX, vec![r.max.to_string()]));
+        let (min, max) = (r.min_mm(), r.max_mm());
+        if !r.min.trim().is_empty() && !min.is_some_and(plausible_size) {
+            out.push((CLAMP_MIN, vec![r.min.clone()]));
         }
-        if plausible_mm(r.min) && plausible_mm(r.max) {
-            if r.min == 0.0 || r.max == 0.0 {
-                out.push((CLAMP_INCOMPLETE, Vec::new()));
-            } else if r.min > r.max {
-                out.push((CLAMP_ORDER, vec![r.min.to_string(), r.max.to_string()]));
+        if !r.max.trim().is_empty() && !max.is_some_and(plausible_size) {
+            out.push((CLAMP_MAX, vec![r.max.clone()]));
+        }
+        if let (Some(min), Some(max)) = (min, max) {
+            if plausible_size(min) && plausible_size(max) && min > max {
+                out.push((CLAMP_ORDER, vec![r.min.clone(), r.max.clone()]));
             }
+        } else {
+            out.push((CLAMP_INCOMPLETE, Vec::new()));
         }
     }
     out

@@ -119,48 +119,63 @@ wird, so öffnet sich auch eine große Datenbank schnell.
   JSON-Array. Ältere Katalogdateien und CSV-Dateien ohne `discrepancies` bleiben
   lesbar.
 - **Kabelaußendurchmesser und Klemmbereich** (Registerkarte *Technische Daten*): ein
-  Kabelartikel speichert `outer_diameter` als optionales Nennmaß, Minimum und
-  Maximum in mm (0 oder fehlend: nicht bekannt), sodass jede Datenblattform erhalten
-  bleibt: nur ein Nennmaß (`8.2 mm`), ein Nennmaß mit Toleranz (`8.2 ± 0.3 mm`,
-  `8.2 +/- 0.3 mm`, `8.2 +0.4/-0.2 mm`, gespeichert als Nennmaß, Minimum und
-  Maximum), Grenzen ohne Nennmaß (`6.6 - 8.2 mm`) oder eine Grenze (`max. 8.5 mm`,
-  `min. 6.6 mm`). Als ein schreibgeschützter Text wird es in der
-  Abweichungsschreibweise nach ISO 129 / ASME angezeigt: `8.2 mm` (nur Nennmaß),
-  `8.2 ± 0.3 mm` (symmetrische Toleranz), `8.2 +0.4/−0.2 mm` (asymmetrische
-  Toleranz), `6.6 … 8.2 mm` (Grenzen ohne Nennmaß), `≤ 8.5 mm` oder `≥ 6.6 mm`
-  (eine Grenze) sowie `8.2 +0.3 mm` oder `8.2 −0.2 mm` (Nennmaß und eine
-  Grenze). Dieser Text steht unter den drei Zahlenfeldern im Editor, in der
+  Kabelartikel speichert `outer_diameter` so, wie es auf dem Datenblatt steht. Jede
+  Zahl ist der gedruckte Dezimaltext (JSON-Zeichenkette, z. B. `"8.20"`, `"0.60"`,
+  `"5,5"`), nie gerundet oder gekürzt, und `unit` ist die daneben gedruckte Einheit
+  (`mm`, `cm`, `in`, `mil`, `µm`; fehlend bedeutet mm). Ein fehlender Wert ist nicht
+  bekannt; eine gedruckte `0` ist eine echte Null. Eine Toleranz wird als gedruckte
+  Abmaße gespeichert: `nominal` mit `plus` und/oder `minus` (Molex
+  `6,2 +0,2/-0 mm` speichert `minus` `"0"`). Grenzen ohne Nennmaß nutzen `min` und
+  `max`, eine einzelne Grenze `max` oder `min`. `approx` ist `true`, wenn das Datenblatt den Durchmesser als ungefähr angibt (Helukabel `approx. 5.8 mm`); der Text beginnt dann mit `approx.` Zahlen werden nur zum Prüfen und
+  Vergleichen in Millimeter umgerechnet. Die Begründung steht in
+  [ADR 0021](../../adr/0021-printed-cable-dimensions.md). Datenblattbeispiele,
+  Ziffer für Ziffer erhalten: Belden 2412 `0.224 in`; Lapp ÖLFLEX 190, 602002
+  `6.4 mm`; Helukabel UNIPUR, 18120 `approx. 5.8 mm`; Prysmian BFOU(I), 20110639
+  `12.5 ± 0.8 mm`; Molex 1210180467 `5,5 +/-0,2 mm`; Molex 1210180032
+  `6,2 +0,2/-0 mm`; Molex 1210180022 `5,1 +0,2/-0 mm`; Helukabel HELUTHERM 400,
+  50901 `2.1 - 2.6 mm` (nur Grenzen); igus CF880.05.12 `max. 8.5 mm`; Heraeus
+  Gold-Bonddraht `15 µm ± 1 µm` und `0.60 mil ± 0.04 mil`.
+  Als ein schreibgeschützter Text, und im Editor als ein Textfeld bearbeitet, wird
+  es in der Abweichungsschreibweise nach ISO 129 / ASME mit den gespeicherten
+  Ziffern und der Einheit angezeigt: `8.2 mm` (nur Nennmaß), `12.5 ± 0.8 mm`
+  (symmetrische Toleranz), `8.2 +0.4/−0.2 mm` (asymmetrische Toleranz),
+  `6,2 +0,2/0 mm` (ein Abmaß von null ohne Vorzeichen), `2.1 to 2.6 mm` (Grenzen
+  ohne Nennmaß, `to` statt eines Strichs), `≤ 8.5 mm` oder `≥ 6.6 mm` (eine
+  Grenze) sowie `8.2 +0.3 mm` oder `8.2 −0.2 mm` (Nennmaß und ein Abmaß). Der
+  Parser liest auch ASCII-Eingaben (`+/-`, `...`, `<=`, `>=`, `x`, `-` oder einen
+  Halbgeviertstrich zwischen Grenzen), `max.`, `min.`, `approx.` und
+  Dezimalkommas sowie die Bereichswörter `bis`, `à` und `a`. Gespeicherter Text und CSV behalten das englische `to`; wo der Text angezeigt wird (Editor, Artikelübersicht, Eigenschaften, Hinweis), wird das Bereichswort übersetzt (Deutsch `bis`, Französisch `à`, Spanisch `a`), die gedruckten Ziffern und das Dezimaltrennzeichen bleiben wie gespeichert. Dieser Text steht unter dem Feld im Editor, in der
   Artikelübersicht und als schreibgeschützte Artikeleigenschaften
   `part.outer_diameter` (sowie `part.clamping_range` für die
   Klemmbereichsschreibweise) in Platzhaltern, Auswertungen und Beschriftungen;
   er wird nicht gespeichert. Eine Verschraubung, Schelle oder Tülle
   speichert `clamping_range` als Liste von Öffnungen, jede mit einer Kabelanzahl
-  `count` und einem Fenster `min` / `max` in mm. Editor und CSV zeigen die
-  Herstellerschreibweise `N x MIN - MAX mm`. Beispiele dieser Schreibweise, keine
-  Katalogartikel dieses Projekts: `2 x 2 - 2 mm` ist icotek
+  `count` und einem Fenster `min` / `max` als gedruckter Text, mit `unit`. Editor
+  und CSV zeigen die Herstellerschreibweise `N × MIN to MAX mm`. Beispiele dieser
+  Schreibweise, keine Katalogartikel dieses Projekts: `2 × 2 to 2 mm` ist icotek
   [KT 2|2 gy, Art.-Nr. 39935](https://www.icotek.com/en-us/products/cable-grommets/kt-multi-gy-39935)
-  (zwei Kabel mit 2 mm); `4 x 6 - 6 mm` ist
+  (zwei Kabel mit 2 mm); `4 × 6 to 6 mm` ist
   [KT 4|6 gy, Art.-Nr. 39932](https://www.icotek.com/en-us/products/cable-grommets/kt-multi-gy-39932)
-  (vier Kabel mit 6 mm); `1 x 10 - 11 mm` ist
+  (vier Kabel mit 6 mm); `1 × 10 to 11 mm` ist
   [KT 10 gy, Art.-Nr. 41210](https://www.icotek.com/en-us/products/cable-grommets/kt-gy-41210)
-  (ein Kabel mit 10 bis 11 mm); `1 x 1 - 9.5 mm | 4 x 1 - 14.5 mm` ist icotek
+  (ein Kabel mit 10 bis 11 mm); `1 × 1 to 9.5 mm | 4 × 1 to 14.5 mm` ist icotek
   [KT-DT 5, Art.-Nr. 41540](https://www.icotek.com/en/products/cable-grommets/kt-dt-41540)
-  (ein Kabel mit 1 bis 9,5 mm und vier Kabel mit 1 bis 14,5 mm); `4 x 6.5 - 9.0 mm` ist der
+  (ein Kabel mit 1 bis 9,5 mm und vier Kabel mit 1 bis 14,5 mm); `4 × 6.5 to 9.0 mm` ist der
   Lapp [SKINTOP DIX-M CUT 53611008](https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-gland-accessories-metric/multiple-sealing-insertsdust-protection/skintop-dix-m-automation.html)
   Mehrfachdichteinsatz (vier Kabel mit 6,5 bis 9,0 mm). Mehrere Öffnungen einer Mehrfachtülle stehen durch ` | ` getrennt. Ein Komma ist ein
-  Dezimalkomma (`4 x 6,5 - 9 mm`). Die
-  Felder im Editor sind Millimeter; CSV-Zellen und die älteren Zeilen der
-  technischen Daten nehmen mm, cm, m, km, in oder ft an; eine Zahl ohne Einheit ist
-  in mm. Das Auswählen eines Kabelartikels übernimmt das typisierte Nennmaß (oder
-  die ältere Zeile `Outer diameter` der technischen Daten) auf das Projektkabel;
-  Grenzen ohne Nennmaß ergeben keinen einzelnen Durchmesser, dann gilt die ältere Zeile.
-  Die Prüfung, ob eine Verschraubung passt, nimmt den typisierten Klemmbereich und
-  fällt auf `Clamping range min` / `max` in den technischen Daten zurück (eine
-  Öffnung mit Anzahl 1). Ein Kabel passt, wenn das Fenster einer Öffnung seinen
-  Außendurchmesser enthält. CSV-Spalten `Outer diameter`
-  (Nennmaß), `Outer diameter min`, `Outer diameter max` und `Clamping range`. Ältere Artikeldateien und
-  CSV-Dateien ohne diese Felder bleiben lesbar; Importe verschieben die alten
-  Zeilen der technischen Daten in die typisierten Felder.
+  Dezimalkomma (`4 × 6,5 to 9 mm`). In Millimeter wird nur für Prüfungen
+  umgerechnet: mm, cm, m, km, in, ft, mil und µm werden angenommen, eine Zahl ohne
+  Einheit ist in mm. Das Auswählen eines Kabelartikels übernimmt das typisierte
+  Nennmaß, in mm umgerechnet (oder die ältere Zeile `Outer diameter` der
+  technischen Daten) auf das Projektkabel; Grenzen ohne Nennmaß ergeben keinen
+  einzelnen Durchmesser. Die Prüfung, ob eine Verschraubung passt, nimmt den
+  typisierten Klemmbereich und sonst `Clamping range min` / `max` der technischen
+  Daten (eine Öffnung mit Anzahl 1). Ein Kabel passt, wenn das Fenster einer
+  Öffnung seinen Außendurchmesser enthält. CSV-Spalten `Outer diameter` (die
+  Schreibweise mit Ziffern und Einheit) und `Clamping range`. Ältere Artikeldateien
+  und CSV-Dateien ohne diese Felder bleiben lesbar; Importe übernehmen die alten
+  Zeilen der technischen Daten mit ihren Ziffern und ihrer Einheit in die
+  typisierten Felder.
 - **Baugruppen**: Ein Artikel kann aus Komponentenartikeln mit Mengen bestehen
   (Registerkarte *Zubehör*, CSV-Spalte `Components`: `NUM:2|NUM2`); die Stückliste führt
   sie unter der Baugruppe auf (verschachtelte Baugruppen in jeder Tiefe aufgelöst, im Preis

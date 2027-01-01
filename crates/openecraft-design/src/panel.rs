@@ -1294,7 +1294,7 @@ pub fn clamping_ranges(prj: &Project, part: &str) -> Vec<crate::parts::ClampingR
 
 /// First opening of [`clamping_ranges`] as min / max, mm.
 pub fn clamping_range(prj: &Project, part: &str) -> Option<(f32, f32)> {
-    clamping_ranges(prj, part).first().map(|r| (r.min, r.max))
+    clamping_ranges(prj, part).first().and_then(|r| Some((r.min_mm()? as f32, r.max_mm()? as f32)))
 }
 
 /// Whether a cable of `diameter` mm fits some opening of `part`. `None` when the part

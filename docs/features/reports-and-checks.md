@@ -54,8 +54,8 @@ shows the known quantity plus `?`. Prices and the report sum also indicate the
 unknown portion. The cable check names each metered cable needing a length.
 Cable counted by piece keeps its one-piece quantity when no length is supplied.
 
-Cable parts may supply a typed `outer_diameter` (nominal, minimum and
-maximum, each optional) or the older technical-data line `Outer diameter: 6.3 mm`.
+Cable parts may supply a typed `outer_diameter` (the printed nominal,
+deviations or limits as decimal text, with the printed unit) or the older technical-data line `Outer diameter: 6.3 mm`.
 Selecting the part applies its nominal (or the older line when no nominal is
 typed; limits without a nominal give no single diameter) to routing; a part without a valid
 dimension returns to the estimate from its cores and section. `apply_cable_part`
