@@ -1,84 +1,101 @@
-# ADR 0021: Cable dimensions keep the printed digits and unit
+# ADR 0021: Cable outer diameters and clamping ranges stored as printed decimal text with units
 
-| | |
-| --- | --- |
-| **Status** | Accepted 2026-12-31 (decided by the maintainer; recorded with the change in the fork pull request #11) |
-| **Roadmap item** | Parts database: typed cable outer diameter and clamping range |
+- **Status:** Accepted
+- **Date:** 2027-01-01
 
 ## Context
 
-Cable data sheets give the outer diameter in several forms: a nominal only (Belden 2412 `0.224 in`,
-Lapp ÖLFLEX 190 `6.4 mm`), a nominal with a symmetric tolerance (Prysmian BFOU(I) `12.5 ± 0.8 mm`,
-Molex `5,5 +/-0,2 mm`), an asymmetric tolerance with a printed zero (Molex `6,2 +0,2/-0 mm`), limits
-without a nominal (Helukabel HELUTHERM 400 `2.1 - 2.6 mm`) or one limit (igus CF880.05.12 `max. 8.5 mm`).
-Units differ too: Heraeus gold bonding wire is given as `15 µm ± 1 µm` and `0.60 mil ± 0.04 mil`.
-Clamping ranges of glands and grommets are printed as `4 × 6.5 to 9.0 mm` or
-`1 × 1 to 9.5 mm | 4 × 1 to 14.5 mm`.
+Cable data sheets state outer diameters in several forms:
 
-The first version of the typed fields stored nominal, minimum and maximum as floating-point numbers in
-mm, with 0 meaning "not known". That lost information: `0.60` became 0.6, `0.224 in` became a converted
-millimetre value, a tolerance became computed limits (`12.5 ± 0.8` became 11.7 and 13.3, so the printed
-`0.8` was gone), and a printed deviation of 0 could not be told from a missing one.
+- Nominal only: Belden 2412 `0.224 in`, Lapp ÖLFLEX 190 602002 `6.4 mm`.
+- Typical / approximate: Helukabel UNIPUR 18120 `approx. 5.8 mm` (also printed `ca.`, `~`, `≈`, `typ.`).
+- Symmetric deviation: Prysmian BFOU(I) 20110639 `12.5 ± 0.8 mm`, Molex 1210180467 `5,5 +/-0,2 mm`,
+  Heraeus gold bonding wire `15 µm ± 1 µm` and `0.60 mil ± 0.04 mil`.
+- Asymmetric deviation: Molex 1210180032 `6,2 +0,2/-0 mm` and 1210180022 `5,1 +0,2/-0 mm`.
+- Limits without a nominal: Helukabel HELUTHERM 400 50901 `2.1 - 2.6 mm`.
+- One limit only: igus chainflex CF880.05.12 `max. 8.5 mm`.
+- Mixed units in one dimension: precision drawings write e.g. `15 mm ± 1 µm`.
+
+Storing these as binary floating-point numbers in millimetres loses four things:
+
+1. **Significant digits.** Trailing zeros carry tolerance information (`0.60 mil` vs `0.6 mil`,
+   `9.0 mm` vs `9 mm`). Rounding to 0.001 mm also collapses sub-millimetre wires such as bonding
+   wires (8–500 µm).
+2. **Real zeros vs unknown.** Treating `0` as "not known" cannot distinguish an omitted value from
+   a printed zero deviation such as Molex's `+0,2/-0`.
+3. **Printed units and form.** Converting `0.224 in` or `15 µm` to mm on save destroys the printed
+   number, and converting `± 0.8` to min/max destroys the printed deviation. OpenECraft does not
+   require millimetres: [docs/architecture/properties.md](../architecture/properties.md) already states
+   that "Values carry their unit (`10 A`, `2.5 mm²`)" and "values are converted to SI before
+   calculating". Storing printed units and converting only when comparing matches the rest of the
+   property system.
+4. **Nominal vs typical.** IEC 61360 / ECLASS distinguish NOM ("value as designated") from TYP
+   ("value as typically present"), and a data sheet may state both.
 
 ## Decision
 
-- **Printed digits.** Every outer-diameter and clamping-range number is stored as the decimal text
-  exactly as printed (a JSON string such as `"8.20"`, `"0.60"`, `"5,5"`), never rounded or trimmed. A
-  decimal comma is kept. Numbers are parsed only to check or compare them. There is no rounding to
-  0.001 mm and no trimming of trailing zeros.
-- **Printed unit.** The unit printed next to the values is stored (`mm`, `cm`, `m`, `in`, `ft`, `mil`,
-  `µm`; `um` is read as µm). It is converted to millimetres only for comparison: the gland fit check,
-  the quality checks and the diameter copied onto a cable. A missing unit means mm.
-- **Unknown is missing.** A value that is not known is left out of the JSON (or `null`), never 0. A
-  stored `0` is a real zero, as in the lower deviation of Molex `6,2 +0,2/-0 mm`.
-- **Stored as printed: nominal plus deviations.** `outer_diameter` holds `nominal`, `plus`, `minus`,
-  `min`, `max` and `unit`, all optional strings. A tolerance is kept as the printed deviations, so
-  `12.5 ± 0.8 mm` is `{"nominal":"12.5","plus":"0.8","minus":"0.8","unit":"mm"}` and
-  `6,2 +0,2/-0 mm` is `{"nominal":"6,2","plus":"0,2","minus":"0","unit":"mm"}`. Limits without a
-  nominal use `min` and `max`. A diameter printed as approximate keeps that
-  marker: `approx. 5.8 mm` is `{"nominal":"5.8","unit":"mm","approx":true}` and is
-  written back as `approx. 5.8 mm`. This is the simplest model that gives every data-sheet form above back
-  unchanged in its digits and form: text → JSON → text keeps `0.8`, `0`, `0.60` and `approx.`. A unit printed after each number (`15 µm ± 1 µm`) is stored once and written once at the end (`15 ± 1 µm`), which is the notation used throughout. Storing nominal, min and
-  max would lose the digits of the deviations and could not tell a printed 0 deviation from none.
-- **Clamping range.** Each opening stores `count` (missing means 1), `min` and `max` as printed text,
-  and `unit`.
-- **Notation.** Ranges use `to` instead of a dash, which can be read as a minus: `2.1 to 2.6 mm`,
-  `4 × 6.5 to 9.0 mm`, several openings separated by ` | `. Tolerances use the deviation style:
-  `12.5 ± 0.8 mm`, `8.2 +0.4/−0.2 mm` (U+2212), a zero deviation as plain `0` without sign
-  (`6,2 +0,2/0 mm`), one limit `≤ 8.5 mm` or `≥ 6.6 mm`. The parser also accepts ASCII input
-  (`x`, `-`, `+/-`, `<=`, `>=`), `max.`, `min.` and `approx.`. The read-only combined display in the
-  editor, the part summary and the properties `part.outer_diameter` and `part.clamping_range` use
-  this notation.
-- **Range word in the user's language.** `to` is English. Stored text and CSV stay
-  canonical with `to`. The parser also reads the range words `bis`, `à` and `a`, and
-  the ASCII and en dash forms. Wherever the combined text is shown to users (the
-  editor display and fields, the part summary, the properties `part.outer_diameter`
-  and `part.clamping_range`, and the clamping hint), the range word is translated
-  with `tr`: German `bis`, French `à`, Spanish `a`. Decimal separators are not
-  changed for the language: the app localizes computed numbers elsewhere, but these
-  digits are the printed ones and are shown as stored.
-- **CSV.** One text cell `Outer diameter` holds the notation, which carries the digits and the unit,
-  and one cell `Clamping range`; this is lossless. Older separate min / max columns are still read.
+### Storage
 
-## Consequences
+1. **Every number is stored as its printed decimal text (a JSON string), never rounded or trimmed.**
+   Decimal commas (`5,5`) and trailing zeros (`0.60`, `9.0`) stay as printed. Older JSON files with
+   plain numbers still deserialize and are written back as strings.
+2. **Missing means unknown; `0` is a real zero.** Every field of `OuterDiameter` is optional.
+3. **Separate fields mirroring IEC 61360 / ECLASS (MIN, NOM, TYP, MAX).**
+   - `nominal`, `typical`, `plus`, `minus`, `min`, `max`, `unit`.
+   - `plus` and `minus` are relative to `nominal`, keeping tolerances as printed deviations.
+   - `typical` is a separate field next to `nominal`, not a boolean `approx` or a `level` enum,
+     so a data sheet can give both a nominal and a typical value without conflating them.
+     `approx.`, `approx`, `ca.`, `~`, `≈`, `typ.` and `typical` parse into `typical`;
+     `nom.`, `nominal` and bare numbers parse into `nominal`.
+4. **Compact per-number units.**
+   - In the normal case where all numbers have the same unit (including repeated units such as
+     Heraeus `15 µm ± 1 µm` or `0.60 mil ± 0.04 mil`), one shared `unit` field holds it and every
+     number stores only its digits.
+   - When units differ within one dimension (e.g. `15 mm ± 1 µm` or `1 × 0.5 in to 20 mm`), the
+     first unit becomes the shared `unit` and only a differing number carries its own unit in its
+     string (`{"nominal":"15","plus":"1 µm","minus":"1 µm","unit":"mm"}`).
+   - Numbers are converted to millimetres only for checks and comparisons (`mil = 0.0254 mm`,
+     `µm = 0.001 mm`).
+5. **Clamping ranges** store a list of `{count, min, max, unit}` openings with the same printed
+   decimal text and compact per-number unit rule (`count: 1` omitted from JSON). Several openings
+   are separated by ` | ` in text and CSV; a comma is always a decimal comma.
+6. **No invented midpoint.** When a cable has limits without a nominal, selecting the cable part
+   does not invent a midpoint or use a single limit.
 
-- Positive: what the data sheet prints can be shown again exactly, including trailing zeros, decimal
-  commas, units and zero deviations; checks still work in millimetres.
-- Negative: readers must parse the text to compute; comparisons use binary floating point, which is
-  fine for checks but not a stored value. Older files of this unmerged branch that stored numbers are
-  read as text, but a JSON number has already lost trailing zeros.
-- Rules out: 0 as "not known" for these fields; storing converted millimetre values; storing a
-  tolerance only as computed limits.
+### Display and read-only properties
+
+1. **Ranges of measured values use `to`** (`2.1 to 2.6 mm`, `4 × 6.5 to 9.0 mm`), following NIST
+   SP 811 §7.7 ("because the dash could be misinterpreted as a minus sign"). Stored text and CSV
+   keep English `to`; on screen it is translated (`bis`, `à`, `a`). An en dash remains fine
+   between designations that cannot be read as signed numbers, such as thread names (`M3–M10`,
+   `PG 7–PG 21`), matching general style guides such as the Chicago Manual of Style.
+2. **Deviations follow ISO 129 / ASME Y14.5** (`12.5 ± 0.8 mm`, `6,2 +0,2/0 mm` with plain `0` for
+   a zero deviation, `≤ 8.5 mm`, `≥ 6.6 mm`, `typ. 5.8 mm`). When units differ, every non-zero
+   number shows its unit (`15 mm ± 1 µm`).
+3. **Read-only properties for custom project formats.** Alongside the combined text properties
+   `part.outer_diameter` and `part.clamping_range`, each outer-diameter field is exposed as its own
+   read-only length property: `part.outer_diameter_nominal`, `part.outer_diameter_typical`,
+   `part.outer_diameter_plus`, `part.outer_diameter_minus`, `part.outer_diameter_min` and
+   `part.outer_diameter_max`. Formats can apply `convert()`, `unit_of()`, `round()` and `format()`
+   to build any project-specific notation.
+4. **Combined display default left unchanged for now.** The owner leans toward a compact
+   `8.2±0.3mm` default for tight drawings, whereas NIST SP 811 §7.7 recommends
+   `63.2 m ± 0.1 m` or `(63.2 ± 0.1) m` ("but not `63.2 ± 0.1 m`"). Leaving the current default
+   unchanged while providing the separate length properties lets projects customize the display
+   without blocking the storage model.
 
 ## Alternatives considered
 
-- **Nominal, min and max as numbers in mm.** Simple for checks, but lossy for digits, units and the
-  printed deviations.
-- **Nominal, min and max as text.** Keeps digits of limits, but `± 0.8` and `+0,2/-0` would be stored
-  as computed limits and could not be written back as printed.
-- **Entered text plus derived numbers** (as InvenTree does). Keeps the text, but stores every value
-  twice and the two can disagree.
-- **A form discriminator.** Not needed: which fields are present tells the form.
+- **Floating-point millimetres (rounded to 0.001 mm).** Loses trailing zeros, collapses µm wires,
+  and cannot distinguish unknown from 0.
+- **`approx: bool` or `level: nominal | typical`.** Cannot represent a part that specifies both a
+  nominal and a typical value, and splits what ECLASS models as separate level values.
+- **Repeating the unit on every number whenever printed twice.** Adds JSON noise for typesetting
+  differences (`15 µm ± 1 µm` vs `15 ± 1 µm`) that carry no extra data.
+- **Nominal, min and max as text without deviations.** Loses the printed deviation (`± 0.8`,
+  `+0,2/-0`).
+- **Entered text plus derived numbers** (as InvenTree does). Stores every value twice and the two
+  can disagree.
 
 ## Precedents
 
@@ -94,7 +111,8 @@ millimetre value, a tolerance became computed limits (`12.5 ± 0.8` became 11.7 
   different tolerances: [solidcraft](https://github.com/tangency-labs/solidcraft).
 - ASME Y14.5-2018, 5.3.1: in millimetres a zero deviation is written as a single 0, and tolerances
   have the same number of decimal places.
-- NIST SP 811, section 7: use "to" instead of a dash in ranges; trailing zeros are significant:
+- NIST SP 811, section 7: use "to" instead of a dash in ranges; trailing zeros are significant;
+  section 7.7 on repeating units or parenthesizing tolerances:
   [NIST SP 811 chapter 7](https://www.nist.gov/pml/special-publication-811/nist-guide-si-chapter-7-rules-and-style-conventions-expressing-values).
 - RFC 8259 lets implementations limit JSON numbers to IEEE 754 binary64, so a JSON number cannot be
   relied on to keep the printed digits.
@@ -102,4 +120,5 @@ millimetre value, a tolerance became computed limits (`12.5 ± 0.8` became 11.7 
 ## Links
 
 - [Parts feature documentation](../features/parts.md)
+- [Properties architecture](../architecture/properties.md)
 - Fork pull request [ukanuk/OpenECraft#11](https://github.com/ukanuk/OpenECraft/pull/11)

@@ -50,12 +50,17 @@ fn printed_text_or_empty<'de, D: Deserializer<'de>>(deserializer: D) -> Result<S
 #[serde(default)]
 pub struct OuterDiameter {
     /// Nominal outer diameter as printed (`8.2`, `0.224`, `5,5`); missing = not known.
+    /// IEC 61360 / ECLASS level type NOM.
     #[serde(default, deserialize_with = "printed_text", skip_serializing_if = "Option::is_none")]
     pub nominal: Option<String>,
-    /// Upper deviation as printed (`0.3`, `0,2`); missing = not known.
+    /// Typical or approximate outer diameter as printed (`5.8`); missing = not known.
+    /// IEC 61360 / ECLASS level type TYP (`approx.`, `ca.`, `~`, `typ.`).
+    #[serde(default, deserialize_with = "printed_text", skip_serializing_if = "Option::is_none")]
+    pub typical: Option<String>,
+    /// Upper deviation as printed (`0.3`, `0,2`), relative to `nominal`; missing = not known.
     #[serde(default, deserialize_with = "printed_text", skip_serializing_if = "Option::is_none")]
     pub plus: Option<String>,
-    /// Lower deviation as printed, without sign (`0.2`, `0`); missing = not known.
+    /// Lower deviation as printed, without sign (`0.2`, `0`), relative to `nominal`; missing = not known.
     #[serde(default, deserialize_with = "printed_text", skip_serializing_if = "Option::is_none")]
     pub minus: Option<String>,
     /// Smallest outer diameter as printed, for limits without a nominal; missing = not known.
@@ -64,13 +69,10 @@ pub struct OuterDiameter {
     /// Largest outer diameter as printed, for limits without a nominal; missing = not known.
     #[serde(default, deserialize_with = "printed_text", skip_serializing_if = "Option::is_none")]
     pub max: Option<String>,
-    /// Unit as printed (`mm`, `in`, `mil`, `µm`); missing = mm.
+    /// Shared unit as printed (`mm`, `in`, `mil`, `µm`); missing = mm. Only a number
+    /// whose unit differs from this carries its own unit in its string (`"1 µm"`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub unit: Option<String>,
-    /// The data sheet prints the diameter as approximate (`approx. 5.8 mm`).
-    /// Missing or false = not marked approximate.
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    pub approx: bool,
 }
 
 fn num(text: &str) -> Option<f64> {
@@ -99,88 +101,210 @@ pub fn unit_mm(unit: &str) -> Option<f64> {
 impl OuterDiameter {
     /// Whether no value is known.
     pub fn is_empty(&self) -> bool {
-        self.nominal.is_none() && self.plus.is_none() && self.minus.is_none() && self.min.is_none() && self.max.is_none()
+        self.nominal.is_none() && self.typical.is_none() && self.plus.is_none() && self.minus.is_none() && self.min.is_none() && self.max.is_none()
     }
 
+    /// Millimetres per unit of the shared `unit`; missing = mm.
     fn factor(&self) -> f64 {
         unit_mm(self.unit.as_deref().unwrap_or("")).unwrap_or(1.0)
     }
 
-    fn mm(v: &Option<String>, f: f64) -> Option<f64> {
-        v.as_deref().and_then(num).map(|n| n * f)
+    /// A stored number in mm: its own unit if it carries one (`"1 µm"`), otherwise
+    /// the shared `unit`. `None` if the number or its unit is not readable.
+    fn value_mm(&self, v: &Option<String>) -> Option<f64> {
+        let (digits, own) = split_stored(v.as_deref()?);
+        let n = num(digits)?;
+        Some(match own {
+            Some(u) => n * unit_mm(u)?,
+            None => n * self.factor(),
+        })
     }
 
     /// Nominal outer diameter in mm, if one is known.
     pub fn nominal_mm(&self) -> Option<f64> {
-        Self::mm(&self.nominal, self.factor())
+        self.value_mm(&self.nominal)
+    }
+
+    /// Typical outer diameter in mm, if one is known.
+    pub fn typical_mm(&self) -> Option<f64> {
+        self.value_mm(&self.typical)
+    }
+
+    /// Upper deviation in mm, if one is known.
+    pub fn plus_mm(&self) -> Option<f64> {
+        self.value_mm(&self.plus)
+    }
+
+    /// Lower deviation in mm, if one is known.
+    pub fn minus_mm(&self) -> Option<f64> {
+        self.value_mm(&self.minus)
+    }
+
+    /// Stored minimum outer diameter in mm, if given directly.
+    pub fn min_value_mm(&self) -> Option<f64> {
+        self.value_mm(&self.min)
+    }
+
+    /// Stored maximum outer diameter in mm, if given directly.
+    pub fn max_value_mm(&self) -> Option<f64> {
+        self.value_mm(&self.max)
     }
 
     /// Lower end of the diameter band in mm: the minimum, otherwise the nominal
-    /// minus the lower deviation, otherwise the nominal.
+    /// minus the lower deviation, otherwise the nominal, otherwise the typical.
     pub fn min_mm(&self) -> Option<f64> {
-        let f = self.factor();
-        if let Some(min) = Self::mm(&self.min, f) {
-            return Some(min);
+        if self.min.is_some() {
+            return self.value_mm(&self.min);
         }
-        let n = self.nominal_mm()?;
-        Some(n - Self::mm(&self.minus, f).unwrap_or(0.0))
+        if let Some(n) = self.nominal_mm() {
+            return Some(n - self.value_mm(&self.minus).unwrap_or(0.0));
+        }
+        self.typical_mm()
     }
 
     /// Upper end of the diameter band in mm: the maximum, otherwise the nominal
-    /// plus the upper deviation, otherwise the nominal.
+    /// plus the upper deviation, otherwise the nominal, otherwise the typical.
     pub fn max_mm(&self) -> Option<f64> {
-        let f = self.factor();
-        if let Some(max) = Self::mm(&self.max, f) {
-            return Some(max);
+        if self.max.is_some() {
+            return self.value_mm(&self.max);
         }
-        let n = self.nominal_mm()?;
-        Some(n + Self::mm(&self.plus, f).unwrap_or(0.0))
+        if let Some(n) = self.nominal_mm() {
+            return Some(n + self.value_mm(&self.plus).unwrap_or(0.0));
+        }
+        self.typical_mm()
     }
 
     /// Every known value in mm, with the name of its field, for checks.
     pub fn values_mm(&self) -> Vec<(&'static str, &str, Option<f64>)> {
-        let f = self.factor();
-        [("nominal", &self.nominal), ("plus", &self.plus), ("minus", &self.minus), ("min", &self.min), ("max", &self.max)]
+        [("nominal", &self.nominal), ("typical", &self.typical), ("plus", &self.plus), ("minus", &self.minus), ("min", &self.min), ("max", &self.max)]
             .into_iter()
-            .filter_map(|(name, v)| v.as_deref().map(|t| (name, t, num(t).map(|n| n * f))))
+            .filter_map(|(name, v)| v.as_deref().map(|t| (name, t, self.value_mm(&Some(t.to_string())))))
             .collect()
+    }
+
+    /// Units stored with this diameter that are not a length, for checks.
+    pub fn unknown_units(&self) -> Vec<String> {
+        let mut out = Vec::new();
+        if let Some(u) = &self.unit {
+            if unit_mm(u).is_none() {
+                out.push(u.clone());
+            }
+        }
+        for v in [&self.nominal, &self.typical, &self.plus, &self.minus, &self.min, &self.max].into_iter().flatten() {
+            if let (_, Some(u)) = split_stored(v) {
+                if unit_mm(u).is_none() {
+                    out.push(u.to_string());
+                }
+            }
+        }
+        out
     }
 }
 
 /// Units that may follow a printed number, longest first.
 const UNITS: &[&str] = & ["mils", "mil", "km", "cm", "mm", "ft", "in", "µm", "μm", "um", "m", "\""];
 
-/// Removes every printed unit from ~text~ and returns the text without them and the
-/// last unit found (~15 µm ± 1 µm~ gives ~15 ± 1~ and ~µm~).
-fn take_units(text: &str) -> (String, &str) {
-    let mut out = String::new();
-    let mut unit = "";
+/// A printed number: its decimal text and the unit printed right after it, if any.
+#[derive(Clone, Debug, Default, PartialEq)]
+struct Piece {
+    digits: String,
+    unit: Option<String>,
+}
+
+/// Splits `text` into pieces: the text between numbers, then each number with the
+/// unit printed after it. `15 mm ± 1 µm` gives ["", " ± ", ""], 15 mm and 1 µm.
+fn scan(text: &str) -> (Vec<String>, Vec<Piece>) {
     let chars: Vec<(usize, char)> = text.char_indices().collect();
+    let mut seps = Vec::new();
+    let mut pieces = Vec::new();
+    let mut sep = String::new();
     let mut i = 0;
     while i < chars.len() {
-        let (_, c) = chars[i];
+        let (at, c) = chars[i];
         if c.is_ascii_digit() {
-            out.push(c);
-            i += 1;
-            // A unit right after a number, or after spaces.
+            let start = at;
+            while i < chars.len() && (chars[i].1.is_ascii_digit() || ((chars[i].1 == '.' || chars[i].1 == ',') && chars.get(i + 1).is_some_and(|n| n.1.is_ascii_digit()))) {
+                i += 1;
+            }
+            let end = chars.get(i).map_or(text.len(), |n| n.0);
+            let digits = text[start..end].to_string();
             let mut j = i;
             while j < chars.len() && chars[j].1.is_whitespace() {
                 j += 1;
             }
-            let rest = &text[chars.get(j).map_or(text.len(), |&(k, _)| k)..];
+            let uat = chars.get(j).map_or(text.len(), |n| n.0);
+            let rest = &text[uat..];
+            let mut unit = None;
             if let Some(u) = UNITS.iter().find(|u| {
                 rest.strip_prefix(**u).is_some_and(|after| !after.starts_with(|c: char| c.is_alphabetic() || c == 'µ' || c == 'μ'))
             }) {
-                unit = &text[chars[j].0..chars[j].0 + u.len()];
+                unit = Some(text[uat..uat + u.len()].to_string());
                 i = j + u.chars().count();
-                continue;
             }
+            seps.push(std::mem::take(&mut sep));
+            pieces.push(Piece { digits, unit });
             continue;
         }
-        out.push(c);
+        sep.push(c);
         i += 1;
     }
-    (out, unit)
+    seps.push(sep);
+    (seps, pieces)
+}
+
+/// The text of `text` without its printed units (for splitting on separators).
+fn without_units(text: &str) -> String {
+    let (seps, pieces) = scan(text);
+    let mut out = String::new();
+    for (k, p) in pieces.iter().enumerate() {
+        out.push_str(&seps[k]);
+        out.push_str(&p.digits);
+    }
+    out.push_str(seps.last().map_or("", String::as_str));
+    out
+}
+
+/// A stored number split into its digits and the unit written in the same string
+/// (`"1 µm"`), if it carries one.
+fn split_stored(text: &str) -> (&str, Option<&str>) {
+    let t = text.trim();
+    let sign = usize::from(t.starts_with(['-', '−']));
+    let end = t[sign..].find(|c: char| !(c.is_ascii_digit() || c == '.' || c == ',')).map_or(t.len(), |e| e + sign);
+    let unit = t[end..].trim();
+    (&t[..end], (!unit.is_empty()).then_some(unit))
+}
+
+/// How the units of the printed numbers are stored: a shared `unit` when every
+/// number with a unit has the same one (the normal case); when units differ, the
+/// first unit becomes the shared `unit` and only a differing number carries its own
+/// unit in its string (`"1 µm"`). Returns the stored strings and the shared unit.
+fn store_units(pieces: &[Piece]) -> (Vec<Option<String>>, Option<String>) {
+    let with_unit: Vec<&str> = pieces.iter().filter_map(|p| p.unit.as_deref()).collect();
+    let Some(&first) = with_unit.first() else {
+        return (pieces.iter().map(|p| Some(p.digits.clone())).collect(), None);
+    };
+    if with_unit.iter().all(|&u| u == first) {
+        (pieces.iter().map(|p| Some(p.digits.clone())).collect(), Some(first.to_string()))
+    } else {
+        let stored = pieces
+            .iter()
+            .map(|p| {
+                Some(match p.unit.as_deref() {
+                    Some(u) if u != first => format!("{} {u}", p.digits),
+                    _ => p.digits.clone(),
+                })
+            })
+            .collect();
+        (stored, Some(first.to_string()))
+    }
+}
+
+/// Removes every printed unit from `text` and returns the text without them and the
+/// last unit found (for a single printed length).
+fn take_units(text: &str) -> (String, String) {
+    let (_, pieces) = scan(text);
+    let unit = pieces.iter().rev().find_map(|p| p.unit.clone()).unwrap_or_default();
+    (without_units(text), unit)
 }
 
 /// A printed decimal, kept as printed (decimal comma included); `None` if `text` is not one.
@@ -194,72 +318,163 @@ fn decimal(text: &str) -> Option<String> {
 /// `2.1 - 2.6 mm`, `2.1 to 2.6 mm`, `≤ 8.5 mm`, `≥ 6.6 mm`, `max. 8.5 mm`,
 /// `min. 6.6 mm`. Digits and unit are kept as printed. A comma is a decimal comma.
 /// Empty text is an empty diameter; text that is none of these is `None`.
+fn strip_typical_prefix(s: &str) -> Option<&str> {
+    for prefix in ["approx.", "approx", "typical", "typ.", "típ.", "ca.", "≈", "~"] {
+        if let Some(rest) = s.strip_prefix(prefix) {
+            return Some(rest.trim_start());
+        }
+    }
+    None
+}
+
 pub fn parse_outer_diameter_text(text: &str) -> Option<OuterDiameter> {
     let mut t = text.trim().replace('\u{2212}', "-");
     if t.is_empty() {
         return Some(OuterDiameter::default());
     }
-    let mut approx = false;
+    // Optional trailing "(typ. 5.8 mm)" when a data sheet gives both nominal/limits and typical.
+    let mut trailing_typ: Option<Piece> = None;
+    if let Some(open) = t.rfind('(') {
+        if t.ends_with(')') {
+            let inside = t[open + 1..t.len() - 1].trim();
+            if let Some(rest) = strip_typical_prefix(inside) {
+                let (_, tp) = scan(rest);
+                let tbody = without_units(rest);
+                decimal(tbody.trim())?;
+                if tp.len() != 1 {
+                    return None;
+                }
+                trailing_typ = tp.into_iter().next();
+                t = t[..open].trim().to_string();
+            }
+        }
+    }
+    let mut is_typical = false;
     loop {
         let mut hit = false;
-        for prefix in ["approx.", "approx", "ca.", "~", "Ø", "ø"] {
-            if let Some(rest) = t.strip_prefix(prefix) {
-                approx |= prefix != "Ø" && prefix != "ø";
-                t = rest.trim_start().to_string();
-                hit = true;
+        if let Some(rest) = strip_typical_prefix(&t) {
+            is_typical = true;
+            t = rest.to_string();
+            hit = true;
+        } else {
+            for (prefix, reset) in [("nominal", true), ("nom.", true), ("Ø", false), ("ø", false)] {
+                if let Some(rest) = t.strip_prefix(prefix) {
+                    if reset {
+                        is_typical = false;
+                    }
+                    t = rest.trim_start().to_string();
+                    hit = true;
+                    break;
+                }
             }
         }
         if !hit {
             break;
         }
     }
-    let (body, unit) = take_units(&t);
+    let (_, mut pieces) = scan(&t);
+    let body = without_units(&t);
     let body = body.trim();
-    let unit = (!unit.is_empty()).then(|| unit.to_string());
-    let d = |nominal: Option<String>, plus: Option<String>, minus: Option<String>, min: Option<String>, max: Option<String>| OuterDiameter { nominal, plus, minus, min, max, unit: unit.clone(), approx };
+    // Which pieces fill nominal, typical, plus, minus, min and max, by position.
+    let mut fields: [Option<usize>; 6] = [None; 6];
+    let mut n = 0;
     // One limit: `≤ 8.5 mm`, `<= 8.5 mm`, `max. 8.5 mm`, `≥ 6.6 mm`, `min. 6.6 mm`.
+    let mut one_limit = false;
     for (words, is_max) in [(["≤", "<=", "maximum", "max"].as_slice(), true), (["≥", ">=", "minimum", "min"].as_slice(), false)] {
         for word in words {
             let Some(rest) = body.strip_prefix(word) else { continue };
             if word.chars().all(char::is_alphabetic) && rest.chars().next().is_some_and(|c| c.is_ascii_alphabetic()) {
                 continue;
             }
-            let v = decimal(rest.trim_start_matches(['.', ':', '=']))?;
-            return Some(if is_max { d(None, None, None, None, Some(v)) } else { d(None, None, None, Some(v), None) });
+            decimal(rest.trim_start_matches(['.', ':', '=']))?;
+            fields[if is_max { 5 } else { 4 }] = Some(0);
+            n = 1;
+            one_limit = true;
+            break;
+        }
+        if one_limit {
+            break;
         }
     }
-    // Nominal with a symmetric tolerance.
-    for sep in ["±", "+/-", "-/+"] {
-        if let Some((nominal, tol)) = body.split_once(sep) {
-            let (nominal, tol) = (decimal(nominal)?, decimal(tol)?);
-            return Some(d(Some(nominal), Some(tol.clone()), Some(tol), None, None));
+    if !one_limit {
+        let mut done = false;
+        // Nominal with a symmetric tolerance.
+        for sep in ["±", "+/-", "-/+"] {
+            if let Some((nominal, tol)) = body.split_once(sep) {
+                decimal(nominal)?;
+                decimal(tol)?;
+                fields = [Some(0), None, Some(1), Some(1), None, None];
+                n = 2;
+                done = true;
+                break;
+            }
+        }
+        if !done {
+            if let Some((nominal, rest)) = body.split_once('+') {
+                decimal(nominal)?;
+                if let Some((plus, minus)) = rest.split_once('/') {
+                    decimal(plus)?;
+                    decimal(minus.trim().trim_start_matches('-'))?;
+                    fields = [Some(0), None, Some(1), Some(2), None, None];
+                    n = 3;
+                } else {
+                    // Nominal with an upper deviation only: `8.2 +0.3 mm`.
+                    decimal(rest)?;
+                    fields = [Some(0), None, Some(1), None, None, None];
+                    n = 2;
+                }
+            } else if let Some(i) = body.char_indices().skip(1).find(|&(i, c)| c == '-' && !body[i + 1..].starts_with(char::is_whitespace)).map(|(i, _)| i) {
+                // Nominal with a lower deviation only: `8.2 −0.2 mm` (no space after the minus).
+                decimal(&body[..i])?;
+                decimal(&body[i + 1..])?;
+                fields = [Some(0), None, None, Some(1), None, None];
+                n = 2;
+            } else {
+                let mut range = false;
+                // Limits without a nominal.
+                for sep in [" to ", " bis ", " à ", " a ", "…", "...", " - ", " – ", "-", "–"] {
+                    if let Some((min, max)) = body.split_once(sep) {
+                        decimal(min)?;
+                        decimal(max)?;
+                        fields = [None, None, None, None, Some(0), Some(1)];
+                        n = 2;
+                        range = true;
+                        break;
+                    }
+                }
+                if !range {
+                    decimal(body)?;
+                    fields[if is_typical { 1 } else { 0 }] = Some(0);
+                    n = 1;
+                }
+            }
         }
     }
-    if let Some((nominal, rest)) = body.split_once('+') {
-        let nominal = decimal(nominal)?;
-        if let Some((plus, minus)) = rest.split_once('/') {
-            let plus = decimal(plus)?;
-            let minus = decimal(minus.trim().trim_start_matches('-'))?;
-            return Some(d(Some(nominal), Some(plus), Some(minus), None, None));
+    if pieces.len() != n {
+        return None;
+    }
+    if let Some(tp) = trailing_typ {
+        if fields[1].is_some() {
+            return None;
         }
-        // Nominal with an upper deviation only: `8.2 +0.3 mm`.
-        return Some(d(Some(nominal), Some(decimal(rest)?), None, None, None));
+        fields[1] = Some(pieces.len());
+        pieces.push(tp);
     }
-    // Nominal with a lower deviation only: `8.2 −0.2 mm` (no space after the minus).
-    if let Some(i) = body.char_indices().skip(1).find(|&(i, c)| c == '-' && !body[i + 1..].starts_with(char::is_whitespace)).map(|(i, _)| i) {
-        return Some(d(Some(decimal(&body[..i])?), None, Some(decimal(&body[i + 1..])?), None, None));
-    }
-    // Limits without a nominal.
-    for sep in [" to ", " bis ", " à ", " a ", "…", "...", " - ", " – ", "-", "–"] {
-        if let Some((min, max)) = body.split_once(sep) {
-            return Some(d(None, None, None, Some(decimal(min)?), Some(decimal(max)?)));
-        }
-    }
-    Some(d(Some(decimal(body)?), None, None, None, None))
+    let (stored, unit) = store_units(&pieces);
+    let get = |k: Option<usize>| k.and_then(|k| stored[k].clone());
+    Some(OuterDiameter {
+        nominal: get(fields[0]),
+        typical: get(fields[1]),
+        plus: get(fields[2]),
+        minus: get(fields[3]),
+        min: get(fields[4]),
+        max: get(fields[5]),
+        unit,
+    })
 }
 
 fn is_zero_text(t: &str) -> bool {
-    num(t) == Some(0.0)
+    num(split_stored(t).0) == Some(0.0)
 }
 
 /// The outer diameter in the ISO 129 / ASME deviation style, with the stored digits
@@ -269,29 +484,42 @@ fn is_zero_text(t: &str) -> bool {
 /// (one limit), `8.2 +0.3 mm` or `8.2 −0.2 mm` (nominal and one deviation).
 /// Empty when nothing is known.
 pub fn outer_diameter_text(d: &OuterDiameter) -> String {
-    let unit = d.unit.as_deref().unwrap_or("mm");
-    let dev = |t: &str| if is_zero_text(t) { t.to_string() } else { format!("\u{2212}{t}") };
-    let body = match (&d.nominal, &d.plus, &d.minus, &d.min, &d.max) {
+    // When all numbers share the same unit, it is written once at the end. When any
+    // number carries its own differing unit (`15 mm ± 1 µm`), every non-zero number
+    // without its own unit shows the shared unit next to it.
+    let mixed = [&d.nominal, &d.typical, &d.plus, &d.minus, &d.min, &d.max].into_iter().flatten().any(|v| split_stored(v).1.is_some());
+    let shared = d.unit.as_deref().unwrap_or("mm");
+    let with_u = |t: &str| {
+        if mixed && split_stored(t).1.is_none() && !shared.is_empty() {
+            format!("{t} {shared}")
+        } else {
+            t.to_string()
+        }
+    };
+    let dev = |t: &str| if is_zero_text(t) { split_stored(t).0.to_string() } else { format!("\u{2212}{}", with_u(t)) };
+    let main = match (&d.nominal, &d.plus, &d.minus, &d.min, &d.max) {
         (Some(n), Some(p), Some(m), _, _) => {
             if p == m {
-                format!("{n} ± {p}")
+                format!("{} ± {}", with_u(n), with_u(p))
             } else {
-                let plus = if is_zero_text(p) { format!(" {p}") } else { format!(" +{p}") };
-                format!("{n}{plus}/{}", dev(m))
+                let plus = if is_zero_text(p) { format!(" {}", split_stored(p).0) } else { format!(" +{}", with_u(p)) };
+                format!("{}{plus}/{}", with_u(n), dev(m))
             }
         }
-        (Some(n), Some(p), None, _, _) => format!("{n} +{p}"),
-        (Some(n), None, Some(m), _, _) => format!("{n} {}", dev(m)),
-        (Some(n), None, None, _, _) => n.clone(),
-        (None, _, _, Some(min), Some(max)) => format!("{min} to {max}"),
-        (None, _, _, None, Some(max)) => format!("≤ {max}"),
-        (None, _, _, Some(min), None) => format!("≥ {min}"),
-        (None, _, _, None, None) => return String::new(),
+        (Some(n), Some(p), None, _, _) => format!("{} +{}", with_u(n), with_u(p)),
+        (Some(n), None, Some(m), _, _) => format!("{} {}", with_u(n), dev(m)),
+        (Some(n), None, None, _, _) => with_u(n),
+        (None, _, _, Some(min), Some(max)) => format!("{} to {}", with_u(min), with_u(max)),
+        (None, _, _, None, Some(max)) => format!("≤ {}", with_u(max)),
+        (None, _, _, Some(min), None) => format!("≥ {}", with_u(min)),
+        (None, _, _, None, None) => String::new(),
     };
-    if d.approx {
-        format!("approx. {body} {unit}")
-    } else {
-        format!("{body} {unit}")
+    let finish = |body: String| if mixed || shared.is_empty() { body } else { format!("{body} {shared}") };
+    match (main.is_empty(), &d.typical) {
+        (true, None) => String::new(),
+        (true, Some(t)) => finish(format!("typ. {}", with_u(t))),
+        (false, None) => finish(main),
+        (false, Some(t)) => format!("{} (typ. {})", finish(main), finish(with_u(t))),
     }
 }
 
@@ -333,18 +561,43 @@ impl ClampingRange {
         Self { count: 1, min: min.to_string(), max: max.to_string(), unit: Some("mm".into()) }
     }
 
-    fn factor(&self) -> f64 {
-        unit_mm(self.unit.as_deref().unwrap_or("")).unwrap_or(1.0)
+    /// A stored end in mm: its own unit if it carries one (`"0.31 in"`), otherwise
+    /// the shared `unit` (missing = mm).
+    fn end_mm(&self, v: &str) -> Option<f64> {
+        let (digits, own) = split_stored(v);
+        let n = num(digits)?;
+        Some(match own {
+            Some(u) => n * unit_mm(u)?,
+            None => n * unit_mm(self.unit.as_deref().unwrap_or(""))?,
+        })
     }
 
     /// Smallest cable outer diameter, mm.
     pub fn min_mm(&self) -> Option<f64> {
-        num(&self.min).map(|n| n * self.factor())
+        self.end_mm(&self.min)
     }
 
     /// Largest cable outer diameter, mm.
     pub fn max_mm(&self) -> Option<f64> {
-        num(&self.max).map(|n| n * self.factor())
+        self.end_mm(&self.max)
+    }
+
+    /// Units stored with this opening that are not a length, for checks.
+    pub fn unknown_units(&self) -> Vec<String> {
+        let mut out = Vec::new();
+        if let Some(u) = &self.unit {
+            if unit_mm(u).is_none() {
+                out.push(u.clone());
+            }
+        }
+        for v in [&self.min, &self.max] {
+            if let (_, Some(u)) = split_stored(v) {
+                if unit_mm(u).is_none() {
+                    out.push(u.to_string());
+                }
+            }
+        }
+        out
     }
 
     /// Whether both ends are missing.
@@ -387,7 +640,19 @@ pub fn clamping_text(ranges: &[ClampingRange]) -> String {
     ranges
         .iter()
         .filter(|r| !r.is_empty())
-        .map(|r| format!("{} × {} to {} {}", r.count.max(1), r.min, r.max, r.unit.as_deref().unwrap_or("mm")))
+        .map(|r| {
+            let mixed = split_stored(&r.min).1.is_some() || split_stored(&r.max).1.is_some();
+            let shared = r.unit.as_deref().unwrap_or("mm");
+            let with_u = |t: &str| {
+                if mixed && split_stored(t).1.is_none() && !shared.is_empty() {
+                    format!("{t} {shared}")
+                } else {
+                    t.to_string()
+                }
+            };
+            let text = format!("{} × {} to {}", r.count.max(1), with_u(&r.min), with_u(&r.max));
+            if mixed || shared.is_empty() { text } else { format!("{text} {shared}") }
+        })
         .collect::<Vec<_>>()
         .join(" | ")
 }
@@ -413,9 +678,16 @@ pub fn parse_clamping_text(text: &str) -> Option<Vec<ClampingRange>> {
 
 fn parse_one_range(text: &str) -> Option<ClampingRange> {
     let (count, rest) = split_count(text);
-    let (body, unit) = take_units(rest);
+    let (_, pieces) = scan(rest);
+    let body = without_units(rest);
     let (min, max) = split_window(body.trim())?;
-    Some(ClampingRange { count, min: decimal(min)?, max: decimal(max)?, unit: (!unit.is_empty()).then(|| unit.to_string()) })
+    decimal(min)?;
+    decimal(max)?;
+    if pieces.len() != 2 {
+        return None;
+    }
+    let (stored, unit) = store_units(&pieces);
+    Some(ClampingRange { count, min: stored[0].clone()?, max: stored[1].clone()?, unit })
 }
 
 fn split_count(text: &str) -> (u32, &str) {

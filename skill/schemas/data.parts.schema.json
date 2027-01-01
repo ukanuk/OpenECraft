@@ -352,9 +352,12 @@
         },
         "outer_diameter": {
           "type": "object",
-          "description": "Outer diameter of a cable as printed on the data sheet. Every number is the decimal text as printed (e.g. \"8.20\", \"0.60\", \"5,5\"); a missing value is not known, a printed 0 is a real zero. A tolerance is kept as its printed deviations: nominal plus plus and/or minus. Limits without a nominal use min and max. unit is the unit as printed (mm, cm, in, mil, µm, ...); missing means mm. approx is true when the data sheet prints the diameter as approximate (approx. 5.8 mm).",
+          "description": "Outer diameter of a cable as printed on the data sheet. Every number is the decimal text as printed (e.g. \"8.20\", \"0.60\", \"5,5\"); a missing value is not known, a printed 0 is a real zero. A tolerance is kept as its printed deviations: nominal plus plus and/or minus. typical holds a typical or approximate value (approx. 5.8 mm), mirroring IEC 61360 / ECLASS (MIN, NOM, TYP, MAX). Limits without a nominal use min and max. unit is the shared unit as printed (mm, cm, in, mil, µm, ...); missing means mm. Only a number whose unit differs from unit carries its own unit (\"1 µm\").",
           "properties": {
             "nominal": {
+              "type": "string"
+            },
+            "typical": {
               "type": "string"
             },
             "plus": {
@@ -371,10 +374,6 @@
             },
             "unit": {
               "type": "string"
-            },
-            "approx": {
-              "type": "boolean",
-              "description": "true when the data sheet prints the diameter as approximate (approx. 5.8 mm)."
             }
           }
         },
@@ -853,9 +852,12 @@
           },
           "outer_diameter": {
             "type": "object",
-            "description": "Outer diameter of a cable as printed on the data sheet. Every number is the decimal text as printed (e.g. \"8.20\", \"0.60\", \"5,5\"); a missing value is not known, a printed 0 is a real zero. A tolerance is kept as its printed deviations: nominal plus plus and/or minus. Limits without a nominal use min and max. unit is the unit as printed (mm, cm, in, mil, µm, ...); missing means mm. approx is true when the data sheet prints the diameter as approximate (approx. 5.8 mm).",
+            "description": "Outer diameter of a cable as printed on the data sheet. Every number is the decimal text as printed (e.g. \"8.20\", \"0.60\", \"5,5\"); a missing value is not known, a printed 0 is a real zero. A tolerance is kept as its printed deviations: nominal plus plus and/or minus. typical holds a typical or approximate value (approx. 5.8 mm), mirroring IEC 61360 / ECLASS (MIN, NOM, TYP, MAX). Limits without a nominal use min and max. unit is the shared unit as printed (mm, cm, in, mil, µm, ...); missing means mm. Only a number whose unit differs from unit carries its own unit (\"1 µm\").",
             "properties": {
               "nominal": {
+                "type": "string"
+              },
+              "typical": {
                 "type": "string"
               },
               "plus": {
@@ -872,10 +874,6 @@
               },
               "unit": {
                 "type": "string"
-              },
-              "approx": {
-                "type": "boolean",
-                "description": "true when the data sheet prints the diameter as approximate (approx. 5.8 mm)."
               }
             }
           },

@@ -126,7 +126,7 @@ wird, so öffnet sich auch eine große Datenbank schnell.
   bekannt; eine gedruckte `0` ist eine echte Null. Eine Toleranz wird als gedruckte
   Abmaße gespeichert: `nominal` mit `plus` und/oder `minus` (Molex
   `6,2 +0,2/-0 mm` speichert `minus` `"0"`). Grenzen ohne Nennmaß nutzen `min` und
-  `max`, eine einzelne Grenze `max` oder `min`. `approx` ist `true`, wenn das Datenblatt den Durchmesser als ungefähr angibt (Helukabel `approx. 5.8 mm`); der Text beginnt dann mit `approx.` Zahlen werden nur zum Prüfen und
+  `max`, eine einzelne Grenze `max` oder `min`. Ein typischer oder ungefährer Durchmesser (Helukabel `approx. 5.8 mm`, auch `ca.`, `~`, `≈`, `typ.`) steht in einem eigenen Feld `typical` neben `nominal` (wie IEC 61360 / ECLASS MIN, NOM, TYP, MAX) und wird als `typ. 5.8 mm` angezeigt. Übereinstimmende Einheiten nutzen ein gemeinsames Feld `unit` (Heraeus `15 µm ± 1 µm` ist `{"nominal":"15","plus":"1","minus":"1","unit":"µm"}`); unterscheiden sich die Einheiten, bleibt die Haupteinheit in `unit` und nur die abweichende Zahl trägt ihre eigene Einheit (`15 mm ± 1 µm` ist `{"nominal":"15","plus":"1 µm","minus":"1 µm","unit":"mm"}`). Zahlen werden nur zum Prüfen und
   Vergleichen in Millimeter umgerechnet. Die Begründung steht in
   [ADR 0021](../../adr/0021-printed-cable-dimensions.md). Datenblattbeispiele,
   Ziffer für Ziffer erhalten: Belden 2412 `0.224 in`; Lapp ÖLFLEX 190, 602002
@@ -143,12 +143,16 @@ wird, so öffnet sich auch eine große Datenbank schnell.
   ohne Nennmaß, `to` statt eines Strichs), `≤ 8.5 mm` oder `≥ 6.6 mm` (eine
   Grenze) sowie `8.2 +0.3 mm` oder `8.2 −0.2 mm` (Nennmaß und ein Abmaß). Der
   Parser liest auch ASCII-Eingaben (`+/-`, `...`, `<=`, `>=`, `x`, `-` oder einen
-  Halbgeviertstrich zwischen Grenzen), `max.`, `min.`, `approx.` und
+  Halbgeviertstrich zwischen Grenzen), `max.`, `min.`, `approx.`, `typ.` und
   Dezimalkommas sowie die Bereichswörter `bis`, `à` und `a`. Gespeicherter Text und CSV behalten das englische `to`; wo der Text angezeigt wird (Editor, Artikelübersicht, Eigenschaften, Hinweis), wird das Bereichswort übersetzt (Deutsch `bis`, Französisch `à`, Spanisch `a`), die gedruckten Ziffern und das Dezimaltrennzeichen bleiben wie gespeichert. Dieser Text steht unter dem Feld im Editor, in der
   Artikelübersicht und als schreibgeschützte Artikeleigenschaften
   `part.outer_diameter` (sowie `part.clamping_range` für die
   Klemmbereichsschreibweise) in Platzhaltern, Auswertungen und Beschriftungen;
-  er wird nicht gespeichert. Eine Verschraubung, Schelle oder Tülle
+  er wird nicht gespeichert. Jedes Einzelfeld steht außerdem als eigene
+  schreibgeschützte Längeneigenschaft bereit (`part.outer_diameter_nominal`,
+  `part.outer_diameter_typical`, `part.outer_diameter_plus`, `part.outer_diameter_minus`,
+  `part.outer_diameter_min`, `part.outer_diameter_max`), sodass Projektformate
+  `convert()`, `unit_of()`, `round()` und `format()` nutzen können. Eine Verschraubung, Schelle oder Tülle
   speichert `clamping_range` als Liste von Öffnungen, jede mit einer Kabelanzahl
   `count` und einem Fenster `min` / `max` als gedruckter Text, mit `unit`. Editor
   und CSV zeigen die Herstellerschreibweise `N × MIN to MAX mm`. Beispiele dieser

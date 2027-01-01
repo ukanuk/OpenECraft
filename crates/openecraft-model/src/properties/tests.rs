@@ -81,3 +81,49 @@ fn no_channel_of_a_plc_card_walks_the_project_while_its_symbols_are_kept() {
     let _kept = keep_device_symbols(&prj);
     assert_eq!(read(), (plain, 0));
 }
+
+#[test]
+fn outer_diameter_fields_are_read_only_length_properties_for_formats() {
+    let mut prj = project();
+    let mut add = |num: &str, od: &str| {
+        prj.parts.push(Part {
+            number: num.into(),
+            outer_diameter: crate::parts::parse_outer_diameter_text(od).unwrap(),
+            ..Default::default()
+        });
+    };
+    add("MIX", "15 mm ± 1 µm");
+    add("TYP", "approx. 5.8 mm");
+    add("MOL", "6,2 +0,2/-0 mm");
+    add("LIM", "2.1 - 2.6 mm");
+    add("HER", "0.60 mil ± 0.04 mil");
+
+    let mix = Object::Part("MIX".into());
+    assert_eq!(get(&prj, &mix, "part.outer_diameter"), "15 mm ± 1 µm");
+    assert_eq!(get(&prj, &mix, "part.outer_diameter_nominal"), "15");
+    assert_eq!(get(&prj, &mix, "part.outer_diameter_plus"), "0.001");
+    assert_eq!(get(&prj, &mix, "part.outer_diameter_minus"), "0.001");
+    assert_eq!(get(&prj, &mix, "part.outer_diameter_typical"), "");
+    assert_eq!(get(&prj, &mix, "part.outer_diameter_min"), "");
+    assert_eq!(get(&prj, &mix, "part.outer_diameter_max"), "");
+
+    let typ = Object::Part("TYP".into());
+    assert_eq!(get(&prj, &typ, "part.outer_diameter"), "typ. 5.8 mm");
+    assert_eq!(get(&prj, &typ, "part.outer_diameter_nominal"), "");
+    assert_eq!(get(&prj, &typ, "part.outer_diameter_typical"), "5.8");
+
+    let mol = Object::Part("MOL".into());
+    assert_eq!(get(&prj, &mol, "part.outer_diameter_minus"), "0", "printed zero stays 0");
+
+    let lim = Object::Part("LIM".into());
+    assert_eq!(get(&prj, &lim, "part.outer_diameter_min"), "2.1");
+    assert_eq!(get(&prj, &lim, "part.outer_diameter_max"), "2.6");
+
+    // Formats see each field as a length quantity and can convert, round and inspect its unit.
+    let eval = |obj: &Object, expr: &str| crate::block_format::evaluate_text(&prj, obj, expr).unwrap().value.text();
+    assert_eq!(eval(&mix, r#"unit_of(part.outer_diameter_nominal)"#), "mm");
+    assert_eq!(eval(&mix, r#"convert(part.outer_diameter_plus, "um")"#), "1 um");
+    let her = Object::Part("HER".into());
+    assert_eq!(eval(&her, r#"round(convert(part.outer_diameter_nominal, "mil"), 2)"#), "0.6 mil");
+    assert_eq!(eval(&her, r#"round(convert(part.outer_diameter_plus, "mil"), 2)"#), "0.04 mil");
+}

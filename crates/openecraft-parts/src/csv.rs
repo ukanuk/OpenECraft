@@ -371,8 +371,16 @@ pub fn from_csv(text: &str) -> Result<Vec<Part>, String> {
                 if min.is_some() || max.is_some() {
                     let unit = |s: &Option<String>| s.as_deref().map(|s| s.trim_start_matches(|c: char| c.is_ascii_digit() || c == '.' || c == ',').trim().to_string()).filter(|u| !u.is_empty());
                     let digits = |s: Option<String>| s.map(|s| s.chars().take_while(|c| c.is_ascii_digit() || *c == '.' || *c == ',').collect::<String>()).unwrap_or_default();
-                    let unit = unit(&max).or_else(|| unit(&min));
-                    part.clamping_range = vec![crate::ClampingRange { count: 1, min: digits(min), max: digits(max), unit }];
+                    let (u1, u2) = (unit(&min), unit(&max));
+                    let same = |a: &Option<String>, b: &Option<String>| a.as_deref().map(str::trim) == b.as_deref().map(str::trim);
+                    part.clamping_range = if u1.is_some() && u2.is_some() && !same(&u1, &u2) {
+                        // Different units: each end keeps its own, as printed.
+                        let with = |d: String, u: &Option<String>| match u { Some(u) if !d.is_empty() => format!("{d} {u}"), _ => d };
+                        vec![crate::ClampingRange { count: 1, min: with(digits(min), &u1), max: with(digits(max), &u2), unit: None }]
+                    } else {
+                        let unit = u2.or(u1);
+                        vec![crate::ClampingRange { count: 1, min: digits(min), max: digits(max), unit }]
+                    };
                 }
             }
             if let Some(c) = threads_col {

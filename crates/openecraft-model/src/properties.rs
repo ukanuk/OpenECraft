@@ -2472,6 +2472,11 @@ fn num(v: f64) -> String {
     s.trim_end_matches('0').trim_end_matches('.').to_string()
 }
 
+/// Millimetre value without rounding, keeping micrometre / mil precision and a real zero.
+fn exact_mm(v: Option<f64>) -> String {
+    v.map(|x| if x == 0.0 { "0".into() } else { x.to_string() }).unwrap_or_default()
+}
+
 /// Number of the assigned part selected by this function.
 pub fn selected_part_number<'a>(prj: &'a Project, s: &SymbolInst) -> Option<&'a str> {
     s.selected_part_number(prj)
@@ -2626,7 +2631,16 @@ pub fn part_field(p: &Part, key: &str) -> String {
         "part.certificates" => p.certificates.clone(),
         "part.datasheet" => p.datasheet_url().to_string(),
         "part.drive_device_type" => p.drive_device_type.clone(),
-        "part.outer_diameter" => crate::parts::with_range_word(&crate::parts::outer_diameter_text(&p.outer_diameter), openecraft_i18n::tr("to")),
+        "part.outer_diameter" => {
+            let text = crate::parts::with_range_word(&crate::parts::outer_diameter_text(&p.outer_diameter), openecraft_i18n::tr("to"));
+            text.replace("typ. ", &format!("{} ", openecraft_i18n::tr("typ.")))
+        },
+        "part.outer_diameter_nominal" => exact_mm(p.outer_diameter.nominal_mm()),
+        "part.outer_diameter_typical" => exact_mm(p.outer_diameter.typical_mm()),
+        "part.outer_diameter_plus" => exact_mm(p.outer_diameter.plus_mm()),
+        "part.outer_diameter_minus" => exact_mm(p.outer_diameter.minus_mm()),
+        "part.outer_diameter_min" => exact_mm(p.outer_diameter.min_value_mm()),
+        "part.outer_diameter_max" => exact_mm(p.outer_diameter.max_value_mm()),
         "part.clamping_range" => crate::parts::with_range_word(&crate::parts::clamping_text(&p.clamping_ranges()), openecraft_i18n::tr("to")),
         _ => String::new(),
     }

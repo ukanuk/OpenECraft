@@ -113,7 +113,7 @@ used, so a large database opens quickly.
   `µm`; missing means mm). A missing value is not known; a printed `0` is a real
   zero. A tolerance is kept as its printed deviations: `nominal` with `plus`
   and/or `minus` (Molex `6,2 +0,2/-0 mm` stores `minus` `"0"`). Limits without a
-  nominal use `min` and `max`, and one limit only uses `max` or `min`. `approx` is `true` when the data sheet prints the diameter as approximate (Helukabel `approx. 5.8 mm`), and the text then starts with `approx.` Numbers are
+  nominal use `min` and `max`, and one limit only uses `max` or `min`. A typical or approximate diameter (Helukabel `approx. 5.8 mm`, also `ca.`, `~`, `≈`, `typ.`) is stored in its own `typical` field next to `nominal`, mirroring IEC 61360 / ECLASS (MIN, NOM, TYP, MAX), and is shown as `typ. 5.8 mm`. Matching units share one `unit` field (Heraeus `15 µm ± 1 µm` is `{"nominal":"15","plus":"1","minus":"1","unit":"µm"}`); when units differ, the primary unit stays in `unit` and only a differing number carries its own unit (`15 mm ± 1 µm` is `{"nominal":"15","plus":"1 µm","minus":"1 µm","unit":"mm"}`). Numbers are
   turned into millimetres only to check or compare them. Why it is stored this way
   is recorded in [ADR 0021](../adr/0021-printed-cable-dimensions.md).
   Data-sheet examples, kept digit for digit:
@@ -133,10 +133,14 @@ used, so a large database opens quickly.
   dash), `≤ 8.5 mm` or `≥ 6.6 mm` (one limit) and `8.2 +0.3 mm` or
   `8.2 −0.2 mm` (nominal and one deviation). The parser also reads ASCII input
   (`+/-`, `...`, `<=`, `>=`, `x`, `-` or an en dash between limits), `max.`,
-  `min.`, `approx.` and decimal commas, and the range words `bis`, `à` and `a`. Stored text and CSV keep the English `to`; where the text is shown (editor, part summary, properties, hint) the range word is translated (German `bis`, French `à`, Spanish `a`), while the printed digits and decimal separator stay as stored. This text appears under the field in the
+  `min.`, `approx.`, `typ.` and decimal commas, and the range words `bis`, `à` and `a`. Stored text and CSV keep the English `to`; where the text is shown (editor, part summary, properties, hint) the range word is translated (German `bis`, French `à`, Spanish `a`), while the printed digits and decimal separator stay as stored. This text appears under the field in the
   editor, in the part summary, and as the read-only part properties
   `part.outer_diameter` (and `part.clamping_range` for the clamping notation)
-  in placeholders, reports and labels; it is not stored.
+  in placeholders, reports and labels; it is not stored. Each outer-diameter field
+  is also available as a separate read-only length property (`part.outer_diameter_nominal`,
+  `part.outer_diameter_typical`, `part.outer_diameter_plus`, `part.outer_diameter_minus`,
+  `part.outer_diameter_min`, `part.outer_diameter_max`) so project formats can use
+  `convert()`, `unit_of()`, `round()` and `format()`.
   A gland, clamp or grommet stores `clamping_range` as a list of openings, each
   with a cable `count` and a `min` / `max` window as printed text, with `unit`.
   The editor and CSV show the manufacturer notation `N × MIN to MAX mm`.

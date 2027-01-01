@@ -83,8 +83,17 @@ fn real_data_sheet_examples_round_trip_with_their_printed_digits_and_unit() {
     round_trip("0.224 in", r#"{"nominal":"0.224","unit":"in"}"#, "0.224 in");
     // Lapp ÖLFLEX 190 602002: nominal 6.4 mm.
     round_trip("6.4 mm", r#"{"nominal":"6.4","unit":"mm"}"#, "6.4 mm");
-    // Helukabel UNIPUR 18120: approx. 5.8 mm; the printed approx. is kept.
-    round_trip("approx. 5.8 mm", r#"{"nominal":"5.8","unit":"mm","approx":true}"#, "approx. 5.8 mm");
+    // Helukabel UNIPUR 18120: approx. 5.8 mm; stored as typical (IEC 61360 / ECLASS TYP).
+    round_trip("approx. 5.8 mm", r#"{"typical":"5.8","unit":"mm"}"#, "typ. 5.8 mm");
+    for text in ["ca. 5.8 mm", "~5.8 mm", "≈ 5.8 mm", "typ. 5.8 mm", "typical 5.8 mm"] {
+        assert_eq!(od(text), od("approx. 5.8 mm"), "{text}");
+    }
+    for text in ["nom. 5.8 mm", "nominal 5.8 mm"] {
+        assert_eq!(od(text), od("5.8 mm"), "{text}");
+    }
+    assert_eq!(serde_json::to_string(&od("nom. 5.8 mm")).unwrap(), r#"{"nominal":"5.8","unit":"mm"}"#, "nominal is stored in nominal");
+    // A data sheet may give both nominal and typical.
+    round_trip("6.0 mm (typ. 5.8 mm)", r#"{"nominal":"6.0","typical":"5.8","unit":"mm"}"#, "6.0 mm (typ. 5.8 mm)");
     // Prysmian BFOU(I) 20110639: 12.5 ± 0.8 mm.
     round_trip("12.5 ± 0.8 mm", r#"{"nominal":"12.5","plus":"0.8","minus":"0.8","unit":"mm"}"#, "12.5 ± 0.8 mm");
     // Molex 1210180467: 5,5 +/-0,2 mm; the decimal comma is kept.
@@ -97,9 +106,37 @@ fn real_data_sheet_examples_round_trip_with_their_printed_digits_and_unit() {
     round_trip("2.1 - 2.6 mm", r#"{"min":"2.1","max":"2.6","unit":"mm"}"#, "2.1 to 2.6 mm");
     // igus CF880.05.12: max. 8.5 mm.
     round_trip("max. 8.5 mm", r#"{"max":"8.5","unit":"mm"}"#, "≤ 8.5 mm");
-    // Heraeus gold bonding wire: 15 µm ± 1 µm and 0.60 mil ± 0.04 mil.
+    // Heraeus gold bonding wire: 15 µm ± 1 µm and 0.60 mil ± 0.04 mil (matching units stay compact in shared `unit`).
     round_trip("15 µm ± 1 µm", r#"{"nominal":"15","plus":"1","minus":"1","unit":"µm"}"#, "15 ± 1 µm");
     round_trip("0.60 mil ± 0.04 mil", r#"{"nominal":"0.60","plus":"0.04","minus":"0.04","unit":"mil"}"#, "0.60 ± 0.04 mil");
+    round_trip("15 ± 1 µm", r#"{"nominal":"15","plus":"1","minus":"1","unit":"µm"}"#, "15 ± 1 µm");
+    // Mixed units: shared `unit` holds the primary unit; only the differing number carries its own unit.
+    round_trip("15 mm ± 1 µm", r#"{"nominal":"15","plus":"1 µm","minus":"1 µm","unit":"mm"}"#, "15 mm ± 1 µm");
+    let mixed = od("15 mm ± 1 µm");
+    assert!((mixed.min_mm().unwrap() - 14.999).abs() < 1e-9 && (mixed.max_mm().unwrap() - 15.001).abs() < 1e-9);
+    assert!((mixed.nominal_mm().unwrap() - 15.0).abs() < 1e-9 && (mixed.plus_mm().unwrap() - 0.001).abs() < 1e-9);
+    let heraeus = od("0.60 mil ± 0.04 mil");
+    assert!((heraeus.nominal_mm().unwrap() - 0.01524).abs() < 1e-9 && (heraeus.min_mm().unwrap() - 0.014224).abs() < 1e-9);
+    let typ_only = od("approx. 5.8 mm");
+    assert_eq!(typ_only.nominal_mm(), None);
+    assert!((typ_only.typical_mm().unwrap() - 5.8).abs() < 1e-9);
+    assert!((typ_only.min_mm().unwrap() - 5.8).abs() < 1e-9 && (typ_only.max_mm().unwrap() - 5.8).abs() < 1e-9);
+}
+
+#[test]
+fn clamping_ranges_keep_a_unit_per_number_only_when_units_differ() {
+    // Mixed units in one opening: primary unit in shared `unit`, differing number carries its own unit.
+    let mixed = parse_clamping_text("1 × 0.5 in to 20 mm").unwrap();
+    assert_eq!(serde_json::to_string(&mixed).unwrap(), r#"[{"min":"0.5","max":"20 mm","unit":"in"}]"#);
+    assert_eq!(clamping_text(&mixed), "1 × 0.5 in to 20 mm");
+    assert!((mixed[0].min_mm().unwrap() - 12.7).abs() < 1e-9 && (mixed[0].max_mm().unwrap() - 20.0).abs() < 1e-9);
+    assert_eq!(parse_clamping_text(&clamping_text(&mixed)).unwrap(), mixed);
+    // Matching units repeated after each number collapse to the compact shared `unit`.
+    let twice = parse_clamping_text("4 × 6.5 mm to 9.0 mm").unwrap();
+    assert_eq!(serde_json::to_string(&twice).unwrap(), r#"[{"count":4,"min":"6.5","max":"9.0","unit":"mm"}]"#);
+    assert_eq!(clamping_text(&twice), "4 × 6.5 to 9.0 mm");
+    let shared = parse_clamping_text("4 × 6.5 to 9.0 mm").unwrap();
+    assert_eq!(shared, twice);
 }
 
 #[test]
