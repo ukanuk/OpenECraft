@@ -717,7 +717,8 @@ fn num_row(ui: &mut egui::Ui, label: &str, value: &mut f32, suffix: &str) {
 /// word `to` in the language of the program (`bis`, `à`, `a`). The stored text and
 /// CSV keep `to`. The printed digits and their decimal separator stay as stored.
 fn shown_range(text: &str) -> String {
-    openecraft_parts::with_range_word(text, tr("to"))
+    let text = openecraft_parts::with_range_word(text, tr("to"));
+    text.replace("typ. ", &format!("{} ", tr("typ.")))
 }
 
 /// The outer diameter of a cable as one read-only text in the ISO 129 / ASME

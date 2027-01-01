@@ -418,26 +418,28 @@ fn cable_problems(part: &Part) -> Vec<(&'static str, Vec<String>)> {
     let mut out = Vec::new();
     let d = &part.outer_diameter;
     if !d.is_empty() {
-        if crate::cable::unit_mm(d.unit.as_deref().unwrap_or("")).is_none() {
-            out.push((OUTER_DIAMETER, vec![d.unit.clone().unwrap_or_default()]));
+        for unit in d.unknown_units() {
+            out.push((OUTER_DIAMETER, vec![unit]));
         }
-        let names = [("nominal", OUTER_DIAMETER), ("plus", OUTER_DIAMETER), ("minus", OUTER_DIAMETER), ("min", OUTER_MIN), ("max", OUTER_MAX)];
+        let names = [("nominal", OUTER_DIAMETER), ("typical", OUTER_DIAMETER), ("plus", OUTER_DIAMETER), ("minus", OUTER_DIAMETER), ("min", OUTER_MIN), ("max", OUTER_MAX)];
         for (name, text, mm) in d.values_mm() {
             if !mm.is_some_and(plausible_size) {
                 let label = names.iter().find(|(n, _)| *n == name).map_or(OUTER_DIAMETER, |(_, l)| *l);
                 out.push((label, vec![text.to_string()]));
             }
         }
-        // Only limits given as such can be out of order; a nominal outside them is the band error.
-        if let (Some(min), Some(max)) = (d.min_mm().filter(|_| d.min.is_some() || d.nominal.is_none()), d.max_mm().filter(|_| d.max.is_some() || d.nominal.is_none())) {
+        // Only limits given as such can be out of order; a nominal or typical outside them is the band error.
+        if let (Some(min), Some(max)) = (d.min_value_mm(), d.max_value_mm()) {
             if plausible_size(min) && plausible_size(max) && min > max {
                 out.push((OUTER_ORDER, vec![format!("{min}"), format!("{max}")]));
             }
         }
-        // The nominal is checked against the limits that are known.
-        if let (Some(n), Some(min), Some(max)) = (d.nominal_mm(), d.min_mm(), d.max_mm()) {
-            if plausible_size(n) && (n < min || n > max) {
-                out.push((OUTER_BAND, vec![d.nominal.clone().unwrap_or_default(), format!("{min}"), format!("{max}")]));
+        // The nominal and typical values are checked against the limits that are known.
+        for (value, text) in [(d.nominal_mm(), &d.nominal), (d.typical_mm(), &d.typical)] {
+            if let (Some(v), Some(min), Some(max)) = (value, d.min_mm(), d.max_mm()) {
+                if plausible_size(v) && (v < min || v > max) {
+                    out.push((OUTER_BAND, vec![text.clone().unwrap_or_default(), format!("{min}"), format!("{max}")]));
+                }
             }
         }
     }
@@ -448,8 +450,8 @@ fn cable_problems(part: &Part) -> Vec<(&'static str, Vec<String>)> {
         if r.is_empty() && r.count <= 1 {
             continue;
         }
-        if crate::cable::unit_mm(r.unit.as_deref().unwrap_or("")).is_none() {
-            out.push((CLAMP_MIN, vec![r.unit.clone().unwrap_or_default()]));
+        for unit in r.unknown_units() {
+            out.push((CLAMP_MIN, vec![unit]));
         }
         let (min, max) = (r.min_mm(), r.max_mm());
         if !r.min.trim().is_empty() && !min.is_some_and(plausible_size) {

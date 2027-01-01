@@ -658,7 +658,13 @@ pub(super) const ROWS: &[Row] = &[
     // Read by the sizing after the NFPA (`sizing::together`): the netlist does not tell whether motors are interlocked.
     r("device.motors_together", tr_const!("The motors behind it run together"), Device, Protection, Bool, ""),
     r("project.motors_together", tr_const!("The motors behind a protective device run together"), Project, Electrical, Bool, ""),
-    // Computed from the typed nominal, minimum and maximum; not stored.
+    // Computed from the typed nominal, typical, deviations and limits; not stored.
     r("part.outer_diameter", tr_const!("Outer diameter"), Part, Mechanical, Text, "").ro(),
     r("part.clamping_range", tr_const!("Clamping range"), Part, Mechanical, Text, "").ro(),
+    r("part.outer_diameter_nominal", tr_const!("Outer diameter (nominal)"), Part, Mechanical, Real, "mm").ro(),
+    r("part.outer_diameter_typical", tr_const!("Outer diameter (typical)"), Part, Mechanical, Real, "mm").ro(),
+    r("part.outer_diameter_plus", tr_const!("Outer diameter (upper deviation)"), Part, Mechanical, Real, "mm").ro(),
+    r("part.outer_diameter_minus", tr_const!("Outer diameter (lower deviation)"), Part, Mechanical, Real, "mm").ro(),
+    r("part.outer_diameter_min", tr_const!("Outer diameter (minimum)"), Part, Mechanical, Real, "mm").ro(),
+    r("part.outer_diameter_max", tr_const!("Outer diameter (maximum)"), Part, Mechanical, Real, "mm").ro(),
 ];
