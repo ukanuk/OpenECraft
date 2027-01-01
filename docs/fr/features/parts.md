@@ -127,52 +127,67 @@ l'article est affiché, modifié ou utilisé, si bien qu'une grande base s'ouvre
   comme un tableau JSON. Les anciens fichiers de catalogue et les fichiers CSV
   sans `discrepancies` restent lisibles.
 - **Diamètre extérieur de câble et plage de serrage** (onglet *Caractéristiques
-  techniques*) : un article de câble enregistre `outer_diameter` comme cote nominale,
-  minimum et maximum facultatifs en mm (0 ou absent : inconnu), de sorte que chaque
-  forme de fiche technique est conservée : une cote nominale seule (`8.2 mm`), une
-  cote nominale avec tolérance (`8.2 ± 0.3 mm`, `8.2 +/- 0.3 mm`,
-  `8.2 +0.4/-0.2 mm`, enregistrée comme nominale, minimum et maximum), des limites
-  sans cote nominale (`6.6 - 8.2 mm`) ou une seule limite (`max. 8.5 mm`,
-  `min. 6.6 mm`). Affiché comme un seul texte en lecture seule, il suit la
-  notation des écarts ISO 129 / ASME : `8.2 mm` (cote nominale seule),
-  `8.2 ± 0.3 mm` (tolérance symétrique), `8.2 +0.4/−0.2 mm` (tolérance
-  asymétrique), `6.6 … 8.2 mm` (limites sans cote nominale), `≤ 8.5 mm` ou
+  techniques*) : un article de câble enregistre `outer_diameter` tel qu'il est
+  imprimé sur la fiche technique. Chaque nombre est le texte décimal imprimé
+  (chaîne JSON, p. ex. `"8.20"`, `"0.60"`, `"5,5"`), jamais arrondi ni tronqué, et
+  `unit` est l'unité imprimée à côté (`mm`, `cm`, `in`, `mil`, `µm` ; absente
+  signifie mm). Une valeur absente est inconnue ; un `0` imprimé est un vrai
+  zéro. Une tolérance est conservée sous forme de ses écarts imprimés :
+  `nominal` avec `plus` et/ou `minus` (Molex `6,2 +0,2/-0 mm` enregistre `minus`
+  `"0"`). Des limites sans cote nominale utilisent `min` et `max`, une seule
+  limite `max` ou `min`. `approx` vaut `true` quand la fiche technique donne le diamètre comme approximatif (Helukabel `approx. 5.8 mm`) ; le texte commence alors par `approx.` Les nombres ne sont convertis en millimètres que pour
+  les contrôles et les comparaisons. La raison est consignée dans
+  [ADR 0021](../../adr/0021-printed-cable-dimensions.md). Exemples de fiches
+  techniques, conservés chiffre pour chiffre : Belden 2412 `0.224 in` ; Lapp
+  ÖLFLEX 190, 602002 `6.4 mm` ; Helukabel UNIPUR, 18120 `approx. 5.8 mm` ;
+  Prysmian BFOU(I), 20110639 `12.5 ± 0.8 mm` ; Molex 1210180467
+  `5,5 +/-0,2 mm` ; Molex 1210180032 `6,2 +0,2/-0 mm` ; Molex 1210180022
+  `5,1 +0,2/-0 mm` ; Helukabel HELUTHERM 400, 50901 `2.1 - 2.6 mm` (limites
+  seules) ; igus CF880.05.12 `max. 8.5 mm` ; fil d'or de bonding Heraeus
+  `15 µm ± 1 µm` et `0.60 mil ± 0.04 mil`.
+  Affiché comme un seul texte en lecture seule, et modifié dans l'éditeur comme
+  un seul champ de texte, il suit la notation des écarts ISO 129 / ASME avec les
+  chiffres et l'unité enregistrés : `8.2 mm` (cote nominale seule),
+  `12.5 ± 0.8 mm` (tolérance symétrique), `8.2 +0.4/−0.2 mm` (tolérance
+  asymétrique), `6,2 +0,2/0 mm` (un écart nul sans signe), `2.1 to 2.6 mm`
+  (limites sans cote nominale, `to` au lieu d'un tiret), `≤ 8.5 mm` ou
   `≥ 6.6 mm` (une seule limite) et `8.2 +0.3 mm` ou `8.2 −0.2 mm` (cote
-  nominale et une limite). Ce texte apparaît sous les trois champs numériques
+  nominale et un écart). L'analyseur lit aussi les saisies ASCII (`+/-`, `...`,
+  `<=`, `>=`, `x`, `-` ou un tiret demi-cadratin entre limites), `max.`,
+  `min.`, `approx.` et les virgules décimales, ainsi que les mots d’intervalle `bis`, `à` et `a`. Le texte enregistré et le CSV gardent le `to` anglais ; là où le texte est affiché (éditeur, résumé de l’article, propriétés, indication), le mot d’intervalle est traduit (allemand `bis`, français `à`, espagnol `a`), tandis que les chiffres imprimés et le séparateur décimal restent tels qu’enregistrés. Ce texte apparaît sous le champ
   de l'éditeur, dans le résumé de l'article et comme propriétés d'article en
   lecture seule `part.outer_diameter` (et `part.clamping_range` pour la
   notation de la plage de serrage) dans les espaces réservés, les rapports et
-  les étiquettes ; il n'est pas enregistré. Un
-  presse-étoupe, un collier ou un passe-câble enregistre `clamping_range` comme une
-  liste d'ouvertures, chacune avec un nombre de câbles `count` et une fenêtre
-  `min` / `max` en mm. L'éditeur et le CSV affichent la notation du fabricant
-  `N x MIN - MAX mm`. Exemples de cette notation, pas des articles du catalogue
-  de ce projet : `2 x 2 - 2 mm` est icotek
+  les étiquettes ; il n'est pas enregistré. Un presse-étoupe, un collier ou un
+  passe-câble enregistre `clamping_range` comme une liste d'ouvertures, chacune
+  avec un nombre de câbles `count` et une fenêtre `min` / `max` en texte
+  imprimé, avec `unit`. L'éditeur et le CSV affichent la notation du fabricant
+  `N × MIN to MAX mm`. Exemples de cette notation, pas des articles du catalogue
+  de ce projet : `2 × 2 to 2 mm` est icotek
   [KT 2|2 gy, no. 39935](https://www.icotek.com/en-us/products/cable-grommets/kt-multi-gy-39935)
-  (deux câbles de 2 mm) ; `4 x 6 - 6 mm` est
+  (deux câbles de 2 mm) ; `4 × 6 to 6 mm` est
   [KT 4|6 gy, no. 39932](https://www.icotek.com/en-us/products/cable-grommets/kt-multi-gy-39932)
-  (quatre câbles de 6 mm) ; `1 x 10 - 11 mm` est
+  (quatre câbles de 6 mm) ; `1 × 10 to 11 mm` est
   [KT 10 gy, no. 41210](https://www.icotek.com/en-us/products/cable-grommets/kt-gy-41210)
-  (un câble de 10 à 11 mm) ; `1 x 1 - 9.5 mm | 4 x 1 - 14.5 mm` est icotek
+  (un câble de 10 à 11 mm) ; `1 × 1 to 9.5 mm | 4 × 1 to 14.5 mm` est icotek
   [KT-DT 5, no. 41540](https://www.icotek.com/en/products/cable-grommets/kt-dt-41540)
-  (un câble de 1 à 9,5 mm et quatre câbles de 1 à 14,5 mm) ; `4 x 6.5 - 9.0 mm` est l'insert
+  (un câble de 1 à 9,5 mm et quatre câbles de 1 à 14,5 mm) ; `4 × 6.5 to 9.0 mm` est l'insert
   d'étanchéité multiple Lapp [SKINTOP DIX-M CUT 53611008](https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-gland-accessories-metric/multiple-sealing-insertsdust-protection/skintop-dix-m-automation.html)
-  (quatre câbles de 6,5 à 9,0 mm). Plusieurs ouvertures
-  d'un passe-câble multiple sont séparées par ` | `. Une virgule est une virgule
-  décimale (`4 x 6,5 - 9 mm`). Les champs de l'éditeur
-  sont en millimètres ; les cellules CSV et les anciennes lignes des
-  caractéristiques techniques acceptent mm, cm, m, km, in ou ft ; un nombre sans
-  unité est en mm. Choisir un article de câble copie la cote nominale typée (ou
-  l'ancienne ligne `Outer diameter` des caractéristiques techniques) sur le câble
-  du projet ; des limites sans cote nominale ne
-  donnent pas un diamètre unique, l'ancienne ligne est alors utilisée. Le contrôle d'ajustement du presse-étoupe utilise la plage de serrage
+  (quatre câbles de 6,5 à 9,0 mm). Plusieurs ouvertures d'un passe-câble
+  multiple sont séparées par ` | `. Une virgule est une virgule décimale
+  (`4 × 6,5 to 9 mm`). La conversion en millimètres ne sert qu'aux contrôles :
+  mm, cm, m, km, in, ft, mil et µm sont acceptés ; un nombre sans unité est en
+  mm. Choisir un article de câble copie la cote nominale typée, convertie en mm
+  (ou l'ancienne ligne `Outer diameter` des caractéristiques techniques) sur le
+  câble du projet ; des limites sans cote nominale ne donnent pas un diamètre
+  unique. Le contrôle d'ajustement du presse-étoupe utilise la plage de serrage
   typée et se rabat sur `Clamping range min` / `max` des caractéristiques
   techniques (une ouverture de nombre 1). Un câble convient lorsque la fenêtre
-  d'une ouverture contient son diamètre extérieur. Colonnes CSV `Outer diameter`
-  (nominale), `Outer diameter min`, `Outer diameter max` et `Clamping range`. Les anciens
-  fichiers d'article et fichiers CSV sans ces champs restent lisibles ; les imports
-  déplacent les anciennes lignes des caractéristiques techniques vers les champs
-  typés.
+  d'une ouverture contient son diamètre extérieur. Colonnes CSV
+  `Outer diameter` (la notation, avec chiffres et unité) et `Clamping range`.
+  Les anciens fichiers d'article et fichiers CSV sans ces champs restent
+  lisibles ; les imports déplacent les anciennes lignes des caractéristiques
+  techniques vers les champs typés, en gardant leurs chiffres et leur unité.
 - **Filetages et moyeux d'enveloppe** (onglet *Caractéristiques techniques*) : un
   presse-étoupe, un contre-écrou ou une pièce semblable enregistre `threads`, une
   liste de désignations typées avec la norme (NPT, métrique ISO avec pas, PG), la

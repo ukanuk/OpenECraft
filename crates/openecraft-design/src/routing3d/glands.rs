@@ -195,7 +195,7 @@ pub fn gland_for(prj: &Project, diameter: f32) -> Option<String> {
         .collect();
     let span = |r: &[crate::parts::ClampingRange]| r.iter().filter(|e| e.contains(diameter)).map(|e| e.span()).min_by(|a, b| a.total_cmp(b)).unwrap_or(f32::INFINITY);
     let fitting = glands.iter().filter(|(_, r)| r.iter().any(|e| e.contains(diameter))).min_by(|a, b| span(&a.1).total_cmp(&span(&b.1)));
-    fitting.or_else(|| glands.iter().max_by(|a, b| a.1.iter().map(|e| e.max).fold(0.0_f32, f32::max).total_cmp(&b.1.iter().map(|e| e.max).fold(0.0_f32, f32::max)))).map(|(n, _)| n.to_string())
+    fitting.or_else(|| glands.iter().max_by(|a, b| a.1.iter().map(|e| e.max_mm().unwrap_or(0.0) as f32).fold(0.0_f32, f32::max).total_cmp(&b.1.iter().map(|e| e.max_mm().unwrap_or(0.0) as f32).fold(0.0_f32, f32::max)))).map(|(n, _)| n.to_string())
 }
 
 /// Puts a cable gland `part` into `face` of enclosure `k`, in the first free place of

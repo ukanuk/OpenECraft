@@ -62,3 +62,4 @@ never stated from memory.
 | [0018](0018-extensions-and-code-mode.md) | Three extension tiers and code mode on the command registry | Accepted | [2.50](../roadmap/phase-2-object-model.md#2-50) |
 | [0019](0019-electrical-discipline-of-bim.md) | OpenECraft is the electrical discipline of BIM, linked by ids, reading each other's files | Proposed | [D-C4](../roadmap/decisions.md#d-c4) |
 | [0020](0020-text-size-iso-3098.md) | Text sizes are ISO 3098 capital heights | Proposed 2026-12-19 (merged in #1140) | [D-T1](../roadmap/decisions.md#d-t1) |
+| [0021](0021-printed-cable-dimensions.md) | Cable dimensions keep the printed digits and unit | Accepted 2026-12-31 | Parts database |

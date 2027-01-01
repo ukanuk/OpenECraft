@@ -61,8 +61,8 @@ informe indican también la parte desconocida. La comprobación de cables nombra
 cable por metros que necesita una longitud. El cable contado por piezas conserva su
 cantidad de una pieza cuando no se indica longitud.
 
-Los artículos de cable pueden indicar un `outer_diameter` tipificado (nominal, mínimo y
-máximo, cada uno opcional) o la línea antigua `Outer diameter: 6.3 mm` de los
+Los artículos de cable pueden indicar un `outer_diameter` tipificado (el nominal,
+las desviaciones o los límites impresos como texto decimal, con la unidad impresa) o la línea antigua `Outer diameter: 6.3 mm` de los
 datos técnicos. Seleccionar el artículo aplica su nominal (o la línea antigua si no
 hay nominal; los límites sin nominal no dan un único diámetro) al tendido; un
 artículo sin una dimensión válida vuelve a la estimación a partir de sus

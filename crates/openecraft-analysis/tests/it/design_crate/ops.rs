@@ -795,11 +795,11 @@ fn cable_part_selection_uses_declared_diameter_and_clears_stale_geometry() {
     let mut part=openecraft_core::parts::Part {number:"C".into(),tech_data:"Outer diameter: 6,3 mm".into(),..Default::default()};
     apply_cable_part(&mut cable,&part);
     assert_eq!(cable.diameter,6.3);
-    part.outer_diameter.nominal = 7.1;
+    part.outer_diameter.nominal = Some("7.1".into());
     part.tech_data = "Outer diameter: 6,3 mm".into();
     apply_cable_part(&mut cable,&part);
     assert_eq!(cable.diameter, 7.1, "the typed outer diameter wins over the technical data");
-    part.outer_diameter.nominal = 0.0;
+    part.outer_diameter.nominal = None;
     for data in ["", "Outer diameter: unknown", "Outer diameter: -6", "Outer diameter: NaN", "Outer diameter: inf"] {
         cable.diameter=9.;part.tech_data=data.into();apply_cable_part(&mut cable,&part);
         assert_eq!(cable.diameter,0.,"missing or invalid dimensions use the routing estimate");

@@ -116,7 +116,7 @@ fn cable_glands_come_in_both_materials_and_from_a_manufacturer() {
         let (plastic, metal) = (part(&format!("GEN.GLAND-{size}")), part(&format!("GEN.GLAND-{size}-MS")));
         assert_eq!((plastic.subgroup.as_str(), metal.subgroup.as_str()), ("Cable gland", "Cable gland"));
         assert_eq!((&plastic.clamping_range, plastic.tech_value("Clamping range min")), (&metal.clamping_range, None));
-        assert!(plastic.clamping_range.first().is_some_and(|r| r.min > 0.0 && r.max > r.min && r.count == 1), "{size}");
+        assert!(plastic.clamping_range.first().is_some_and(|r| r.min_mm() > Some(0.0) && r.max_mm() > r.min_mm() && r.count == 1), "{size}");
         assert_eq!(plastic.threads.first().map(|t| t.designation()), Some(format!("{size}x1.5")));
         assert_eq!(plastic.threads.first().map(|t| t.gender), Some(crate::ThreadGender::External));
         assert_eq!(plastic.tech_value("Thread"), None);
@@ -128,7 +128,7 @@ fn cable_glands_come_in_both_materials_and_from_a_manufacturer() {
     }
     assert!(part("GEN.GLAND-M20-EMC").description.contains("EMC") && part("GEN.GLAND-M20-EMC").tech_value("Shielding").is_some());
     let lapp = part("LAPP.53111020");
-    assert_eq!((lapp.manufacturer.as_str(), lapp.subgroup.as_str(), lapp.clamping_range.first().map(|r| r.max)), ("LAPP", "Cable gland", Some(13.0)));
+    assert_eq!((lapp.manufacturer.as_str(), lapp.subgroup.as_str(), lapp.clamping_range.first().and_then(|r| r.max_mm())), ("LAPP", "Cable gland", Some(13.0)));
     assert_eq!(lapp.tech_value("Clamping range max"), None);
     assert!(lapp.description.contains("SKINTOP") && lapp.model_3d.is_some());
     assert_eq!(part("LAPP.53112020").tech_value("Material"), Some("Brass, nickel-plated"));

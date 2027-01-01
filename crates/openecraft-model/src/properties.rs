@@ -2626,8 +2626,8 @@ pub fn part_field(p: &Part, key: &str) -> String {
         "part.certificates" => p.certificates.clone(),
         "part.datasheet" => p.datasheet_url().to_string(),
         "part.drive_device_type" => p.drive_device_type.clone(),
-        "part.outer_diameter" => crate::parts::outer_diameter_text(p.outer_diameter),
-        "part.clamping_range" => crate::parts::clamping_text(&p.clamping_ranges()),
+        "part.outer_diameter" => crate::parts::with_range_word(&crate::parts::outer_diameter_text(&p.outer_diameter), openecraft_i18n::tr("to")),
+        "part.clamping_range" => crate::parts::with_range_word(&crate::parts::clamping_text(&p.clamping_ranges()), openecraft_i18n::tr("to")),
         _ => String::new(),
     }
 }
