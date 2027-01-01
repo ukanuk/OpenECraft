@@ -109,7 +109,7 @@ pub fn to_csv(parts: &[Part]) -> String {
     if function_symbols {
         out.push_str(";Function symbols");
     }
-    out.push_str(";Discrepancies;Outer diameter;Clamping range");
+    out.push_str(";Discrepancies;Outer diameter;Clamping range;Threads;Hubs");
     out.push('\n');
     for p in parts {
         let functions = p
@@ -170,7 +170,8 @@ pub fn to_csv(parts: &[Part]) -> String {
         let discrepancies = [discrepancies_cell(&p.discrepancies)];
         let cable = [crate::outer_diameter_text(&p.outer_diameter)];
         let clamping = [crate::clamping_text(&p.clamping_range)];
-        out.push_str(&row.into_iter().chain(typed).chain(components).chain(numbers).chain(symbols).chain(discrepancies).chain(cable).chain(clamping).map(|c| csv_escape(&c)).collect::<Vec<_>>().join(";"));
+        let threads = [crate::threads_text(&p.threads), crate::hubs_text(&p.hubs)];
+        out.push_str(&row.into_iter().chain(typed).chain(components).chain(numbers).chain(symbols).chain(discrepancies).chain(cable).chain(clamping).chain(threads).map(|c| csv_escape(&c)).collect::<Vec<_>>().join(";"));
         out.push('\n');
     }
     out
@@ -239,6 +240,8 @@ pub fn from_csv(text: &str) -> Result<Vec<Part>, String> {
     let clamping_col = col("Clamping range");
     let clamp_min_col = col("Clamping range min");
     let clamp_max_col = col("Clamping range max");
+    let threads_col = col("Threads");
+    let hubs_col = col("Hubs");
     let symbols_col = col("Function symbols");
     let variant_cols = [col("Required accessories"), col("Variant of"), col("Variant")];
     let mut parts = Vec::new();
@@ -378,6 +381,16 @@ pub fn from_csv(text: &str) -> Result<Vec<Part>, String> {
                         let unit = u2.or(u1);
                         vec![crate::ClampingRange { count: 1, min: digits(min), max: digits(max), unit }]
                     };
+                }
+            }
+            if let Some(c) = threads_col {
+                if let Some(threads) = crate::parse_threads_text(r.get(c).map(|s| s.as_str()).unwrap_or_default()) {
+                    part.threads = threads;
+                }
+            }
+            if let Some(c) = hubs_col {
+                if let Some(hubs) = crate::parse_hubs_text(r.get(c).map(|s| s.as_str()).unwrap_or_default()) {
+                    part.hubs = hubs;
                 }
             }
             // A required accessory is an accessory too; a variant with no accessories of its own

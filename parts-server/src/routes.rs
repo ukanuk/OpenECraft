@@ -1391,6 +1391,8 @@ fn suggested(part: Part) -> Part {
         tech_data: part.tech_data,
         outer_diameter: part.outer_diameter,
         clamping_range: part.clamping_range,
+        threads: part.threads,
+        hubs: part.hubs,
         certificates: part.certificates,
         datasheet: part.datasheet,
         links: part.links,

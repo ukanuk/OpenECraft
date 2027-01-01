@@ -106,6 +106,11 @@ pub const TEXTS: &[&str] = &[
     CLAMP_ORDER,
     CLAMP_INCOMPLETE,
     CLAMP_COUNT,
+    THREAD_SIZE,
+    THREAD_PITCH,
+    THREAD_LENGTH,
+    THREAD_PITCH_MISSING,
+    HUB_COUNT,
 ];
 const MISSING_NUMBER: &str = "the part number is missing";
 const MISSING_DESCRIPTION: &str = "the description is missing";
@@ -163,6 +168,11 @@ const CLAMP_MAX: &str = "the clamping range max {} is not plausible";
 const CLAMP_ORDER: &str = "the clamping range min {} is above its max {}";
 const CLAMP_INCOMPLETE: &str = "the clamping range needs both a min and a max";
 const CLAMP_COUNT: &str = "the clamping range count {} is below 1";
+const THREAD_SIZE: &str = "the thread size is missing";
+const THREAD_PITCH: &str = "the thread pitch {} is not plausible";
+const THREAD_LENGTH: &str = "the thread length {} is not plausible";
+const THREAD_PITCH_MISSING: &str = "the thread pitch is missing";
+const HUB_COUNT: &str = "the hub count {} is below 1";
 
 /// One finding of [`check_parts`]: its text in English and, to translate it where it is shown,
 /// the text without its values and the values.
@@ -237,6 +247,7 @@ pub fn check_parts(parts: &[Part], shared: bool) -> Vec<(usize, Finding)> {
             out.push((i, Finding::new(Severity::Warning, "accessory", ACCESSORY_HOLDS, Vec::new())));
         }
         out.extend(discrepancy_warnings(part).into_iter().map(|(text, args)| (i, Finding::new(Severity::Warning, "part", text, args))));
+        out.extend(thread_warnings(part).into_iter().map(|(text, args)| (i, Finding::new(Severity::Warning, "part", text, args))));
     }
     out
 }
@@ -268,6 +279,7 @@ pub fn warnings(part: &Part) -> Vec<String> {
         .map(|args| fill(CURRENT_POWER, &args))
         .into_iter()
         .chain(discrepancy_warnings(part).into_iter().map(|(text, args)| fill(text, &args)))
+        .chain(thread_warnings(part).into_iter().map(|(text, args)| fill(text, &args)))
         .collect()
 }
 
@@ -403,6 +415,7 @@ fn texts(part: &Part, manufacturers: &[String], shared: bool) -> Vec<(&'static s
     }
     out.extend(discrepancy_problems(part));
     out.extend(cable_problems(part));
+    out.extend(thread_problems(part));
     out
 }
 
@@ -469,6 +482,33 @@ fn cable_problems(part: &Part) -> Vec<(&'static str, Vec<String>)> {
         }
     }
     out
+}
+
+/// Errors of the typed threads and enclosure hubs of `part`.
+fn thread_problems(part: &Part) -> Vec<(&'static str, Vec<String>)> {
+    let mut out = Vec::new();
+    for thread in part.threads.iter().chain(part.hubs.iter().map(|h| &h.thread)) {
+        if thread.is_empty() {
+            out.push((THREAD_SIZE, Vec::new()));
+        }
+        if !thread.pitch.is_finite() || thread.pitch < 0.0 || thread.pitch > 200.0 {
+            out.push((THREAD_PITCH, vec![thread.pitch.to_string()]));
+        }
+        if !plausible_size(f64::from(thread.length)) {
+            out.push((THREAD_LENGTH, vec![thread.length.to_string()]));
+        }
+    }
+    for hub in &part.hubs {
+        if hub.count < 1 {
+            out.push((HUB_COUNT, vec![hub.count.to_string()]));
+        }
+    }
+    out
+}
+
+/// Warnings of the typed threads: a size without a pitch.
+fn thread_warnings(part: &Part) -> Vec<(&'static str, Vec<String>)> {
+    part.threads.iter().chain(part.hubs.iter().map(|h| &h.thread)).filter(|t| !t.is_empty() && t.pitch == 0.0).map(|_| (THREAD_PITCH_MISSING, Vec::new())).collect()
 }
 
 /// Errors of the [`crate::Discrepancy`] list of `part`.

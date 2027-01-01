@@ -193,6 +193,22 @@ l'article est affiché, modifié ou utilisé, si bien qu'une grande base s'ouvre
   Les anciens fichiers d'article et fichiers CSV sans ces champs restent
   lisibles ; les imports déplacent les anciennes lignes des caractéristiques
   techniques vers les champs typés, en gardant leurs chiffres et leur unité.
+- **Filetages et moyeux d'enveloppe** (onglet *Caractéristiques techniques*) : un
+  presse-étoupe, un contre-écrou ou une pièce semblable enregistre `threads`, une
+  liste de désignations typées avec la norme (NPT, métrique ISO avec pas, PG), la
+  taille, le pas, la longueur de filetage en mm et le genre (intérieur /
+  extérieur). Une enveloppe enregistre `hubs`, chacun un filetage plus un nombre
+  `count`. L'éditeur et le CSV écrivent la forme canonique telle que `1/2" NPT`,
+  `1/2-14 NPT`, `M20x1.5` et `PG 13.5`, avec le genre et une longueur facultative
+  (`M20x1.5 external 8 mm`). Plusieurs filetages ou moyeux sont séparés par ` | `.
+  Un presse-étoupe correspond à un moyeu lorsque la norme, la taille et le pas
+  concordent et que les genres sont complémentaires (extérieur dans intérieur).
+  Un pas manquant correspond à tout pas de la même norme et de la même taille.
+  Colonnes CSV `Threads` et `Hubs`. Les anciens fichiers d'article et fichiers CSV
+  sans ces champs restent lisibles ; les imports déplacent les lignes `Thread`,
+  `Threads` et `Hubs` des caractéristiques techniques vers les champs typés.
+  `mounting_data.hole_thread` reste le trou de fixation M3–M10 d'un gabarit de
+  perçage et ne sert pas à l'appariement presse-étoupe / moyeu.
 - **Ensembles** : un article peut se composer d'articles composants avec des quantités
   (onglet *Accessoires*, colonne CSV `Components` : `NUM:2|NUM2`) ; la nomenclature les
   liste sous l'ensemble (ensembles imbriqués résolus à toute profondeur, prix considéré

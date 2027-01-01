@@ -734,6 +734,34 @@
                 "height": {
                   "type": "number"
                 },
+                "hubs": {
+                  "items": {
+                    "properties": {
+                      "count": {
+                        "type": "number"
+                      },
+                      "thread": {
+                        "properties": {
+                          "gender": {
+                            "type": "string"
+                          },
+                          "pitch": {
+                            "type": "number"
+                          },
+                          "size": {
+                            "type": "string"
+                          },
+                          "standard": {
+                            "type": "string"
+                          }
+                        },
+                        "type": "object"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "type": "array"
+                },
                 "identifier": {
                   "type": "string"
                 },
@@ -951,6 +979,26 @@
                 },
                 "tech_data": {
                   "type": "string"
+                },
+                "threads": {
+                  "items": {
+                    "properties": {
+                      "gender": {
+                        "type": "string"
+                      },
+                      "pitch": {
+                        "type": "number"
+                      },
+                      "size": {
+                        "type": "string"
+                      },
+                      "standard": {
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "type": "array"
                 },
                 "top_group": {
                   "type": "string"

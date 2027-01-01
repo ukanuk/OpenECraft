@@ -497,3 +497,20 @@ fn cable_dimensions_are_checked() {
         assert!(TEXTS.contains(&text), "{text}");
     }
 }
+
+#[test]
+fn threads_and_hubs_are_checked() {
+    let thread = crate::parse_thread_text("M20x1.5 external", crate::ThreadGender::External).unwrap();
+    let ok = Part { threads: vec![thread.clone()], hubs: vec![crate::Hub { thread: crate::parse_thread_text("M20x1.5 internal", crate::ThreadGender::Internal).unwrap(), count: 2 }], ..good() };
+    assert_eq!(problems(&ok, &[], true), Vec::<String>::new());
+    one(Part { threads: vec![crate::Thread { size: String::new(), pitch: 1.5, ..thread.clone() }], ..good() }, "thread size");
+    one(Part { threads: vec![crate::Thread { pitch: -1.0, ..thread.clone() }], ..good() }, "thread pitch");
+    one(Part { threads: vec![crate::Thread { length: -2.0, ..thread.clone() }], ..good() }, "thread length");
+    one(Part { hubs: vec![crate::Hub { thread: thread.clone(), count: 0 }], ..good() }, "hub count");
+    let warn = Part { threads: vec![crate::Thread { pitch: 0.0, ..thread }], ..good() };
+    assert_eq!(problems(&warn, &[], true), Vec::<String>::new());
+    assert!(warnings(&warn).iter().any(|w| w.contains("pitch is missing")), "{:?}", warnings(&warn));
+    for text in [THREAD_SIZE, THREAD_PITCH, THREAD_LENGTH, THREAD_PITCH_MISSING, HUB_COUNT] {
+        assert!(TEXTS.contains(&text), "{text}");
+    }
+}

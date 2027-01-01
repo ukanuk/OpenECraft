@@ -81,7 +81,7 @@ fn connection_points_in_csv() {
     ];
     let csv = to_csv(std::slice::from_ref(&part));
     let header = csv.lines().next().unwrap();
-    assert!(header.contains(";Connection points;Catalog;Lifecycle;Successor;Clearance top;") && header.ends_with(";Terminal type;Wall mounting;Floor mounting;Restricted areas;Mounting points;Components;Accessory;Accessory mounting;Fits;Links;Required accessories;Variant of;Variant;Archive links;Accessory list;Descriptions;Notes;Prices;Variant rule;Discrepancies;Outer diameter;Clamping range"));
+    assert!(header.contains(";Connection points;Catalog;Lifecycle;Successor;Clearance top;") && header.ends_with(";Terminal type;Wall mounting;Floor mounting;Restricted areas;Mounting points;Components;Accessory;Accessory mounting;Fits;Links;Required accessories;Variant of;Variant;Archive links;Accessory list;Descriptions;Notes;Prices;Variant rule;Discrepancies;Outer diameter;Clamping range;Threads;Hubs"));
     assert!(csv.contains("A1:5.5/0/60/up|14:40/74/55.25/down"));
     assert_eq!(from_csv(&csv).unwrap()[0].connection_points, part.connection_points);
     // Files without the column (older exports) have no points.
@@ -156,7 +156,7 @@ fn discrepancies_round_trip_in_csv() {
         ..Default::default()
     };
     let csv = to_csv(std::slice::from_ref(&part));
-    assert!(csv.lines().next().unwrap().ends_with(";Discrepancies;Outer diameter;Clamping range"), "{csv}");
+    assert!(csv.lines().next().unwrap().ends_with(";Discrepancies;Outer diameter;Clamping range;Threads;Hubs"), "{csv}");
     assert!(csv.contains("description") && csv.contains("NEMA 5-20R"), "{csv}");
     assert_eq!(from_csv(&csv).unwrap()[0].discrepancies, part.discrepancies);
 }
@@ -330,7 +330,7 @@ fn cable_dimensions_round_trip_in_csv() {
     let od = |text: &str| crate::parse_outer_diameter_text(text).unwrap();
     let part = Part { number: "OWN.CBL".into(), outer_diameter: od("8.2 +0.3/-0.2 mm"), clamping_range: crate::parse_clamping_text("2 x 2 - 2 mm | 4 x 6 - 6 mm").unwrap(), ..Default::default() };
     let csv = to_csv(std::slice::from_ref(&part));
-    assert!(csv.lines().next().unwrap().ends_with(";Outer diameter;Clamping range"), "{csv}");
+    assert!(csv.lines().next().unwrap().ends_with(";Outer diameter;Clamping range;Threads;Hubs"), "{csv}");
     assert!(csv.contains(";8.2 +0.3/\u{2212}0.2 mm;2 × 2 to 2 mm | 4 × 6 to 6 mm"), "{csv}");
     let back = from_csv(&csv).unwrap();
     assert_eq!((back[0].outer_diameter.clone(), back[0].clamping_range.clone()), (part.outer_diameter.clone(), part.clamping_range.clone()));
@@ -344,8 +344,8 @@ fn cable_dimensions_round_trip_in_csv() {
     let texts = |ps: &[Part]| ps.iter().map(|p| crate::outer_diameter_text(&p.outer_diameter)).collect::<Vec<_>>();
     assert_eq!(texts(&limits), ["6.6 to 8.2 mm", "≤ 8.5 mm"]);
     let csv = to_csv(&limits);
-    assert!(csv.lines().any(|l| l.starts_with("OWN.LIM;") && l.ends_with(";6.6 to 8.2 mm;")), "{csv}");
-    assert!(csv.lines().any(|l| l.starts_with("OWN.MAX;") && l.ends_with(";≤ 8.5 mm;")), "{csv}");
+    assert!(csv.lines().any(|l| l.starts_with("OWN.LIM;") && l.ends_with(";6.6 to 8.2 mm;;;")), "{csv}");
+    assert!(csv.lines().any(|l| l.starts_with("OWN.MAX;") && l.ends_with(";≤ 8.5 mm;;;")), "{csv}");
     assert_eq!(texts(&from_csv(&csv).unwrap()), texts(&limits));
     let old_cols = from_csv("Part number;Clamping range min;Clamping range max\nOWN.OLDG;4;8\n").unwrap();
     assert_eq!(old_cols[0].clamping_range, vec![crate::ClampingRange { count: 1, min: "4".into(), max: "8".into(), unit: None }]);
@@ -361,6 +361,18 @@ fn cable_dimensions_round_trip_in_csv() {
     // A comma in a cell is a decimal comma and is kept.
     let decimal_comma = from_csv("Part number;Clamping range\nOWN.DIXM;4 x 6,5 - 9,0 mm\n").unwrap();
     assert_eq!(crate::clamping_text(&decimal_comma[0].clamping_range), "4 × 6,5 to 9,0 mm");
+}
+
+#[test]
+fn threads_and_hubs_round_trip_in_csv() {
+    let part = Part { number: "OWN.G".into(), threads: crate::parse_threads_text("M20x1.5 external 8 mm | PG 13.5 internal").unwrap(), hubs: crate::parse_hubs_text("2 x 1/2\" NPT internal | 4 x M20x1.5").unwrap(), ..Default::default() };
+    let csv = to_csv(std::slice::from_ref(&part));
+    assert!(csv.lines().next().unwrap().ends_with(";Threads;Hubs"), "{csv}");
+    assert!(csv.contains("M20x1.5 external 8 mm | PG 13.5 internal"), "{csv}");
+    let back = from_csv(&csv).unwrap();
+    assert_eq!((back[0].threads.clone(), back[0].hubs.clone()), (part.threads.clone(), part.hubs.clone()));
+    let old = from_csv("Part number;Description\nOWN.OLD;Gland\n").unwrap();
+    assert!(old[0].threads.is_empty() && old[0].hubs.is_empty());
 }
 
 #[test]

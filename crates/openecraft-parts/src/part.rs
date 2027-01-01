@@ -3,7 +3,7 @@
 
 use crate::eplan_variants::EplanChoices;
 use crate::portal::{Attachment, Lifecycle};
-use crate::{AccessoryList, AccessoryMount, ClampingRange, ConnectionPoint, Mesh3d, Model2d, MountingData, OuterDiameter, Shared};
+use crate::{AccessoryList, AccessoryMount, ClampingRange, ConnectionPoint, Hub, Mesh3d, Model2d, MountingData, OuterDiameter, Shared, Thread};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
@@ -505,6 +505,15 @@ pub struct Part {
     /// in [`Self::tech_data`]. An older file may still store one `{min, max}` object.
     #[serde(default, skip_serializing_if = "Vec::is_empty", deserialize_with = "crate::cable::clamping_ranges_from")]
     pub clamping_range: Vec<ClampingRange>,
+    /// Threads of a gland, locknut or similar fitting ([`Thread`]): standard, size,
+    /// pitch, length and internal / external. Older parts keep `Thread` / `Threads`
+    /// in [`Self::tech_data`].
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub threads: Vec<Thread>,
+    /// Pre-threaded hubs of an enclosure ([`Hub`]): a thread and a count. Older parts
+    /// keep `Hubs` in [`Self::tech_data`].
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub hubs: Vec<Hub>,
     pub certificates: String,
     /// Address of the datasheet (see also [`Part::datasheet_url`]).
     pub datasheet: String,
@@ -717,6 +726,8 @@ impl Default for Part {
             tech_data: String::new(),
             outer_diameter: OuterDiameter::default(),
             clamping_range: Vec::new(),
+            threads: Vec::new(),
+            hubs: Vec::new(),
             certificates: String::new(),
             datasheet: String::new(),
             links: Vec::new(),
