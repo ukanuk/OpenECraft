@@ -1733,6 +1733,8 @@ Meter	Messgerät	Appareil de mesure	Instrumento de medida
 Meter cabinet	Zählerschrank	Armoire de comptage	Armario de contadores
 Meters, current transformers and drives in the main circuit	Messgeräte, Stromwandler und Antriebe im Hauptstromkreis	Appareils de mesure, transformateurs de courant et variateurs dans le circuit principal	Medidores, transformadores de corriente y accionamientos en el circuito principal
 Metric horsepower	Pferdestärke (metrisch)	Cheval-vapeur (métrique)	Caballo de vapor (métrico)
+Micrometre	Mikrometer	Micromètre	Micrómetro
+Mil	Mil	Mil	Mil
 Milliampere	Milliampere	Milliampère	Miliamperio
 Millibar	Millibar	Millibar	Milibar
 Millimetres	Millimeter	Millimètres	Milímetros
@@ -2114,6 +2116,12 @@ Other module	Sonstige Baugruppe	Autre module	Otro módulo
 Other properties	Weitere Eigenschaften	Autres propriétés	Otras propiedades
 Our side is in file format {}, the other side in {}: the merged project has the newer one	Unsere Seite hat das Dateiformat {}, die andere Seite {}: Das gemergte Projekt hat das neuere	Notre côté est au format de fichier {}, l'autre côté au format {} : le projet fusionné a le plus récent	Nuestro lado tiene el formato de archivo {}, el otro lado {}: el proyecto fusionado tiene el más reciente
 Outdoor area	Außenbereich	Zone extérieure	Zona exterior
+Outer diameter (lower deviation)	Außendurchmesser (unteres Abmaß)	Diamètre extérieur (écart inférieur)	Diámetro exterior (desviación inferior)
+Outer diameter (maximum)	Außendurchmesser (Maximum)	Diamètre extérieur (maximum)	Diámetro exterior (máximo)
+Outer diameter (minimum)	Außendurchmesser (Minimum)	Diamètre extérieur (minimum)	Diámetro exterior (mínimo)
+Outer diameter (nominal)	Außendurchmesser (Nennmaß)	Diamètre extérieur (nominal)	Diámetro exterior (nominal)
+Outer diameter (typical)	Außendurchmesser (typisch)	Diamètre extérieur (typique)	Diámetro exterior (típico)
+Outer diameter (upper deviation)	Außendurchmesser (oberes Abmaß)	Diamètre extérieur (écart supérieur)	Diámetro exterior (desviación superior)
 Outgoing circuits	Abgänge	Départs	Salidas
 Outgoing circuits (A)	Abgänge (A)	Départs (A)	Salidas (A)
 Output current	Ausgangsstrom	Courant de sortie	Corriente de salida
