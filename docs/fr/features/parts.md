@@ -135,7 +135,7 @@ l'article est affiché, modifié ou utilisé, si bien qu'une grande base s'ouvre
   zéro. Une tolérance est conservée sous forme de ses écarts imprimés :
   `nominal` avec `plus` et/ou `minus` (Molex `6,2 +0,2/-0 mm` enregistre `minus`
   `"0"`). Des limites sans cote nominale utilisent `min` et `max`, une seule
-  limite `max` ou `min`. Un diamètre typique ou approximatif (Helukabel `approx. 5.8 mm`, aussi `ca.`, `~`, `≈`, `typ.`) est enregistré dans son propre champ `typical` à côté de `nominal` (comme IEC 61360 / ECLASS MIN, NOM, TYP, MAX) et affiché `typ. 5.8 mm`. Lorsque toutes les unités concordent, elles partagent un seul champ `unit` (Heraeus `15 µm ± 1 µm` donne `{"nominal":"15","plus":"1","minus":"1","unit":"µm"}`) ; lorsqu'elles diffèrent, l'unité principale reste dans `unit` et seul le nombre différent porte sa propre unité (`15 mm ± 1 µm` donne `{"nominal":"15","plus":"1 µm","minus":"1 µm","unit":"mm"}`). Les nombres ne sont convertis en millimètres que pour
+  limite `max` ou `min`. Un diamètre imprimé comme approximatif ou typique (Helukabel `approx. 5.8 mm`, aussi `ca.`, `~`, `≈`, `typ.`) est enregistré comme la simple valeur `5.8` ; il n’y a pas de champ typique distinct ni de marque « approximatif ». Lorsque toutes les unités concordent, elles partagent un seul champ `unit` (Heraeus `15 µm ± 1 µm` donne `{"nominal":"15","plus":"1","minus":"1","unit":"µm"}`) ; lorsqu'elles diffèrent, l'unité principale reste dans `unit` et seul le nombre différent porte sa propre unité (`15 mm ± 1 µm` donne `{"nominal":"15","plus":"1 µm","minus":"1 µm","unit":"mm"}`). Les nombres ne sont convertis en millimètres que pour
   les contrôles et les comparaisons. La raison est consignée dans
   [ADR 0021](../../adr/0021-printed-cable-dimensions.md). Exemples de fiches
   techniques, conservés chiffre pour chiffre : Belden 2412 `0.224 in` ; Lapp
@@ -160,8 +160,7 @@ l'article est affiché, modifié ou utilisé, si bien qu'une grande base s'ouvre
   notation de la plage de serrage) dans les espaces réservés, les rapports et
   les étiquettes ; il n'est pas enregistré. Chaque champ du diamètre extérieur
   est aussi exposé comme propriété de longueur en lecture seule
-  (`part.outer_diameter_nominal`, `part.outer_diameter_typical`,
-  `part.outer_diameter_plus`, `part.outer_diameter_minus`,
+  (`part.outer_diameter_nominal`, `part.outer_diameter_plus`, `part.outer_diameter_minus`,
   `part.outer_diameter_min`, `part.outer_diameter_max`) afin que les formats de
   projet puissent utiliser `convert()`, `unit_of()`, `round()` et `format()`. Un presse-étoupe, un collier ou un
   passe-câble enregistre `clamping_range` comme une liste d'ouvertures, chacune

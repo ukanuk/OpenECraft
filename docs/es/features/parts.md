@@ -134,7 +134,7 @@ rápido.
   ausente es desconocido; un `0` impreso es un cero real. Una tolerancia se guarda
   como sus desviaciones impresas: `nominal` con `plus` y/o `minus` (Molex
   `6,2 +0,2/-0 mm` guarda `minus` `"0"`). Los límites sin nominal usan `min` y
-  `max`, y un solo límite usa `max` o `min`. Un diámetro típico o aproximado (Helukabel `approx. 5.8 mm`, también `ca.`, `~`, `≈`, `typ.`) se guarda en su propio campo `typical` junto a `nominal` (como IEC 61360 / ECLASS MIN, NOM, TYP, MAX) y se muestra como `typ. 5.8 mm`. Si todas las unidades coinciden, comparten un único campo `unit` (Heraeus `15 µm ± 1 µm` es `{"nominal":"15","plus":"1","minus":"1","unit":"µm"}`); si difieren, la unidad principal queda en `unit` y solo el número distinto lleva su propia unidad (`15 mm ± 1 µm` es `{"nominal":"15","plus":"1 µm","minus":"1 µm","unit":"mm"}`). Los números solo se convierten a
+  `max`, y un solo límite usa `max` o `min`. Un diámetro impreso como aproximado o típico (Helukabel `approx. 5.8 mm`, también `ca.`, `~`, `≈`, `typ.`) se guarda como el simple valor `5.8`; no hay un campo típico aparte ni una marca de «aproximado». Si todas las unidades coinciden, comparten un único campo `unit` (Heraeus `15 µm ± 1 µm` es `{"nominal":"15","plus":"1","minus":"1","unit":"µm"}`); si difieren, la unidad principal queda en `unit` y solo el número distinto lleva su propia unidad (`15 mm ± 1 µm` es `{"nominal":"15","plus":"1 µm","minus":"1 µm","unit":"mm"}`). Los números solo se convierten a
   milímetros para comprobarlos o compararlos. El motivo está en
   [ADR 0021](../../adr/0021-printed-cable-dimensions.md). Ejemplos de hojas de
   datos, conservados cifra a cifra: Belden 2412 `0.224 in`; Lapp ÖLFLEX 190,
@@ -157,7 +157,7 @@ rápido.
   para la notación del rango de sujeción) en marcadores, informes y etiquetas;
   no se guarda. Cada campo del diámetro exterior también está disponible como
   propiedad de longitud de solo lectura (`part.outer_diameter_nominal`,
-  `part.outer_diameter_typical`, `part.outer_diameter_plus`, `part.outer_diameter_minus`,
+  `part.outer_diameter_plus`, `part.outer_diameter_minus`,
   `part.outer_diameter_min`, `part.outer_diameter_max`) para usar `convert()`,
   `unit_of()`, `round()` y `format()` en formatos del proyecto. Un prensaestopas, una abrazadera o un pasamuros guarda
   `clamping_range` como una lista de aberturas, cada una con un número de cables

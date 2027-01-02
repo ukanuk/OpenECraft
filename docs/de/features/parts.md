@@ -126,7 +126,7 @@ wird, so öffnet sich auch eine große Datenbank schnell.
   bekannt; eine gedruckte `0` ist eine echte Null. Eine Toleranz wird als gedruckte
   Abmaße gespeichert: `nominal` mit `plus` und/oder `minus` (Molex
   `6,2 +0,2/-0 mm` speichert `minus` `"0"`). Grenzen ohne Nennmaß nutzen `min` und
-  `max`, eine einzelne Grenze `max` oder `min`. Ein typischer oder ungefährer Durchmesser (Helukabel `approx. 5.8 mm`, auch `ca.`, `~`, `≈`, `typ.`) steht in einem eigenen Feld `typical` neben `nominal` (wie IEC 61360 / ECLASS MIN, NOM, TYP, MAX) und wird als `typ. 5.8 mm` angezeigt. Übereinstimmende Einheiten nutzen ein gemeinsames Feld `unit` (Heraeus `15 µm ± 1 µm` ist `{"nominal":"15","plus":"1","minus":"1","unit":"µm"}`); unterscheiden sich die Einheiten, bleibt die Haupteinheit in `unit` und nur die abweichende Zahl trägt ihre eigene Einheit (`15 mm ± 1 µm` ist `{"nominal":"15","plus":"1 µm","minus":"1 µm","unit":"mm"}`). Zahlen werden nur zum Prüfen und
+  `max`, eine einzelne Grenze `max` oder `min`. Ein als ungefähr oder typisch gedruckter Durchmesser (Helukabel `approx. 5.8 mm`, auch `ca.`, `~`, `≈`, `typ.`) wird als einfacher Wert `5.8` gespeichert; es gibt kein eigenes Feld für typische Werte und kein Kennzeichen „ungefähr“. Übereinstimmende Einheiten nutzen ein gemeinsames Feld `unit` (Heraeus `15 µm ± 1 µm` ist `{"nominal":"15","plus":"1","minus":"1","unit":"µm"}`); unterscheiden sich die Einheiten, bleibt die Haupteinheit in `unit` und nur die abweichende Zahl trägt ihre eigene Einheit (`15 mm ± 1 µm` ist `{"nominal":"15","plus":"1 µm","minus":"1 µm","unit":"mm"}`). Zahlen werden nur zum Prüfen und
   Vergleichen in Millimeter umgerechnet. Die Begründung steht in
   [ADR 0021](../../adr/0021-printed-cable-dimensions.md). Datenblattbeispiele,
   Ziffer für Ziffer erhalten: Belden 2412 `0.224 in`; Lapp ÖLFLEX 190, 602002
@@ -150,7 +150,7 @@ wird, so öffnet sich auch eine große Datenbank schnell.
   Klemmbereichsschreibweise) in Platzhaltern, Auswertungen und Beschriftungen;
   er wird nicht gespeichert. Jedes Einzelfeld steht außerdem als eigene
   schreibgeschützte Längeneigenschaft bereit (`part.outer_diameter_nominal`,
-  `part.outer_diameter_typical`, `part.outer_diameter_plus`, `part.outer_diameter_minus`,
+  `part.outer_diameter_plus`, `part.outer_diameter_minus`,
   `part.outer_diameter_min`, `part.outer_diameter_max`), sodass Projektformate
   `convert()`, `unit_of()`, `round()` und `format()` nutzen können. Eine Verschraubung, Schelle oder Tülle
   speichert `clamping_range` als Liste von Öffnungen, jede mit einer Kabelanzahl

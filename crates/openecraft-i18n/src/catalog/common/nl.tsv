@@ -427,6 +427,7 @@ Markers	Markeringen
 Marking	Markering
 Match case	Hoofdlettergevoelig
 Material	Materiaal
+Maximum	Maximum
 Measured at the origin	Gemeten bij de oorsprong
 Median {} %	Mediaan {} %
 Medium	Medium
@@ -435,6 +436,7 @@ Messages	Meldingen
 Metal carriers meeting at a node are connected	Metalen kabeldragers die bij een knooppunt samenkomen, zijn verbonden
 Metre	Meter
 Millimetre	Millimeter
+Minimum	Minimum
 Minimum digits of the counter (leading zeros)	Minimumaantal cijfers van de teller (voorloopnullen)
 Missing parameter: {}	Ontbrekende parameter: {}
 Missing value for --{}	Ontbrekende waarde voor --{}

@@ -427,6 +427,7 @@ Markers	Popisy
 Marking	Značení
 Match case	Rozlišovat malá a velká písmena
 Material	Materiál
+Maximum	Maximum
 Measured at the origin	Měřeno v předávacím místě
 Median {} %	Medián {} %
 Medium	Médium
@@ -435,6 +436,7 @@ Messages	Zprávy
 Metal carriers meeting at a node are connected	Kovové nosné konstrukce, které se setkávají v uzlu, jsou propojeny
 Metre	Metr
 Millimetre	Milimetr
+Minimum	Minimum
 Minimum digits of the counter (leading zeros)	Minimální počet číslic čítače (úvodní nuly)
 Missing parameter: {}	Chybí parametr: {}
 Missing value for --{}	Chybí hodnota pro --{}

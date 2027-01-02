@@ -204,7 +204,7 @@ fn a_gland_fit_check_prefers_the_typed_clamping_range_and_falls_back() {
     prj.cables[0].diameter = 10.0;
     prj.parts.push(crate::parts::Part { number: "OWN.GLAND".into(), clamping_range: vec![crate::parts::ClampingRange { count: 1, min: "12.0".into(), max: "16.0".into(), unit: None }], tech_data: "Clamping range min: 4\nClamping range max: 8".into(), ..Default::default() });
     prj.parts.push(crate::parts::Part { number: "OWN.OLD".into(), tech_data: "Clamping range min: 9\nClamping range max: 11".into(), ..Default::default() });
-    prj.parts.push(crate::parts::Part { number: "OWN.MULTI".into(), clamping_range: crate::parts::parse_clamping_text("2 x 2 - 2 mm | 1 x 10 - 11 mm").unwrap(), ..Default::default() });
+    prj.parts.push(crate::parts::Part { number: "OWN.MULTI".into(), clamping_range: crate::parts::parse_clamping_text("2 x 2 to 2 mm | 1 x 10 to 11 mm").unwrap(), ..Default::default() });
     assert_eq!(accessories::clamping_range(&prj, "OWN.GLAND"), Some((12.0, 16.0)));
     assert_eq!(accessories::clamping_range(&prj, "OWN.OLD"), Some((9.0, 11.0)));
     prj.field.accessories.push(Accessory { id: 1, cable: "-W1".into(), kind: AccessoryKind::Gland, part: "OWN.GLAND".into(), count: 1, ..Default::default() });

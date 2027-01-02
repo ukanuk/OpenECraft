@@ -427,6 +427,7 @@ Markers	Märkningar
 Marking	Märkning
 Match case	Matcha versaler/gemener
 Material	Material
+Maximum	Maximum
 Measured at the origin	Uppmätt vid matningspunkten
 Median {} %	Median {} %
 Medium	Medium
@@ -435,6 +436,7 @@ Messages	Meddelanden
 Metal carriers meeting at a node are connected	Metalliska kabelbärare som möts vid en nod är förbundna
 Metre	Meter
 Millimetre	Millimeter
+Minimum	Minimum
 Minimum digits of the counter (leading zeros)	Minsta antal siffror i räknaren (inledande nollor)
 Missing parameter: {}	Parameter saknas: {}
 Missing value for --{}	Värde saknas för --{}

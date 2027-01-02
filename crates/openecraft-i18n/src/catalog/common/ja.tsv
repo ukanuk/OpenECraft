@@ -420,6 +420,7 @@ Markers	マーカー
 Marking	マーキング
 Match case	大文字と小文字を区別する
 Material	材質
+Maximum	最大
 Measured at the origin	引込口で測定
 Median {} %	中央値 {} %
 Medium	媒体
@@ -428,6 +429,7 @@ Messages	メッセージ
 Metal carriers meeting at a node are connected	ノードで接する金属製支持材は接続されているとみなす
 Metre	メートル
 Millimetre	ミリメートル
+Minimum	最小
 Minimum digits of the counter (leading zeros)	カウンターの最小桁数 (先頭のゼロ)
 Missing parameter: {}	パラメーターがありません: {}
 Missing value for --{}	--{} の値がありません

@@ -427,6 +427,7 @@ Markers	İşaretleyiciler
 Marking	İşaretleme
 Match case	Büyük/küçük harf eşleştir
 Material	Malzeme
+Maximum	Maksimum
 Measured at the origin	Besleme noktasında ölçüldü
 Median {} %	Medyan {} %
 Medium	Ortam
@@ -435,6 +436,7 @@ Messages	Mesajlar
 Metal carriers meeting at a node are connected	Bir düğümde birleşen metal taşıyıcılar birbirine bağlıdır
 Metre	Metre
 Millimetre	Milimetre
+Minimum	Minimum
 Minimum digits of the counter (leading zeros)	Sayacın en az basamak sayısı (baştaki sıfırlar)
 Missing parameter: {}	Eksik parametre: {}
 Missing value for --{}	--{} için değer eksik

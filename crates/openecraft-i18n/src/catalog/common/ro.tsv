@@ -427,6 +427,7 @@ Markers	Marcaje
 Marking	Marcare
 Match case	Potrivire litere mari și mici
 Material	Material
+Maximum	Maxim
 Measured at the origin	Măsurat la origine
 Median {} %	Mediană {} %
 Medium	Mediu
@@ -435,6 +436,7 @@ Messages	Mesaje
 Metal carriers meeting at a node are connected	Suporturile metalice de cabluri care se întâlnesc într-un nod sunt conectate
 Metre	Metru
 Millimetre	Milimetru
+Minimum	Minim
 Minimum digits of the counter (leading zeros)	Numărul minim de cifre al contorului (zerouri la început)
 Missing parameter: {}	Parametru lipsă: {}
 Missing value for --{}	Valoare lipsă pentru --{}

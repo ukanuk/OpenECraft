@@ -502,6 +502,7 @@ Marking	Beschriftung	Marquage	Marcado
 Match case	Groß-/Kleinschreibung beachten	Respecter la casse	Distinguir mayúsculas
 Material	Material	Matériel	Material
 Material owner device tag	Betriebsmittelkennzeichen des Materialbesitzers	Repère de l’appareil propriétaire du matériel	Etiqueta del dispositivo propietario del material
+Maximum	Maximum	Maximum	Máximo
 Measured at the origin	Am Speisepunkt gemessen	Mesuré à l'origine	Medido en el origen
 Median {} %	Median {} %	Médiane {} %	Mediana {} %
 Medium	Medium	Fluide	Medio
@@ -513,6 +514,7 @@ Metre	Meter	Mètre	Metro
 Midpoint	Mittelpunkt	Milieu	Punto medio
 Millimetre	Millimeter	Millimètre	Milímetro
 Miniature circuit breaker	Leitungsschutzschalter	Disjoncteur divisionnaire	Interruptor magnetotérmico
+Minimum	Minimum	Minimum	Mínimo
 Minimum digits of the counter (leading zeros)	Mindestanzahl Stellen des Zählers (führende Nullen)	Nombre minimal de chiffres du compteur (zéros en tête)	Número mínimo de dígitos del contador (ceros a la izquierda)
 Missing parameter: {}	Fehlender Parameter: {}	Paramètre manquant : {}	Falta el parámetro: {}
 Missing value for --{}	Fehlender Wert für --{}	Valeur manquante pour --{}	Falta el valor de --{}
@@ -680,6 +682,8 @@ Other	Sonstiges	Autre	Otro
 Other aspect	Sonstiger Aspekt	Autre aspect	Otro aspecto
 Out of date	Veraltet	Périmé	Desactualizado
 Outer diameter	Außendurchmesser	Diamètre extérieur	Diámetro exterior
+Outer diameter (lower deviation)	Außendurchmesser (unteres Abmaß)	Diamètre extérieur (écart inférieur)	Diámetro exterior (desviación inferior)
+Outer diameter (upper deviation)	Außendurchmesser (oberes Abmaß)	Diamètre extérieur (écart supérieur)	Diámetro exterior (desviación superior)
 Outline	Kontur	Contour	Contorno
 Output	Ausgang	Sortie	Salida
 Output file; without it the content is returned	Ausgabedatei; ohne sie wird der Inhalt zurückgegeben	Fichier de sortie ; sans lui, le contenu est renvoyé	Archivo de salida; sin él se devuelve el contenido
@@ -1243,7 +1247,6 @@ the disk is full	der Datenträger ist voll	le disque est plein	el disco está ll
 the file exists already	die Datei existiert bereits	le fichier existe déjà	el archivo ya existe
 this is a folder	dies ist ein Ordner	c'est un dossier	es una carpeta
 to	bis	à	a
-typ.	typ.	typ.	típ.
 unknown	unbekannt	inconnue	desconocida
 yes	ja	oui	sí
 {} %	{} %	{} %	{} %
