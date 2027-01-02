@@ -421,21 +421,21 @@ fn cable_problems(part: &Part) -> Vec<(&'static str, Vec<String>)> {
         for unit in d.unknown_units() {
             out.push((OUTER_DIAMETER, vec![unit]));
         }
-        let names = [("nominal", OUTER_DIAMETER), ("typical", OUTER_DIAMETER), ("plus", OUTER_DIAMETER), ("minus", OUTER_DIAMETER), ("min", OUTER_MIN), ("max", OUTER_MAX)];
+        let names = [("nominal", OUTER_DIAMETER), ("plus", OUTER_DIAMETER), ("minus", OUTER_DIAMETER), ("min", OUTER_MIN), ("max", OUTER_MAX)];
         for (name, text, mm) in d.values_mm() {
             if !mm.is_some_and(plausible_size) {
                 let label = names.iter().find(|(n, _)| *n == name).map_or(OUTER_DIAMETER, |(_, l)| *l);
                 out.push((label, vec![text.to_string()]));
             }
         }
-        // Only limits given as such can be out of order; a nominal or typical outside them is the band error.
+        // Only limits given as such can be out of order; a value outside them is the band error.
         if let (Some(min), Some(max)) = (d.min_value_mm(), d.max_value_mm()) {
             if plausible_size(min) && plausible_size(max) && min > max {
                 out.push((OUTER_ORDER, vec![format!("{min}"), format!("{max}")]));
             }
         }
-        // The nominal and typical values are checked against the limits that are known.
-        for (value, text) in [(d.nominal_mm(), &d.nominal), (d.typical_mm(), &d.typical)] {
+        // The value is checked against the limits that are known.
+        for (value, text) in [(d.nominal_mm(), &d.nominal)] {
             if let (Some(v), Some(min), Some(max)) = (value, d.min_mm(), d.max_mm()) {
                 if plausible_size(v) && (v < min || v > max) {
                     out.push((OUTER_BAND, vec![text.clone().unwrap_or_default(), format!("{min}"), format!("{max}")]));

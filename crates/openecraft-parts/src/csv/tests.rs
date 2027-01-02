@@ -81,7 +81,7 @@ fn connection_points_in_csv() {
     ];
     let csv = to_csv(std::slice::from_ref(&part));
     let header = csv.lines().next().unwrap();
-    assert!(header.contains(";Connection points;Catalog;Lifecycle;Successor;Clearance top;") && header.ends_with(";Terminal type;Wall mounting;Floor mounting;Restricted areas;Mounting points;Components;Accessory;Accessory mounting;Fits;Links;Required accessories;Variant of;Variant;Archive links;Accessory list;Descriptions;Notes;Prices;Variant rule;Discrepancies;Outer diameter;Clamping range"));
+    assert!(header.contains(";Connection points;Catalog;Lifecycle;Successor;Clearance top;") && header.ends_with(";Terminal type;Wall mounting;Floor mounting;Restricted areas;Mounting points;Components;Accessory;Accessory mounting;Fits;Links;Required accessories;Variant of;Variant;Archive links;Accessory list;Descriptions;Notes;Prices;Variant rule;Discrepancies;Outer diameter;Outer diameter plus;Outer diameter minus;Outer diameter min;Outer diameter max;Clamping range"));
     assert!(csv.contains("A1:5.5/0/60/up|14:40/74/55.25/down"));
     assert_eq!(from_csv(&csv).unwrap()[0].connection_points, part.connection_points);
     // Files without the column (older exports) have no points.
@@ -156,7 +156,7 @@ fn discrepancies_round_trip_in_csv() {
         ..Default::default()
     };
     let csv = to_csv(std::slice::from_ref(&part));
-    assert!(csv.lines().next().unwrap().ends_with(";Discrepancies;Outer diameter;Clamping range"), "{csv}");
+    assert!(csv.lines().next().unwrap().ends_with(";Discrepancies;Outer diameter;Outer diameter plus;Outer diameter minus;Outer diameter min;Outer diameter max;Clamping range"), "{csv}");
     assert!(csv.contains("description") && csv.contains("NEMA 5-20R"), "{csv}");
     assert_eq!(from_csv(&csv).unwrap()[0].discrepancies, part.discrepancies);
 }
@@ -327,40 +327,66 @@ fn a_slash_in_the_part_number_is_kept_in_csv() {
 
 #[test]
 fn cable_dimensions_round_trip_in_csv() {
-    let od = |text: &str| crate::parse_outer_diameter_text(text).unwrap();
-    let part = Part { number: "OWN.CBL".into(), outer_diameter: od("8.2 +0.3/-0.2 mm"), clamping_range: crate::parse_clamping_text("2 x 2 - 2 mm | 4 x 6 - 6 mm").unwrap(), ..Default::default() };
+    let od = |nominal: &str, plus: &str, minus: &str, min: &str, max: &str, unit: &str| crate::OuterDiameter::from_fields([nominal, plus, minus, min, max], unit).unwrap();
+    let part = Part { number: "OWN.CBL".into(), outer_diameter: od("8.2", "0.3", "0.2", "", "", "mm"), clamping_range: crate::parse_clamping_text("2 x 2 to 2 mm | 4 x 6 to 6 mm").unwrap(), ..Default::default() };
     let csv = to_csv(std::slice::from_ref(&part));
-    assert!(csv.lines().next().unwrap().ends_with(";Outer diameter;Clamping range"), "{csv}");
-    assert!(csv.contains(";8.2 +0.3/\u{2212}0.2 mm;2 × 2 to 2 mm | 4 × 6 to 6 mm"), "{csv}");
+    assert!(csv.lines().next().unwrap().ends_with(";Outer diameter;Outer diameter plus;Outer diameter minus;Outer diameter min;Outer diameter max;Clamping range"), "{csv}");
+    assert!(csv.contains(";8.2 mm;0.3 mm;0.2 mm;;;2 × 2 to 2 mm | 4 × 6 to 6 mm"), "{csv}");
     let back = from_csv(&csv).unwrap();
     assert_eq!((back[0].outer_diameter.clone(), back[0].clamping_range.clone()), (part.outer_diameter.clone(), part.clamping_range.clone()));
     // The printed digits and unit are kept; conversion to mm happens only for comparison.
-    let inch = from_csv("Part number;Outer diameter;Clamping range\nOWN.IN;0.25 in;1 x 0.16 - 0.31 in\n").unwrap();
-    assert_eq!(inch[0].outer_diameter, od("0.25 in"));
+    let inch = from_csv("Part number;Outer diameter;Clamping range\nOWN.IN;0.25 in;1 x 0.16 to 0.31 in\n").unwrap();
+    assert_eq!(inch[0].outer_diameter, od("0.25", "", "", "", "", "in"));
     assert!((inch[0].outer_diameter.nominal_mm().unwrap() - 6.35).abs() < 1e-9);
     assert!((inch[0].clamping_range[0].min_mm().unwrap() - 4.064).abs() < 1e-9 && (inch[0].clamping_range[0].max_mm().unwrap() - 7.874).abs() < 1e-9);
-    // Older separate min / max columns are read as limits.
+    // Mixed units: the deviation keeps its own unit.
+    let mixed = from_csv("Part number;Outer diameter;Outer diameter plus;Outer diameter minus\nOWN.MIX;15 mm;1 µm;1 µm\n").unwrap();
+    assert_eq!(mixed[0].outer_diameter, od("15 mm", "1 µm", "1 µm", "", "", ""));
+    assert_eq!(from_csv(&to_csv(&mixed)).unwrap()[0].outer_diameter, mixed[0].outer_diameter);
+    // Separate min / max columns are read as limits.
     let limits = from_csv("Part number;Outer diameter min;Outer diameter max\nOWN.LIM;6.6;8.2\nOWN.MAX;;8.5\n").unwrap();
     let texts = |ps: &[Part]| ps.iter().map(|p| crate::outer_diameter_text(&p.outer_diameter)).collect::<Vec<_>>();
     assert_eq!(texts(&limits), ["6.6 to 8.2 mm", "≤ 8.5 mm"]);
     let csv = to_csv(&limits);
-    assert!(csv.lines().any(|l| l.starts_with("OWN.LIM;") && l.ends_with(";6.6 to 8.2 mm;")), "{csv}");
-    assert!(csv.lines().any(|l| l.starts_with("OWN.MAX;") && l.ends_with(";≤ 8.5 mm;")), "{csv}");
+    assert!(csv.lines().any(|l| l.starts_with("OWN.LIM;") && l.ends_with(";6.6;8.2;")), "{csv}");
+    assert!(csv.lines().any(|l| l.starts_with("OWN.MAX;") && l.ends_with(";8.5;")), "{csv}");
     assert_eq!(texts(&from_csv(&csv).unwrap()), texts(&limits));
     let old_cols = from_csv("Part number;Clamping range min;Clamping range max\nOWN.OLDG;4;8\n").unwrap();
     assert_eq!(old_cols[0].clamping_range, vec![crate::ClampingRange { count: 1, min: "4".into(), max: "8".into(), unit: None }]);
     let old = from_csv("Part number;Description\nOWN.OLD;Gland\n").unwrap();
     assert!(old[0].outer_diameter.is_empty() && old[0].clamping_range.is_empty());
     // icotek KT-DT 5, part no. 41540 (two differently sized openings), and Lapp SKINTOP DIX-M CUT 53611008 (min differs from max).
-    let ktdt = from_csv("Part number;Clamping range\nOWN.KTDT5;1 x 1 - 9.5 mm | 4 x 1 - 14.5 mm\n").unwrap();
+    let ktdt = from_csv("Part number;Clamping range\nOWN.KTDT5;1 x 1 to 9.5 mm | 4 x 1 to 14.5 mm\n").unwrap();
     assert_eq!(ktdt[0].clamping_range, crate::parse_clamping_text("1 × 1 to 9.5 mm | 4 × 1 to 14.5 mm").unwrap());
     assert!(to_csv(&ktdt).contains(";1 × 1 to 9.5 mm | 4 × 1 to 14.5 mm"), "{}", to_csv(&ktdt));
-    let lapp = from_csv("Part number;Clamping range\nOWN.DIXM;4 x 6.5 - 9.0 mm\n").unwrap();
+    let lapp = from_csv("Part number;Clamping range\nOWN.DIXM;4 x 6.5 to 9.0 mm\n").unwrap();
     assert_eq!(crate::clamping_text(&lapp[0].clamping_range), "4 × 6.5 to 9.0 mm");
     assert_eq!(from_csv(&to_csv(&lapp)).unwrap()[0].clamping_range, lapp[0].clamping_range);
     // A comma in a cell is a decimal comma and is kept.
-    let decimal_comma = from_csv("Part number;Clamping range\nOWN.DIXM;4 x 6,5 - 9,0 mm\n").unwrap();
+    let decimal_comma = from_csv("Part number;Clamping range\nOWN.DIXM;4 x 6,5 to 9,0 mm\n").unwrap();
     assert_eq!(crate::clamping_text(&decimal_comma[0].clamping_range), "4 × 6,5 to 9,0 mm");
+}
+
+#[test]
+fn an_unreadable_cable_dimension_is_an_import_error_not_an_empty_value() {
+    // Notation in the value column is not split apart; it is reported.
+    let err = from_csv("Part number;Outer diameter\nOWN.BAD;8.2 ± 0.3 mm\n").unwrap_err();
+    assert!(err.contains("OWN.BAD") && err.contains("Outer diameter"), "{err}");
+    let err = from_csv("Part number;Outer diameter plus\nOWN.BAD;nm 3\n").unwrap_err();
+    assert!(err.contains("Outer diameter plus"), "{err}");
+    let err = from_csv("Part number;Outer diameter\nOWN.BAD;8 nm\n").unwrap_err();
+    assert!(err.contains("unknown unit nm"), "{err}");
+    // A dash range or a semicolon between openings is not the clamping list notation.
+    for bad in ["4 x 6.5 - 9.0 mm", r#""2 x 2 to 2 mm; 4 x 6 to 6 mm""#, "about"] {
+        let err = from_csv(&format!("Part number;Clamping range\nOWN.BAD;{bad}\n")).unwrap_err();
+        assert!(err.contains("Clamping range"), "{bad}: {err}");
+    }
+    let err = from_csv("Part number;Clamping range min;Clamping range max\nOWN.BAD;4 mm;x\n").unwrap_err();
+    assert!(err.contains("Clamping range max"), "{err}");
+    // A leading dot is read as written.
+    let dot = from_csv("Part number;Outer diameter\nOWN.DOT;.5 mm\n").unwrap();
+    assert_eq!(dot[0].outer_diameter.nominal.as_deref(), Some(".5"));
+    assert_eq!(dot[0].outer_diameter.nominal_mm(), Some(0.5));
 }
 
 #[test]
