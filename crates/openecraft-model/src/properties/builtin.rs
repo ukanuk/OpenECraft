@@ -658,4 +658,15 @@ pub(super) const ROWS: &[Row] = &[
     // Read by the sizing after the NFPA (`sizing::together`): the netlist does not tell whether motors are interlocked.
     r("device.motors_together", tr_const!("The motors behind it run together"), Device, Protection, Bool, ""),
     r("project.motors_together", tr_const!("The motors behind a protective device run together"), Project, Electrical, Bool, ""),
+    // Computed from the typed value, deviations and limits; not stored.
+    r("part.outer_diameter", tr_const!("Outer diameter"), Part, Mechanical, Text, "").ro(),
+    r("part.clamping_range", tr_const!("Clamping range"), Part, Mechanical, Text, "").ro(),
+    r("part.outer_diameter_nominal", tr_const!("Outer diameter (nominal)"), Part, Mechanical, Real, "mm").ro(),
+    // 554 is reserved: it was part.outer_diameter_typical, removed with the typical field.
+    // The slot stays so that the ids after it do not move.
+    r("part.reserved_554", "", Part, Mechanical, Text, "").ro(),
+    r("part.outer_diameter_plus", tr_const!("Outer diameter (upper deviation)"), Part, Mechanical, Real, "mm").ro(),
+    r("part.outer_diameter_minus", tr_const!("Outer diameter (lower deviation)"), Part, Mechanical, Real, "mm").ro(),
+    r("part.outer_diameter_min", tr_const!("Outer diameter (minimum)"), Part, Mechanical, Real, "mm").ro(),
+    r("part.outer_diameter_max", tr_const!("Outer diameter (maximum)"), Part, Mechanical, Real, "mm").ro(),
 ];

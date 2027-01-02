@@ -97,6 +97,8 @@ pub fn part_json_keys() -> &'static BTreeSet<String> {
             portal_id: "p".into(),
             licence: "l".into(),
             discrepancies: vec![Discrepancy { field: "description".into(), reason: "r".into(), sources: vec![PartSource { value: "v".into(), ..Default::default() }] }],
+            outer_diameter: crate::OuterDiameter { nominal: Some("1".into()), ..Default::default() },
+            clamping_range: vec![crate::ClampingRange { count: 1, min: "1".into(), max: "2".into(), unit: None }],
             ..Part::default()
         };
         match serde_json::to_value(part) {

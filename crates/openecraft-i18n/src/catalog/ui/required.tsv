@@ -39,6 +39,8 @@ Cannot write {} to the storage of the browser	{} kann nicht in den Speicher des 
 Change {}	{} ändern	Modifier {}	Modificar {}
 Check the parts database for updates	Artikeldatenbank auf Aktualisierungen prüfen	Vérifier les mises à jour de la base d'articles	Comprobar actualizaciones de la base de datos de artículos
 Checking for part updates…	Artikel werden auf Aktualisierungen geprüft…	Recherche de mises à jour des articles…	Buscando actualizaciones de artículos…
+Clamping range max	Klemmbereich max.	Plage de serrage max.	Rango de sujeción máx.
+Clamping range min	Klemmbereich min.	Plage de serrage min.	Rango de sujeción mín.
 Clearance front	Abstand vorne	Dégagement à l'avant	Distancia delantera
 Clearance left	Abstand links	Dégagement à gauche	Distancia izquierda
 Clearance right	Abstand rechts	Dégagement à droite	Distancia derecha
@@ -134,6 +136,7 @@ No part of the database comes from the EPLAN Data Portal	Kein Artikel der Datenb
 No parts found.	Keine Artikel gefunden.	Aucun article trouvé.	No se encontraron artículos.
 No saved Data Portal token for this endpoint	Kein gespeicherter Data-Portal-Token für diesen Endpunkt	Aucun jeton Data Portal enregistré pour ce point de terminaison	No hay un token de Data Portal guardado para este destino
 No screenshot could be taken of this window.	Von diesem Fenster konnte kein Bildschirmfoto aufgenommen werden.	Aucune capture d'écran n'a pu être prise de cette fenêtre.	No se pudo tomar ninguna captura de pantalla de esta ventana.
+Nominal, minimum and maximum written as one text	Nennmaß, Minimum und Maximum als ein Text	Nominale, minimum et maximum écrits en un seul texte	Nominal, mínimo y máximo escritos como un solo texto
 None yet: servers with a self-signed certificate are trusted when you compare its code at the first connection.	Noch keine: Servern mit selbstsigniertem Zertifikat wird vertraut, wenn Sie bei der ersten Verbindung seinen Code vergleichen.	Aucun pour l'instant : on fait confiance aux serveurs à certificat auto-signé quand vous comparez son code à la première connexion.	Ninguno aún: se confía en los servidores con certificado autofirmado cuando compara su código en la primera conexión.
 Not kept after the program ends: {}	Gilt nur, bis das Programm endet: {}	Non conservés après la fermeture du programme : {}	No se conservan al cerrar el programa: {}
 Offline, or GitHub does not open? Copy the report and submit it later.	Offline oder GitHub öffnet sich nicht? Kopieren Sie den Bericht und senden Sie ihn später ab.	Hors ligne, ou GitHub ne s'ouvre pas ? Copiez le rapport et envoyez-le plus tard.	¿Sin conexión, o GitHub no se abre? Copie el informe y envíelo más tarde.
@@ -147,6 +150,8 @@ Opens it in the symbol editor; a change shows on every placement in the project	
 Opens your browser and copies the report for you to paste into the GitHub issue form.	Öffnet den Browser und kopiert den Bericht, damit Sie ihn in das GitHub-Formular einfügen.	Ouvre votre navigateur et copie le rapport pour que vous le colliez dans le formulaire de ticket GitHub.	Abre el navegador y copia el informe para que lo pegue en el formulario de incidencia de GitHub.
 Opens your browser with the report filled in and copies it. Review and submit it on GitHub.	Öffnet den Browser mit dem ausgefüllten Bericht und kopiert ihn. Prüfen und senden Sie ihn auf GitHub ab.	Ouvre votre navigateur avec le rapport rempli et le copie. Vérifiez-le et envoyez-le sur GitHub.	Abre el navegador con el informe rellenado y lo copia. Revíselo y envíelo en GitHub.
 Other languages	Weitere Sprachen	Autres langues	Otros idiomas
+Outer diameter max	Außendurchmesser max.	Diamètre extérieur max.	Diámetro exterior máx.
+Outer diameter min	Außendurchmesser min.	Diamètre extérieur min.	Diámetro exterior mín.
 Outside the face	Außerhalb der Fläche	À l'extérieur de la face	Fuera de la cara
 Pan and zoom together	Verschieben und zoomen zugleich	Déplacer et zoomer ensemble	Desplazar y hacer zoom a la vez
 Pan only	Nur verschieben	Déplacer seulement	Solo desplazar
@@ -295,7 +300,9 @@ Zooms (mouse wheel)	Zoomt (Mausrad)	Zoome (molette)	Hace zoom (rueda del ratón)
 changes with token	Änderungen mit Token	modifications avec jeton	cambios con token
 created in your EPLAN account (ePulse)	in Ihrem EPLAN-Konto (ePulse) erstellt	créé dans votre compte EPLAN (ePulse)	creado en su cuenta EPLAN (ePulse)
 down	nach unten	vers le bas	hacia abajo
+e.g. 2 × 2 to 2 mm	z. B. 2 × 2 bis 2 mm	p. ex. 2 × 2 à 2 mm	p. ej. 2 × 2 a 2 mm
 e.g. 25.4 for models in inch, 1000 for models in metres	z. B. 25,4 für Modelle in Zoll, 1000 für Modelle in Metern	p. ex. 25,4 pour des modèles en pouces, 1000 pour des modèles en mètres	p. ej. 25,4 para modelos en pulgadas, 1000 para modelos en metros
+e.g. 8.2 ± 0.3 mm	z. B. 8,2 ± 0,3 mm	p. ex. 8,2 ± 0,3 mm	p. ej. 8,2 ± 0,3 mm
 e.g. for a drawing in inch that names no unit	z. B. für eine Zeichnung in Zoll, die keine Einheit nennt	p. ex. pour un dessin en pouces qui n'indique pas d'unité	p. ej. para un dibujo en pulgadas que no indica unidad
 from {} mm²	ab {} mm²	à partir de {} mm²	desde {} mm²
 no 2D model	kein 2D-Modell	pas de modèle 2D	sin modelo 2D

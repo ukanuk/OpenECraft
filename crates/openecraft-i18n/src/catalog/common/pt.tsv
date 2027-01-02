@@ -427,6 +427,7 @@ Markers	Marcadores
 Marking	Marcação
 Match case	Diferenciar maiúsculas e minúsculas
 Material	Material
+Maximum	Máximo
 Measured at the origin	Medido na origem
 Median {} %	Mediana {} %
 Medium	Meio
@@ -435,6 +436,7 @@ Messages	Mensagens
 Metal carriers meeting at a node are connected	Os suportes metálicos que se encontram em um nó estão conectados
 Metre	Metro
 Millimetre	Milímetro
+Minimum	Mínimo
 Minimum digits of the counter (leading zeros)	Mínimo de dígitos do contador (zeros à esquerda)
 Missing parameter: {}	Parâmetro ausente: {}
 Missing value for --{}	Valor ausente para --{}

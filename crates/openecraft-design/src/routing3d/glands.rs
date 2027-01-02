@@ -154,12 +154,12 @@ fn without_gland(prj: &Project, k: usize, need: &[Need]) -> Vec<Need> {
     if !accessories(prj, k, "Cable entry").is_empty() {
         return Vec::new();
     }
-    let mut free: Vec<(Face, Option<(f32, f32)>)> = accessories(prj, k, "Cable gland").iter().map(|g| (g.face, panel::clamping_range(prj, &g.part))).collect();
+    let mut free: Vec<(Face, Vec<crate::parts::ClampingRange>)> = accessories(prj, k, "Cable gland").iter().map(|g| (g.face, panel::clamping_ranges(prj, &g.part))).collect();
     let passes = |n: &Need, face: Face| can_leave(prj, k, n, face);
     let mut unfit = Vec::new();
     for n in need {
-        let fits = |r: &Option<(f32, f32)>| r.is_none_or(|(lo, hi)| n.diameter >= lo && n.diameter <= hi);
-        let span = |r: &Option<(f32, f32)>| r.map_or(f32::INFINITY, |(lo, hi)| hi - lo);
+        let fits = |r: &[crate::parts::ClampingRange]| r.is_empty() || r.iter().any(|e| e.contains(n.diameter));
+        let span = |r: &[crate::parts::ClampingRange]| r.iter().filter(|e| e.contains(n.diameter)).map(|e| e.span()).min_by(|a, b| a.total_cmp(b)).unwrap_or(f32::INFINITY);
         match free.iter().enumerate().filter(|(_, g)| passes(n, g.0) && fits(&g.1)).min_by(|a, b| span(&a.1 .1).total_cmp(&span(&b.1 .1))).map(|(i, _)| i) {
             Some(i) => {
                 free.remove(i);
@@ -187,13 +187,15 @@ fn is_automatic(part: &crate::parts::Part) -> bool {
 /// The cable gland of the catalog for a cable of `diameter`: of polyamide, the smallest
 /// whose clamping range takes it (the largest for thicker cables).
 pub fn gland_for(prj: &Project, diameter: f32) -> Option<String> {
-    let glands: Vec<(&str, (f32, f32))> = crate::parts::catalog()
+    let glands: Vec<(&str, Vec<crate::parts::ClampingRange>)> = crate::parts::catalog()
         .iter()
         .filter(|p| is_automatic(p))
-        .filter_map(|p| panel::clamping_range(prj, &p.number).map(|r| (p.number.as_str(), r)))
+        .map(|p| (p.number.as_str(), panel::clamping_ranges(prj, &p.number)))
+        .filter(|(_, r)| !r.is_empty())
         .collect();
-    let fitting = glands.iter().filter(|(_, (lo, hi))| diameter >= *lo && diameter <= *hi).min_by(|a, b| (a.1 .1 - a.1 .0).total_cmp(&(b.1 .1 - b.1 .0)));
-    fitting.or_else(|| glands.iter().max_by(|a, b| a.1 .1.total_cmp(&b.1 .1))).map(|(n, _)| n.to_string())
+    let span = |r: &[crate::parts::ClampingRange]| r.iter().filter(|e| e.contains(diameter)).map(|e| e.span()).min_by(|a, b| a.total_cmp(b)).unwrap_or(f32::INFINITY);
+    let fitting = glands.iter().filter(|(_, r)| r.iter().any(|e| e.contains(diameter))).min_by(|a, b| span(&a.1).total_cmp(&span(&b.1)));
+    fitting.or_else(|| glands.iter().max_by(|a, b| a.1.iter().map(|e| e.max_mm().unwrap_or(0.0) as f32).fold(0.0_f32, f32::max).total_cmp(&b.1.iter().map(|e| e.max_mm().unwrap_or(0.0) as f32).fold(0.0_f32, f32::max)))).map(|(n, _)| n.to_string())
 }
 
 /// Puts a cable gland `part` into `face` of enclosure `k`, in the first free place of

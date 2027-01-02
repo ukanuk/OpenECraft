@@ -427,6 +427,7 @@ Markers	Mærkater
 Marking	Mærkater
 Match case	Forskel på store og små bogstaver
 Material	Materiale
+Maximum	Maksimum
 Measured at the origin	Målt ved forsyningspunktet
 Median {} %	Median {} %
 Medium	Medie
@@ -435,6 +436,7 @@ Messages	Meddelelser
 Metal carriers meeting at a node are connected	Metalliske kabelbærere, der mødes ved en knude, er forbundet
 Metre	Meter
 Millimetre	Millimeter
+Minimum	Minimum
 Minimum digits of the counter (leading zeros)	Mindste antal cifre i tælleren (foranstillede nuller)
 Missing parameter: {}	Manglende parameter: {}
 Missing value for --{}	Manglende værdi for --{}

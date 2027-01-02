@@ -31,6 +31,7 @@ mod bmecat;
 pub mod bundled;
 pub mod bvh;
 pub mod cabinet;
+mod cable;
 mod catalog;
 pub mod certificate;
 pub mod changelog;
@@ -71,6 +72,7 @@ pub mod xml;
 
 pub use accessory::{AccessoryList, AccessoryMount};
 pub use bmecat::{from_bmecat, is_bmecat};
+pub use cable::{clamping_text, with_range_word, outer_diameter_text, parse_clamping_text, parse_number_unit, csv_number, ClampingRange, OuterDiameter, TolerancedDiameter, NumberUnit, NumberError, CABLE_KEYS};
 pub use catalog::{add_generated_models, default_catalog, nozzles, shaft, Nozzle, Shaft, GLAND_GAP};
 pub use connection::{default_connection_points, ferrule_lengths, opening_depth, points_from_text, points_to_text, upper_side, ConnectionPoint, Exit, DEFAULT_OPENING_DEPTH};
 pub use csv::{csv_escape, from_csv, import, parse_csv, to_csv};

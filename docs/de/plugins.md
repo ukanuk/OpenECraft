@@ -1313,7 +1313,8 @@ Zusammenführen kollinearer Leiter erhalten unterschiedliche Regeln und Eigensch
 `apply_cable_part` (`cable`, `part`) wendet einen Artikel des Projekts oder des
 eingebauten Katalogs auf ein vorhandenes Kabel an. Es verwendet dieselbe Operation wie
 der Editor, einschließlich Typ, gelieferter Adernamen und Querschnitt, und
-`Outer diameter` aus den technischen Daten in Millimetern. Fehlende oder ungültige
+des typisierten Außendurchmessers (oder `Outer diameter` aus den technischen
+Daten) in Millimetern. Fehlende oder ungültige
 Durchmesser setzen die Überschreibung auf null zurück, sodass die Verlegung ihre
 Schätzung verwendet. Es liefert die konfigurierten Kabelfelder und `diameter_mm` (null
 bedeutet geschätzt) und weist unbekannte Kabel- oder Artikelnamen zurück, ohne den

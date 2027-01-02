@@ -476,3 +476,24 @@ fn discrepancy_texts_are_listed() {
         assert!(TEXTS.contains(&text), "{text}");
     }
 }
+
+#[test]
+fn cable_dimensions_are_checked() {
+    let od = |nominal: &str, plus: &str, minus: &str, min: &str, max: &str, unit: &str| crate::OuterDiameter::from_fields([nominal, plus, minus, min, max], unit).unwrap();
+    let ok = Part { outer_diameter: od("8.2", "0.3", "0.2", "", "", "mm"), clamping_range: crate::parse_clamping_text("2 x 2 to 2 mm | 1 x 10 to 11 mm").unwrap(), ..good() };
+    assert_eq!(problems(&ok, &[], true), Vec::<String>::new());
+    one(Part { outer_diameter: crate::OuterDiameter { nominal: Some("-1".into()), ..Default::default() }, ..good() }, "outer diameter");
+    one(Part { clamping_range: crate::parse_clamping_text("9 to 4 mm").unwrap(), ..good() }, "above its max");
+    one(Part { clamping_range: vec![crate::ClampingRange { count: 1, min: "4".into(), max: String::new(), unit: None }], ..good() }, "both a min and a max");
+    one(Part { clamping_range: vec![crate::ClampingRange { count: 0, min: "4".into(), max: "8".into(), unit: None }], ..good() }, "below 1");
+    one(Part { outer_diameter: crate::OuterDiameter { nominal: Some("8.0".into()), max: Some("7.0".into()), ..Default::default() }, ..good() }, "outside its limits");
+    one(Part { outer_diameter: crate::OuterDiameter { nominal: Some("8.0".into()), min: Some("9.0".into()), ..Default::default() }, ..good() }, "outside its limits");
+    one(Part { outer_diameter: od("", "", "", "9.0", "7.0", "mm"), ..good() }, "above its max");
+    // Limits without a nominal, or one limit only, are fine.
+    for d in [od("", "", "", "6.6", "8.2", "mm"), od("", "", "", "", "8.5", "mm"), od("8.2", "0.3", "", "", "", "mm"), od("6,2", "0,2", "0", "", "", "mm"), od("0.60", "0.04", "0.04", "", "", "mil")] {
+        assert_eq!(problems(&Part { outer_diameter: d.clone(), ..good() }, &[], true), Vec::<String>::new(), "{d:?}");
+    }
+    for text in [OUTER_DIAMETER, OUTER_MIN, OUTER_MAX, OUTER_ORDER, OUTER_BAND, CLAMP_MIN, CLAMP_MAX, CLAMP_ORDER, CLAMP_INCOMPLETE, CLAMP_COUNT] {
+        assert!(TEXTS.contains(&text), "{text}");
+    }
+}

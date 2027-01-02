@@ -43,6 +43,16 @@ const PROPERTIES: &[&str] = &[
     tr_const!("Part {}: the discrepancy of '{}' has more than {} sources"),
     tr_const!("Part {}: the discrepancy of '{}' has no reason"),
     tr_const!("Part {}: the retrieval date '{}' is no date (YYYY-MM-DD)"),
+    tr_const!("Part {}: the outer diameter {} is not plausible"),
+    tr_const!("Part {}: the outer diameter min {} is not plausible"),
+    tr_const!("Part {}: the outer diameter max {} is not plausible"),
+    tr_const!("Part {}: the outer diameter min {} is above its max {}"),
+    tr_const!("Part {}: the outer diameter {} is outside its limits {}–{}"),
+    tr_const!("Part {}: the clamping range min {} is not plausible"),
+    tr_const!("Part {}: the clamping range max {} is not plausible"),
+    tr_const!("Part {}: the clamping range min {} is above its max {}"),
+    tr_const!("Part {}: the clamping range needs both a min and a max"),
+    tr_const!("Part {}: the clamping range count {} is below 1"),
 ];
 
 /// The text of [`PROPERTIES`] for the text `template` of the quality gate; none for one that is not about a

@@ -501,6 +501,7 @@ Marking	Merkinnät
 Match case	Sama kirjainkoko
 Material	Materiaali
 Material owner device tag	Materiaalin omistavan laitteen tunnus
+Maximum	Maksimi
 Measured at the origin	Mitattu liittymiskohdassa
 Median {} %	Mediaani {} %
 Medium	Väliaine
@@ -512,6 +513,7 @@ Metre	Metri
 Midpoint	Keskipiste
 Millimetre	Millimetri
 Miniature circuit breaker	Johdonsuojakatkaisija
+Minimum	Minimi
 Minimum digits of the counter (leading zeros)	Laskurin vähimmäisnumeromäärä (etunollat)
 Missing parameter: {}	Puuttuva parametri: {}
 Missing value for --{}	Puuttuva arvo valitsimelle --{}

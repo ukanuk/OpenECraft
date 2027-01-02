@@ -431,6 +431,7 @@ Markers	Oznaczniki
 Marking	Oznaczanie
 Match case	Uwzględniaj wielkość liter
 Material	Materiał
+Maximum	Maksimum
 Measured at the origin	Zmierzone w złączu
 Median {} %	Mediana {} %
 Medium	Medium
@@ -439,6 +440,7 @@ Messages	Komunikaty
 Metal carriers meeting at a node are connected	Metalowe nośniki kabli stykające się w węźle są połączone
 Metre	Metr
 Millimetre	Milimetr
+Minimum	Minimum
 Minimum digits of the counter (leading zeros)	Minimalna liczba cyfr licznika (zera wiodące)
 Missing parameter: {}	Brak parametru: {}
 Missing value for --{}	Brak wartości dla --{}

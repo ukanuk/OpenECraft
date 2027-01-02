@@ -3,7 +3,7 @@
 
 use crate::eplan_variants::EplanChoices;
 use crate::portal::{Attachment, Lifecycle};
-use crate::{AccessoryList, AccessoryMount, ConnectionPoint, Mesh3d, Model2d, MountingData, Shared};
+use crate::{AccessoryList, AccessoryMount, ClampingRange, ConnectionPoint, Mesh3d, Model2d, MountingData, OuterDiameter, Shared};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
@@ -496,6 +496,15 @@ pub struct Part {
     pub current: String,
     pub power: String,
     pub tech_data: String,
+    /// Outer diameter of a cable, mm: optional nominal, minimum and maximum
+    /// ([`OuterDiameter`]). Older parts keep `Outer diameter` in [`Self::tech_data`].
+    #[serde(default, skip_serializing_if = "OuterDiameter::is_empty")]
+    pub outer_diameter: OuterDiameter,
+    /// Openings of a cable gland, clamp or grommet ([`ClampingRange`]): each has a cable
+    /// count and a min / max window in mm. Older parts keep `Clamping range min` / `max`
+    /// in [`Self::tech_data`]. An older file may still store one `{min, max}` object.
+    #[serde(default, skip_serializing_if = "Vec::is_empty", deserialize_with = "crate::cable::clamping_ranges_from")]
+    pub clamping_range: Vec<ClampingRange>,
     pub certificates: String,
     /// Address of the datasheet (see also [`Part::datasheet_url`]).
     pub datasheet: String,
@@ -706,6 +715,8 @@ impl Default for Part {
             current: String::new(),
             power: String::new(),
             tech_data: String::new(),
+            outer_diameter: OuterDiameter::default(),
+            clamping_range: Vec::new(),
             certificates: String::new(),
             datasheet: String::new(),
             links: Vec::new(),

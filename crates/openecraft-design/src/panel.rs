@@ -1286,11 +1286,21 @@ pub fn tech_number(part: &crate::parts::Part, name: &str) -> Option<f32> {
     part.dimension_mm(name)
 }
 
-/// Clamping range of a cable gland part in mm (technical data "Clamping range min" /
-/// "max"), from the project's parts or the catalog.
+/// Openings of a cable gland, clamp or grommet: the typed list, otherwise one opening
+/// of count 1 from the technical data "Clamping range min" / "max".
+pub fn clamping_ranges(prj: &Project, part: &str) -> Vec<crate::parts::ClampingRange> {
+    part_by_number(prj, part).map(|p| p.clamping_ranges()).unwrap_or_default()
+}
+
+/// First opening of [`clamping_ranges`] as min / max, mm.
 pub fn clamping_range(prj: &Project, part: &str) -> Option<(f32, f32)> {
-    let p = part_by_number(prj, part)?;
-    Some((tech_number(&p, "Clamping range min")?, tech_number(&p, "Clamping range max")?))
+    clamping_ranges(prj, part).first().and_then(|r| Some((r.min_mm()? as f32, r.max_mm()? as f32)))
+}
+
+/// Whether a cable of `diameter` mm fits some opening of `part`. `None` when the part
+/// has no clamping range. Count-aware fitting of several cables is left for later.
+pub fn clamping_fits(prj: &Project, part: &str, diameter: f32) -> Option<bool> {
+    part_by_number(prj, part)?.fits_clamping(diameter)
 }
 
 /// Faces an accessory can be mounted on (part data `Faces: Left, Right`); all faces

@@ -713,6 +713,136 @@ fn num_row(ui: &mut egui::Ui, label: &str, value: &mut f32, suffix: &str) {
     ui.end_row();
 }
 
+/// The combined outer-diameter or clamping text as shown to the user: the range
+/// word `to` in the language of the program (`bis`, `à`, `a`). The stored text and
+/// CSV keep `to`. The printed digits and their decimal separator stay as stored.
+fn shown_range(text: &str) -> String {
+    openecraft_parts::with_range_word(text, tr("to"))
+}
+
+const BAD_INPUT: Color32 = Color32::from_rgb(220, 60, 60);
+
+/// One entry field holding one number with an optional unit, as printed. While it
+/// is edited or not readable, the typed text is kept in the UI memory.
+fn number_field(ui: &mut egui::Ui, id: egui::Id, stored: &str, width: f32, bad: bool) -> (String, bool) {
+    let mut text = ui.data_mut(|d| d.get_temp::<String>(id)).unwrap_or_else(|| stored.to_string());
+    let readable = openecraft_parts::parse_number_unit(&text).is_ok();
+    let r = ui.add(egui::TextEdit::singleline(&mut text).desired_width(width).text_color_opt((!readable || bad).then_some(BAD_INPUT)));
+    if r.has_focus() || !readable {
+        ui.data_mut(|d| d.insert_temp(id, text.clone()));
+    } else {
+        ui.data_mut(|d| d.remove::<String>(id));
+    }
+    (text, r.changed())
+}
+
+/// The outer diameter of a cable, entered one value per field as printed on the
+/// data sheet: the value (`8.2`, `0.224 in`), the upper and lower deviations
+/// (`0.3`, `0`), and the minimum and maximum for limits without a value, plus the
+/// shared unit (blank = mm). Each field takes one number with an optional unit.
+fn outer_diameter_row(ui: &mut egui::Ui, part: &mut Part) {
+    ui.label(tr("Outer diameter"));
+    let stored = part.outer_diameter.fields();
+    let labels = [tr("Outer diameter"), tr("Outer diameter (upper deviation)"), tr("Outer diameter (lower deviation)"), tr("Outer diameter min"), tr("Outer diameter max"), tr("Unit")];
+    let mut texts: Vec<String> = Vec::with_capacity(6);
+    let mut changed = false;
+    ui.vertical(|ui| {
+        egui::Grid::new(("outer_diameter_fields", &part.number)).num_columns(2).spacing([8.0, 4.0]).show(ui, |ui| {
+            for k in 0..6 {
+                ui.label(labels[k]);
+                let id = ui.make_persistent_id(("outer_diameter", &part.number, k));
+                let (text, c) = number_field(ui, id, &stored[k], 120.0, false);
+                changed |= c;
+                texts.push(text);
+                ui.end_row();
+            }
+        });
+    });
+    if changed {
+        let fields = [texts[0].as_str(), texts[1].as_str(), texts[2].as_str(), texts[3].as_str(), texts[4].as_str()];
+        if let Ok(d) = openecraft_parts::OuterDiameter::from_fields(fields, &texts[5]) {
+            part.outer_diameter = d;
+        }
+    }
+    ui.end_row();
+}
+
+/// The outer diameter of a cable as one read-only text in the ISO 129 / ASME
+/// deviation style (openecraft_parts::outer_diameter_text), shown under the
+/// fields. Not stored.
+fn outer_diameter_text_row(ui: &mut egui::Ui, part: &Part) {
+    let text = shown_range(&openecraft_parts::outer_diameter_text(&part.outer_diameter));
+    if text.is_empty() {
+        return;
+    }
+    ui.label("");
+    ui.label(RichText::new(text).weak()).on_hover_text(tr("Nominal, minimum and maximum written as one text"));
+    ui.end_row();
+}
+
+/// Clamping openings as a small table: one row per opening with its cable count,
+/// minimum, maximum and unit, each number entered on its own.
+fn clamping_range_row(ui: &mut egui::Ui, part: &mut Part) {
+    ui.label(tr("Clamping range"));
+    let mut remove = None;
+    let mut add = false;
+    ui.vertical(|ui| {
+        let mut rows = std::mem::take(&mut part.clamping_range);
+        egui::Grid::new(("clamping_rows", &part.number)).num_columns(5).striped(true).spacing([6.0, 4.0]).show(ui, |ui| {
+            for h in [tr("Count"), tr("Minimum"), tr("Maximum"), tr("Unit"), ""] {
+                ui.label(RichText::new(h).strong());
+            }
+            ui.end_row();
+            for (i, row) in rows.iter_mut().enumerate() {
+                let stored = row.fields();
+                let mut texts: Vec<String> = Vec::with_capacity(4);
+                let mut changed = false;
+                let count_id = ui.make_persistent_id(("clamping_range", &part.number, i, 0));
+                let mut count = ui.data_mut(|d| d.get_temp::<String>(count_id)).unwrap_or_else(|| stored[0].clone());
+                let count_ok = count.trim().is_empty() || count.trim().parse::<u32>().is_ok_and(|n| n >= 1);
+                let r = ui.add(egui::TextEdit::singleline(&mut count).desired_width(40.0).text_color_opt((!count_ok).then_some(BAD_INPUT)));
+                if r.has_focus() || !count_ok {
+                    ui.data_mut(|d| d.insert_temp(count_id, count.clone()));
+                } else {
+                    ui.data_mut(|d| d.remove::<String>(count_id));
+                }
+                changed |= r.changed();
+                texts.push(count);
+                for k in 1..4 {
+                    let id = ui.make_persistent_id(("clamping_range", &part.number, i, k));
+                    let (text, c) = number_field(ui, id, &stored[k], 80.0, false);
+                    changed |= c;
+                    texts.push(text);
+                }
+                if changed {
+                    if let Ok(new) = openecraft_parts::ClampingRange::from_fields(&texts[0], &texts[1], &texts[2], &texts[3]) {
+                        *row = new;
+                    }
+                }
+                if icons::button(ui, Icon::Delete, tr("Remove")).clicked() {
+                    remove = Some(i);
+                }
+                ui.end_row();
+            }
+        });
+        part.clamping_range = rows;
+        if let Some(i) = remove {
+            part.clamping_range.remove(i);
+        }
+        if icons::text_button(ui, Icon::Plus, tr("Add")).clicked() {
+            add = true;
+        }
+        let text = shown_range(&openecraft_parts::clamping_text(&part.clamping_range));
+        if !text.is_empty() {
+            ui.label(RichText::new(text).weak());
+        }
+    });
+    if add {
+        part.clamping_range.push(openecraft_parts::ClampingRange::default());
+    }
+    ui.end_row();
+}
+
 /// What the part editor offers of the other parts of its list.
 #[derive(Clone, Debug, Default)]
 pub struct KnownParts {
@@ -915,10 +1045,17 @@ pub fn part_editor(ui: &mut egui::Ui, part: &mut Part, state: &mut EditorState, 
             }
         }
         PartTab::Technical => {
+            let moved = part.tech_data.lines().filter(|l| l.split_once(':').is_some_and(|(k, _)| openecraft_parts::CABLE_KEYS.iter().any(|c| k.trim().eq_ignore_ascii_case(c)))).count();
+            if moved > 0 && ui.button(tr_fmt!("Take {} values from the technical data", moved)).on_hover_text(tr("Moves lines such as Power loss: 3 W into the typed fields")).clicked() {
+                part.migrate_tech_data();
+            }
             egui::Grid::new("pt").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
                 text_row(ui, tr("Voltage"), &mut part.voltage);
                 text_row(ui, tr("Current"), &mut part.current);
                 text_row(ui, tr("Power"), &mut part.power);
+                outer_diameter_row(ui, part);
+                outer_diameter_text_row(ui, part);
+                clamping_range_row(ui, part);
                 ui.label(tr("Technical data"));
                 ui.add(egui::TextEdit::multiline(&mut part.tech_data).desired_rows(5).desired_width(f32::INFINITY));
                 ui.end_row();
@@ -2480,6 +2617,8 @@ pub fn part_summary(ui: &mut egui::Ui, p: &Part) {
                 (tr("Order number"), p.order_number.clone()),
                 (tr("Product group"), format!("{} / {}", group_text(&p.group), group_text(&p.subgroup))),
                 (tr("Voltage / current"), format!("{} {}", p.voltage, p.current)),
+                (tr("Outer diameter"), shown_range(&openecraft_parts::outer_diameter_text(&p.outer_diameter))),
+                (tr("Clamping range"), shown_range(&openecraft_parts::clamping_text(&p.clamping_ranges()))),
                 (tr("Price"), if p.price > 0.0 { format!("{} {} / {} {}", openecraft_i18n::decimal(p.price.into(), 2), p.currency, p.price_unit, quantity_unit(&p.quantity_unit)) } else { String::new() }),
                 (tr("Further prices"), p.prices.iter().filter(|(_, l)| l.price > 0.0).map(|(c, l)| format!("{} {c} / {}", openecraft_i18n::decimal(l.price.into(), 2), l.price_unit)).collect::<Vec<_>>().join(", ")),
                 (tr("Dimensions"), if p.width > 0.0 || p.height > 0.0 || p.depth > 0.0 { tr_fmt!("{} × {} × {} mm", p.width, p.height, p.depth) } else { String::new() }),

@@ -21,6 +21,27 @@
         "certificates": {
           "type": "string"
         },
+        "clamping_range": {
+          "type": "array",
+          "description": "Clamping openings of a gland, clamp or grommet. min and max are the decimal text as printed (e.g. \"6.5\", \"9.0\"); unit is the unit as printed, missing means mm. count is the number of cables the opening takes, missing means 1. Written \"4 × 6.5 to 9.0 mm\", several openings separated by \" | \".",
+          "items": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer"
+              },
+              "min": {
+                "type": "string"
+              },
+              "max": {
+                "type": "string"
+              },
+              "unit": {
+                "type": "string"
+              }
+            }
+          }
+        },
         "connection_points": {
           "items": {
             "properties": {
@@ -301,6 +322,30 @@
         "order_number": {
           "type": "string"
         },
+        "outer_diameter": {
+          "type": "object",
+          "description": "Outer diameter of a cable as printed on the data sheet. Every number is the decimal text as printed (e.g. \"8.20\", \"0.60\", \"5,5\"); a missing value is not known, a printed 0 is a real zero. A tolerance is kept as its printed deviations: nominal plus plus and/or minus. A diameter printed as approximate or typical (approx. 5.8 mm) is stored as the plain value in nominal. Limits without a nominal use min and max. unit is the shared unit as printed (mm, cm, in, mil, µm, ...); missing means mm. Only a number whose unit differs from unit carries its own unit (\"1 µm\").",
+          "properties": {
+            "nominal": {
+              "type": "string"
+            },
+            "plus": {
+              "type": "string"
+            },
+            "minus": {
+              "type": "string"
+            },
+            "min": {
+              "type": "string"
+            },
+            "max": {
+              "type": "string"
+            },
+            "unit": {
+              "type": "string"
+            }
+          }
+        },
         "pack_quantity": {
           "type": "number"
         },
@@ -424,6 +469,27 @@
           },
           "certificates": {
             "type": "string"
+          },
+          "clamping_range": {
+            "type": "array",
+            "description": "Clamping openings of a gland, clamp or grommet. min and max are the decimal text as printed (e.g. \"6.5\", \"9.0\"); unit is the unit as printed, missing means mm. count is the number of cables the opening takes, missing means 1. Written \"4 × 6.5 to 9.0 mm\", several openings separated by \" | \".",
+            "items": {
+              "type": "object",
+              "properties": {
+                "count": {
+                  "type": "integer"
+                },
+                "min": {
+                  "type": "string"
+                },
+                "max": {
+                  "type": "string"
+                },
+                "unit": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "connection_points": {
             "items": {
@@ -704,6 +770,30 @@
           },
           "order_number": {
             "type": "string"
+          },
+          "outer_diameter": {
+            "type": "object",
+            "description": "Outer diameter of a cable as printed on the data sheet. Every number is the decimal text as printed (e.g. \"8.20\", \"0.60\", \"5,5\"); a missing value is not known, a printed 0 is a real zero. A tolerance is kept as its printed deviations: nominal plus plus and/or minus. A diameter printed as approximate or typical (approx. 5.8 mm) is stored as the plain value in nominal. Limits without a nominal use min and max. unit is the shared unit as printed (mm, cm, in, mil, µm, ...); missing means mm. Only a number whose unit differs from unit carries its own unit (\"1 µm\").",
+            "properties": {
+              "nominal": {
+                "type": "string"
+              },
+              "plus": {
+                "type": "string"
+              },
+              "minus": {
+                "type": "string"
+              },
+              "min": {
+                "type": "string"
+              },
+              "max": {
+                "type": "string"
+              },
+              "unit": {
+                "type": "string"
+              }
+            }
           },
           "pack_quantity": {
             "type": "number"

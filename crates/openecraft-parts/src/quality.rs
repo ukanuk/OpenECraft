@@ -96,6 +96,16 @@ pub const TEXTS: &[&str] = &[
     BLANKS,
     CURRENT_POWER,
     ACCESSORY_HOLDS,
+    OUTER_DIAMETER,
+    OUTER_MIN,
+    OUTER_MAX,
+    OUTER_ORDER,
+    OUTER_BAND,
+    CLAMP_MIN,
+    CLAMP_MAX,
+    CLAMP_ORDER,
+    CLAMP_INCOMPLETE,
+    CLAMP_COUNT,
 ];
 const MISSING_NUMBER: &str = "the part number is missing";
 const MISSING_DESCRIPTION: &str = "the description is missing";
@@ -143,6 +153,16 @@ const BLANKS: &str = "the part number '{}' starts or ends with blanks";
 const CURRENT_POWER: &str = "the current '{}' is far above power over voltage (about {} A): an inrush current?";
 
 const ACCESSORY_HOLDS: &str = "the part is an accessory and cannot have accessories of its own";
+const OUTER_DIAMETER: &str = "the outer diameter {} is not plausible";
+const OUTER_MIN: &str = "the outer diameter min {} is not plausible";
+const OUTER_MAX: &str = "the outer diameter max {} is not plausible";
+const OUTER_ORDER: &str = "the outer diameter min {} is above its max {}";
+const OUTER_BAND: &str = "the outer diameter {} is outside its limits {}–{}";
+const CLAMP_MIN: &str = "the clamping range min {} is not plausible";
+const CLAMP_MAX: &str = "the clamping range max {} is not plausible";
+const CLAMP_ORDER: &str = "the clamping range min {} is above its max {}";
+const CLAMP_INCOMPLETE: &str = "the clamping range needs both a min and a max";
+const CLAMP_COUNT: &str = "the clamping range count {} is below 1";
 
 /// One finding of [`check_parts`]: its text in English and, to translate it where it is shown,
 /// the text without its values and the values.
@@ -382,6 +402,72 @@ fn texts(part: &Part, manufacturers: &[String], shared: bool) -> Vec<(&'static s
         }
     }
     out.extend(discrepancy_problems(part));
+    out.extend(cable_problems(part));
+    out
+}
+
+
+/// Whether `value` mm is a finite size the gate accepts.
+fn plausible_size(value: f64) -> bool {
+    value.is_finite() && (0.0..=f64::from(MAX_SIZE)).contains(&value)
+}
+
+/// Errors of the typed outer diameter and clamping range of `part`. Values are the
+/// printed decimal texts; they are converted to mm only to compare them.
+fn cable_problems(part: &Part) -> Vec<(&'static str, Vec<String>)> {
+    let mut out = Vec::new();
+    let d = &part.outer_diameter;
+    if !d.is_empty() {
+        for unit in d.unknown_units() {
+            out.push((OUTER_DIAMETER, vec![unit]));
+        }
+        let names = [("nominal", OUTER_DIAMETER), ("plus", OUTER_DIAMETER), ("minus", OUTER_DIAMETER), ("min", OUTER_MIN), ("max", OUTER_MAX)];
+        for (name, text, mm) in d.values_mm() {
+            if !mm.is_some_and(plausible_size) {
+                let label = names.iter().find(|(n, _)| *n == name).map_or(OUTER_DIAMETER, |(_, l)| *l);
+                out.push((label, vec![text.to_string()]));
+            }
+        }
+        // Only limits given as such can be out of order; a value outside them is the band error.
+        if let (Some(min), Some(max)) = (d.min_value_mm(), d.max_value_mm()) {
+            if plausible_size(min) && plausible_size(max) && min > max {
+                out.push((OUTER_ORDER, vec![format!("{min}"), format!("{max}")]));
+            }
+        }
+        // The value is checked against the limits that are known.
+        for (value, text) in [(d.nominal_mm(), &d.nominal)] {
+            if let (Some(v), Some(min), Some(max)) = (value, d.min_mm(), d.max_mm()) {
+                if plausible_size(v) && (v < min || v > max) {
+                    out.push((OUTER_BAND, vec![text.clone().unwrap_or_default(), format!("{min}"), format!("{max}")]));
+                }
+            }
+        }
+    }
+    for r in &part.clamping_range {
+        if r.count < 1 {
+            out.push((CLAMP_COUNT, vec![r.count.to_string()]));
+        }
+        if r.is_empty() && r.count <= 1 {
+            continue;
+        }
+        for unit in r.unknown_units() {
+            out.push((CLAMP_MIN, vec![unit]));
+        }
+        let (min, max) = (r.min_mm(), r.max_mm());
+        if !r.min.trim().is_empty() && !min.is_some_and(plausible_size) {
+            out.push((CLAMP_MIN, vec![r.min.clone()]));
+        }
+        if !r.max.trim().is_empty() && !max.is_some_and(plausible_size) {
+            out.push((CLAMP_MAX, vec![r.max.clone()]));
+        }
+        if let (Some(min), Some(max)) = (min, max) {
+            if plausible_size(min) && plausible_size(max) && min > max {
+                out.push((CLAMP_ORDER, vec![r.min.clone(), r.max.clone()]));
+            }
+        } else {
+            out.push((CLAMP_INCOMPLETE, Vec::new()));
+        }
+    }
     out
 }
 

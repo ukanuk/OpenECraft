@@ -109,7 +109,7 @@ pub fn to_csv(parts: &[Part]) -> String {
     if function_symbols {
         out.push_str(";Function symbols");
     }
-    out.push_str(";Discrepancies");
+    out.push_str(";Discrepancies;Outer diameter;Outer diameter plus;Outer diameter minus;Outer diameter min;Outer diameter max;Clamping range");
     out.push('\n');
     for p in parts {
         let functions = p
@@ -168,7 +168,11 @@ pub fn to_csv(parts: &[Part]) -> String {
         let numbers = [&p.erp_number, &p.pdm_number].into_iter().filter(|_| system_numbers).cloned();
         let symbols = function_symbols.then(|| function_symbols_cell(&p.functions));
         let discrepancies = [discrepancies_cell(&p.discrepancies)];
-        out.push_str(&row.into_iter().chain(typed).chain(components).chain(numbers).chain(symbols).chain(discrepancies).map(|c| csv_escape(&c)).collect::<Vec<_>>().join(";"));
+        let od = &p.outer_diameter;
+        let u = od.unit.as_deref();
+        let cable = [od.nominal.as_deref(), od.plus.as_deref(), od.minus.as_deref(), od.min.as_deref(), od.max.as_deref()].map(|v| crate::csv_number(v, u));
+        let clamping = [crate::clamping_text(&p.clamping_range)];
+        out.push_str(&row.into_iter().chain(typed).chain(components).chain(numbers).chain(symbols).chain(discrepancies).chain(cable).chain(clamping).map(|c| csv_escape(&c)).collect::<Vec<_>>().join(";"));
         out.push('\n');
     }
     out
@@ -233,6 +237,10 @@ pub fn from_csv(text: &str) -> Result<Vec<Part>, String> {
     let localized_cols = [col("Descriptions"), col("Notes"), col("Prices"), col("Variant rule")];
     let number_cols = [col("ERP number"), col("PDM number")];
     let discrepancies_col = col("Discrepancies");
+    let cable_cols = [col("Outer diameter"), col("Outer diameter plus"), col("Outer diameter minus"), col("Outer diameter min"), col("Outer diameter max")];
+    let clamping_col = col("Clamping range");
+    let clamp_min_col = col("Clamping range min");
+    let clamp_max_col = col("Clamping range max");
     let symbols_col = col("Function symbols");
     let variant_cols = [col("Required accessories"), col("Variant of"), col("Variant")];
     let mut parts = Vec::new();
@@ -336,6 +344,40 @@ pub fn from_csv(text: &str) -> Result<Vec<Part>, String> {
             }
             if let Some(c) = discrepancies_col {
                 part.discrepancies = discrepancies_from_text(&part.number, r.get(c).map(|s| s.as_str()).unwrap_or_default())?;
+            }
+            let cell = |c: Option<usize>| c.and_then(|c| r.get(c)).map(|s| s.trim().to_string()).filter(|s| !s.is_empty());
+            if cable_cols.iter().any(Option::is_some) {
+                // One column per value; each cell is one number with an optional unit.
+                let names = ["Outer diameter", "Outer diameter plus", "Outer diameter minus", "Outer diameter min", "Outer diameter max"];
+                let mut values = Vec::with_capacity(5);
+                for (c, name) in cable_cols.iter().zip(names) {
+                    let text = cell(*c).unwrap_or_default();
+                    let parsed = crate::parse_number_unit(&text).map_err(|e| format!("part '{}': column '{name}': '{text}' is {e}", part.number))?;
+                    values.push(parsed);
+                }
+                let (stored, unit) = crate::cable::store_numbers(&values, "");
+                part.outer_diameter = crate::OuterDiameter {
+                    nominal: stored[0].clone(),
+                    plus: stored[1].clone(),
+                    minus: stored[2].clone(),
+                    min: stored[3].clone(),
+                    max: stored[4].clone(),
+                    unit,
+                };
+            }
+            if let Some(c) = clamping_col {
+                let text = r.get(c).map(|s| s.as_str()).unwrap_or_default();
+                part.clamping_range = crate::parse_clamping_text(text).map_err(|e| format!("part '{}': column 'Clamping range': {e}", part.number))?;
+            } else if clamp_min_col.is_some() || clamp_max_col.is_some() {
+                let mut ends = Vec::new();
+                for (c, name) in [(clamp_min_col, "Clamping range min"), (clamp_max_col, "Clamping range max")] {
+                    let text = cell(c).unwrap_or_default();
+                    ends.push(crate::parse_number_unit(&text).map_err(|e| format!("part '{}': column '{name}': '{text}' is {e}", part.number))?);
+                }
+                if ends.iter().any(Option::is_some) {
+                    let (stored, unit) = crate::cable::store_numbers(&ends, "");
+                    part.clamping_range = vec![crate::ClampingRange { count: 1, min: stored[0].clone().unwrap_or_default(), max: stored[1].clone().unwrap_or_default(), unit }];
+                }
             }
             // A required accessory is an accessory too; a variant with no accessories of its own
             // takes them from its base, which has to list them.

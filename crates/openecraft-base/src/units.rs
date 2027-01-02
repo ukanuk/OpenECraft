@@ -154,9 +154,11 @@ macro_rules! u {
 static UNITS: &[Unit] = &[
     u!(Length, "m", tr_const!("Metre"), 1.0, 0.0, &[]),
     u!(Length, "mm", tr_const!("Millimetre"), 0.001, 0.0, &[]),
+    u!(Length, "um", tr_const!("Micrometre"), 1e-6, 0.0, &["µm", "μm"], "µm"),
     u!(Length, "cm", tr_const!("Centimetre"), 0.01, 0.0, &[]),
     u!(Length, "km", tr_const!("Kilometre"), 1000.0, 0.0, &[]),
     u!(Length, "in", tr_const!("Inch"), 0.0254, 0.0, &["\""]),
+    u!(Length, "mil", tr_const!("Mil"), 0.0000254, 0.0, &["mils"]),
     u!(Length, "ft", tr_const!("International foot"), 0.3048, 0.0, &[]),
     u!(Area, "m2", tr_const!("Square metre"), 1.0, 0.0, &["m²"], "m²"),
     u!(Area, "cm2", tr_const!("Square centimetre"), 0.0001, 0.0, &["cm²"], "cm²"),

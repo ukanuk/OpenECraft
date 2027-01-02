@@ -106,6 +106,79 @@ used, so a large database opens quickly.
   the parts server's web page show them under the links. JSON part files carry them;
   CSV column `Discrepancies` holds them as a JSON array. Older catalog files and CSV
   files without `discrepancies` stay readable.
+- **Cable outer diameter and clamping range** (tab *Technical data*): a cable part
+  stores `outer_diameter` as printed on the data sheet. Every number is the decimal
+  text as printed (JSON string, e.g. `"8.20"`, `"0.60"`, `"5,5"`), never rounded or
+  trimmed, and `unit` is the unit printed next to it (`mm`, `cm`, `in`, `mil`,
+  `µm`; missing means mm). A missing value is not known; a printed `0` is a real
+  zero. A tolerance is kept as its printed deviations: `nominal` with `plus`
+  and/or `minus` (Molex `6,2 +0,2/-0 mm` stores `minus` `"0"`). Limits without a
+  nominal use `min` and `max`, and one limit only uses `max` or `min`. A diameter printed as approximate or typical (Helukabel `approx. 5.8 mm`, also `ca.`, `~`, `≈`, `typ.`) is stored as the plain value `5.8`; there is no separate typical field or approximate flag. Matching units share one `unit` field (Heraeus `15 µm ± 1 µm` is `{"nominal":"15","plus":"1","minus":"1","unit":"µm"}`); when units differ, the primary unit stays in `unit` and only a differing number carries its own unit (`15 mm ± 1 µm` is `{"nominal":"15","plus":"1 µm","minus":"1 µm","unit":"mm"}`). Numbers are
+  turned into millimetres only to check or compare them. Why it is stored this way
+  is recorded in [ADR 0021](../adr/0021-printed-cable-dimensions.md).
+  Data-sheet examples, kept digit for digit:
+  - Belden 2412: `0.224 in` (nominal)
+  - Lapp ÖLFLEX 190, 602002: `6.4 mm`; Helukabel UNIPUR, 18120: `approx. 5.8 mm` (stored as `5.8`)
+  - Prysmian BFOU(I), 20110639: `12.5 ± 0.8 mm`; Molex 1210180467: `5,5 +/-0,2 mm`
+  - Molex 1210180032: `6,2 +0,2/-0 mm`; Molex 1210180022: `5,1 +0,2/-0 mm`
+  - Helukabel HELUTHERM 400, 50901: `2.1 - 2.6 mm` (limits only)
+  - igus CF880.05.12: `max. 8.5 mm`
+  - Heraeus gold bonding wire: `15 µm ± 1 µm` and `0.60 mil ± 0.04 mil`
+
+  Shown as one read-only text, it is
+  written in the ISO 129 / ASME deviation style with the stored digits and unit:
+  `8.2 mm` (value only), `12.5 ± 0.8 mm` (symmetric tolerance),
+  `8.2 +0.4/−0.2 mm` (asymmetric tolerance), `6,2 +0,2/0 mm` (a zero deviation
+  without sign), `2.1 to 2.6 mm` (limits without a value, `to` instead of a
+  dash), `≤ 8.5 mm` or `≥ 6.6 mm` (one limit) and `8.2 +0.3 mm` or
+  `8.2 −0.2 mm` (value and one deviation). Stored text and CSV keep the English `to`; where the text is shown (editor, part summary, properties, hint) the range word is translated (German `bis`, French `à`, Spanish `a`), while the printed digits and decimal separator stay as stored.
+
+  In the editor, each value has its own field: the value (`nominal`), the upper
+  and lower deviations, the minimum and maximum, and the shared unit. Each field
+  takes one number with an optional unit (`8.20`, `5,5`, `.5`, `0.224 in`);
+  nothing splits a notation such as `8.2 ± 0.3 mm` apart. The read-only text is
+  shown under the fields, in the part summary, and as the read-only part properties
+  `part.outer_diameter` (and `part.clamping_range` for the clamping notation)
+  in placeholders, reports and labels; it is not stored. Each outer-diameter field
+  is also available as a separate read-only length property (`part.outer_diameter_nominal`,
+  `part.outer_diameter_plus`, `part.outer_diameter_minus`,
+  `part.outer_diameter_min`, `part.outer_diameter_max`) so project formats can use
+  `convert()`, `unit_of()`, `round()` and `format()`.
+  CSV has one column per outer-diameter value: `Outer diameter` (the value),
+  `Outer diameter plus`, `Outer diameter minus`, `Outer diameter min` and
+  `Outer diameter max`. Each cell holds one number with an optional unit; the unit
+  is written next to each number that has no unit of its own. A cell that is not
+  one number with an optional length unit stops the import with an error.
+  A gland, clamp or grommet stores `clamping_range` as a list of openings, each
+  with a cable `count` and a `min` / `max` window as printed text, with `unit`.
+  The editor shows the openings as a small table with one row per opening
+  (count, minimum, maximum, unit), and the notation `N × MIN to MAX mm` read-only
+  below it. CSV keeps one `Clamping range` cell with that notation; several
+  openings are separated by ` | ` only, and a cell that is not this notation
+  stops the import with an error.
+  Examples of that notation, not catalog parts of this project:
+  `2 × 2 to 2 mm` is icotek [KT 2|2 gy, part no. 39935](https://www.icotek.com/en-us/products/cable-grommets/kt-multi-gy-39935)
+  (two cables of 2 mm);
+  `4 × 6 to 6 mm` is [KT 4|6 gy, part no. 39932](https://www.icotek.com/en-us/products/cable-grommets/kt-multi-gy-39932)
+  (four cables of 6 mm);
+  `1 × 10 to 11 mm` is [KT 10 gy, part no. 41210](https://www.icotek.com/en-us/products/cable-grommets/kt-gy-41210)
+  (one cable of 10 to 11 mm);
+  `1 × 1 to 9.5 mm | 4 × 1 to 14.5 mm` is icotek [KT-DT 5, part no. 41540](https://www.icotek.com/en/products/cable-grommets/kt-dt-41540)
+  (one cable of 1 to 9.5 mm and four cables of 1 to 14.5 mm);
+  `4 × 6.5 to 9.0 mm` is the Lapp [SKINTOP DIX-M CUT 53611008](https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-gland-accessories-metric/multiple-sealing-insertsdust-protection/skintop-dix-m-automation.html)
+  multiple sealing insert (four cables of 6.5 to 9.0 mm). Several openings of a multi-hole
+  grommet are separated by ` | `. A comma is a decimal comma (`4 × 6,5 to 9 mm`).
+  Values are converted to millimetres only for checks: mm, cm, m, km, in, ft, mil
+  and µm are accepted, and a number without a unit is in mm. Selecting a cable
+  part copies the typed nominal, converted to mm
+  (or the older technical-data line `Outer diameter`) onto the project cable;
+  limits without a nominal give no single diameter. The
+  gland fit check uses the typed clamping range and falls back to `Clamping range min`
+  / `max` in the technical data (one opening of count 1). A cable fits when some
+  opening's window contains its outer diameter. CSV columns `Outer diameter` (the
+  notation, with digits and unit) and `Clamping range`. Older part
+  files and CSV files without these fields stay readable; imports move the old
+  technical-data lines into the typed fields, keeping their digits and unit.
 - **Assemblies**: a part can consist of component parts with quantities (tab
   *Accessories*, CSV column `Components`: `NUM:2|NUM2`); the bill of materials lists
   them under the assembly (nested assemblies resolved at any depth, priced as included).

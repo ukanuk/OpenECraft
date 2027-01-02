@@ -2356,7 +2356,7 @@ pub fn apply_cable_part(cable: &mut Cable, part: &Part) {
     if let Some(cs) = part.tech_value("Cross-section") {
         cable.cross_section = cs.to_string();
     }
-    cable.diameter = part.dimension_mm("Outer diameter").filter(|d| *d > 0.0).unwrap_or(0.0);
+    cable.diameter = part.outer_diameter_mm().unwrap_or(0.0);
 }
 
 /// Retargets explicit function references that belonged only to this cable article.

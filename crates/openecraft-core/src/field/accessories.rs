@@ -23,9 +23,14 @@ pub fn material(prj: &Project) -> Vec<(String, f32, Vec<String>)> {
     m.into_iter().map(|(k, (q, u))| (k, q, u)).collect()
 }
 
-/// Clamping range of a part in mm (technical data "Clamping range min" / "max").
+/// Clamping range of a part in mm (typed field, otherwise technical data "Clamping range min" / "max").
 pub fn clamping_range(prj: &Project, part: &str) -> Option<(f32, f32)> {
     crate::panel::clamping_range(prj, part)
+}
+
+/// Openings of a part's clamping range.
+pub fn clamping_ranges(prj: &Project, part: &str) -> Vec<crate::parts::ClampingRange> {
+    crate::panel::clamping_ranges(prj, part)
 }
 
 /// Accessories of unknown cables, glands that do not fit the cable, and shielded field
@@ -40,10 +45,14 @@ pub fn problems(prj: &Project, plan: &Plan) -> Vec<Issue> {
         if !a.kind.clamps() {
             continue;
         }
-        let Some((min, max)) = clamping_range(prj, &a.part) else { continue };
+        let ranges = clamping_ranges(prj, &a.part);
+        if ranges.is_empty() {
+            continue;
+        }
         let d = crate::routing3d::cable_diameter(c);
-        if d < min || d > max {
-            v.push(crate::issue!(Severity::Error, None, "Cable {} ({} mm) does not fit the clamping range of {} ({}–{} mm)", c.tag, format!("{d:.1}"), a.part, format!("{min}"), format!("{max}")));
+        if !ranges.iter().any(|r| r.contains(d)) {
+            let shown = crate::parts::clamping_text(&ranges);
+            v.push(crate::issue!(Severity::Error, None, "Cable {} ({} mm) does not fit the clamping range of {} ({})", c.tag, format!("{d:.1}"), a.part, shown));
         }
     }
     for fc in plan.cables.iter().filter(|c| c.shielded && c.routed()) {

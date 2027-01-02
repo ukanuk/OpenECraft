@@ -126,6 +126,67 @@ rápido.
   JSON las llevan; la columna CSV `Discrepancies` las guarda como un arreglo JSON.
   Los archivos de catálogo antiguos y los CSV sin `discrepancies` siguen siendo
   legibles.
+- **Diámetro exterior del cable y rango de sujeción** (pestaña *Datos técnicos*): un
+  artículo de cable guarda `outer_diameter` tal como está impreso en la hoja de
+  datos. Cada número es el texto decimal impreso (cadena JSON, p. ej. `"8.20"`,
+  `"0.60"`, `"5,5"`), nunca redondeado ni recortado, y `unit` es la unidad impresa
+  junto a él (`mm`, `cm`, `in`, `mil`, `µm`; si falta, significa mm). Un valor
+  ausente es desconocido; un `0` impreso es un cero real. Una tolerancia se guarda
+  como sus desviaciones impresas: `nominal` con `plus` y/o `minus` (Molex
+  `6,2 +0,2/-0 mm` guarda `minus` `"0"`). Los límites sin nominal usan `min` y
+  `max`, y un solo límite usa `max` o `min`. Un diámetro impreso como aproximado o típico (Helukabel `approx. 5.8 mm`, también `ca.`, `~`, `≈`, `typ.`) se guarda como el simple valor `5.8`; no hay un campo típico aparte ni una marca de «aproximado». Si todas las unidades coinciden, comparten un único campo `unit` (Heraeus `15 µm ± 1 µm` es `{"nominal":"15","plus":"1","minus":"1","unit":"µm"}`); si difieren, la unidad principal queda en `unit` y solo el número distinto lleva su propia unidad (`15 mm ± 1 µm` es `{"nominal":"15","plus":"1 µm","minus":"1 µm","unit":"mm"}`). Los números solo se convierten a
+  milímetros para comprobarlos o compararlos. El motivo está en
+  [ADR 0021](../../adr/0021-printed-cable-dimensions.md). Ejemplos de hojas de
+  datos, conservados cifra a cifra: Belden 2412 `0.224 in`; Lapp ÖLFLEX 190,
+  602002 `6.4 mm`; Helukabel UNIPUR, 18120 `approx. 5.8 mm`; Prysmian BFOU(I),
+  20110639 `12.5 ± 0.8 mm`; Molex 1210180467 `5,5 +/-0,2 mm`; Molex 1210180032
+  `6,2 +0,2/-0 mm`; Molex 1210180022 `5,1 +0,2/-0 mm`; Helukabel HELUTHERM 400,
+  50901 `2.1 - 2.6 mm` (solo límites); igus CF880.05.12 `max. 8.5 mm`; hilo de
+  oro para bonding de Heraeus `15 µm ± 1 µm` y `0.60 mil ± 0.04 mil`.
+  Como un solo texto de solo lectura, y editado en el editor como un solo campo
+  de texto, se muestra con la notación de desviaciones ISO 129 / ASME con las
+  cifras y la unidad guardadas: `8.2 mm` (solo nominal), `12.5 ± 0.8 mm`
+  (tolerancia simétrica), `8.2 +0.4/−0.2 mm` (tolerancia asimétrica),
+  `6,2 +0,2/0 mm` (una desviación cero sin signo), `2.1 to 2.6 mm` (límites sin
+  nominal, `to` en lugar de un guion), `≤ 8.5 mm` o `≥ 6.6 mm` (un solo límite)
+  y `8.2 +0.3 mm` o `8.2 −0.2 mm` (nominal y una desviación). El analizador
+  también lee entradas ASCII (`+/-`, `...`, `<=`, `>=`, `x`, `-` o un guion
+  corto entre límites), `max.`, `min.`, `approx.`, `typ.` y comas decimales, y las palabras de rango `bis`, `à` y `a`. El texto guardado y el CSV mantienen el `to` inglés; donde se muestra el texto (editor, resumen del artículo, propiedades, indicación), la palabra de rango se traduce (alemán `bis`, francés `à`, español `a`), mientras que las cifras impresas y el separador decimal se mantienen como se guardaron. Este texto
+  aparece bajo el campo del editor, en el resumen del artículo y como
+  propiedades de solo lectura `part.outer_diameter` (y `part.clamping_range`
+  para la notación del rango de sujeción) en marcadores, informes y etiquetas;
+  no se guarda. Cada campo del diámetro exterior también está disponible como
+  propiedad de longitud de solo lectura (`part.outer_diameter_nominal`,
+  `part.outer_diameter_plus`, `part.outer_diameter_minus`,
+  `part.outer_diameter_min`, `part.outer_diameter_max`) para usar `convert()`,
+  `unit_of()`, `round()` y `format()` en formatos del proyecto. Un prensaestopas, una abrazadera o un pasamuros guarda
+  `clamping_range` como una lista de aberturas, cada una con un número de cables
+  `count` y una ventana `min` / `max` como texto impreso, con `unit`. El editor
+  y el CSV muestran la notación del fabricante `N × MIN to MAX mm`. Ejemplos de
+  esa notación, no artículos del catálogo de este proyecto: `2 × 2 to 2 mm` es
+  icotek [KT 2|2 gy, no. 39935](https://www.icotek.com/en-us/products/cable-grommets/kt-multi-gy-39935)
+  (dos cables de 2 mm); `4 × 6 to 6 mm` es
+  [KT 4|6 gy, no. 39932](https://www.icotek.com/en-us/products/cable-grommets/kt-multi-gy-39932)
+  (cuatro cables de 6 mm); `1 × 10 to 11 mm` es
+  [KT 10 gy, no. 41210](https://www.icotek.com/en-us/products/cable-grommets/kt-gy-41210)
+  (un cable de 10 a 11 mm); `1 × 1 to 9.5 mm | 4 × 1 to 14.5 mm` es icotek
+  [KT-DT 5, no. 41540](https://www.icotek.com/en/products/cable-grommets/kt-dt-41540)
+  (un cable de 1 a 9,5 mm y cuatro cables de 1 a 14,5 mm); `4 × 6.5 to 9.0 mm` es el inserto
+  de sellado múltiple Lapp [SKINTOP DIX-M CUT 53611008](https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-gland-accessories-metric/multiple-sealing-insertsdust-protection/skintop-dix-m-automation.html)
+  (cuatro cables de 6,5 a 9,0 mm). Varias aberturas de un pasamuros múltiple se
+  separan con ` | `. Una coma es una coma decimal (`4 × 6,5 to 9 mm`). Solo se
+  convierte a milímetros para las comprobaciones: se aceptan mm, cm, m, km, in,
+  ft, mil y µm; un número sin unidad está en mm. Al elegir un artículo de cable
+  se copia el nominal tipificado, convertido a mm (o la línea antigua
+  `Outer diameter` de los datos técnicos) al cable del proyecto; los límites sin
+  nominal no dan un único diámetro. La comprobación de ajuste del prensaestopas
+  usa el rango de sujeción tipificado y recurre a `Clamping range min` / `max` de
+  los datos técnicos (una abertura de número 1). Un cable encaja cuando la
+  ventana de alguna abertura contiene su diámetro exterior. Columnas CSV
+  `Outer diameter` (la notación, con cifras y unidad) y `Clamping range`. Los
+  archivos de artículo antiguos y los CSV sin estos campos siguen siendo
+  legibles; las importaciones pasan las líneas antiguas de los datos técnicos a
+  los campos tipificados, conservando sus cifras y su unidad.
 - **Conjuntos**: un artículo puede constar de artículos componentes con cantidades
   (pestaña *Accesorios*, columna CSV `Components`: `NUM:2|NUM2`); la lista de materiales
   los lista bajo el conjunto (los conjuntos anidados se resuelven a cualquier profundidad,

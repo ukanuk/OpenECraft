@@ -419,6 +419,7 @@ Markers	标记
 Marking	标记
 Match case	区分大小写
 Material	材料
+Maximum	最大值
 Measured at the origin	在电源进线处测量
 Median {} %	中位数 {} %
 Medium	介质
@@ -427,6 +428,7 @@ Messages	消息
 Metal carriers meeting at a node are connected	在节点处相交的金属电缆桥架相互连接
 Metre	米
 Millimetre	毫米
+Minimum	最小值
 Minimum digits of the counter (leading zeros)	计数器最小位数（前导零）
 Missing parameter: {}	缺少参数：{}
 Missing value for --{}	缺少 --{} 的值

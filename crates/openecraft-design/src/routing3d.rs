@@ -676,7 +676,7 @@ impl Glands {
             return Entry::None;
         }
         let free = |g: &PanelItem| in_subgroup(prj, &g.part, "Cable entry") || !self.taken.contains_key(&g.id);
-        let fits = |g: &PanelItem| panel::clamping_range(prj, &g.part).is_none_or(|(min, max)| diameter >= min && diameter <= max);
+        let fits = |g: &PanelItem| panel::clamping_fits(prj, &g.part, diameter).unwrap_or(true);
         let key = |g: &PanelItem, d: f32| (!fits(g), d);
         let Some(best) = candidates.into_iter().filter(|(g, _)| free(g)).min_by(|a, b| key(a.0, a.1).partial_cmp(&key(b.0, b.1)).unwrap_or(std::cmp::Ordering::Equal).then(a.0.id.cmp(&b.0.id))) else {
             return Entry::Taken;

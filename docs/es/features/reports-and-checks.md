@@ -61,11 +61,13 @@ informe indican también la parte desconocida. La comprobación de cables nombra
 cable por metros que necesita una longitud. El cable contado por piezas conserva su
 cantidad de una pieza cuando no se indica longitud.
 
-Los artículos de cable pueden indicar `Outer diameter: 6.3 mm` en sus datos técnicos.
-Seleccionar el artículo aplica esta dimensión al tendido; un artículo sin una dimensión
-válida vuelve a la estimación a partir de sus conductores y su sección.
-`apply_cable_part` expone la misma operación de catálogo a través del registro de
-comandos compartido.
+Los artículos de cable pueden indicar un `outer_diameter` tipificado (el nominal,
+las desviaciones o los límites impresos como texto decimal, con la unidad impresa) o la línea antigua `Outer diameter: 6.3 mm` de los
+datos técnicos. Seleccionar el artículo aplica su nominal (o la línea antigua si no
+hay nominal; los límites sin nominal no dan un único diámetro) al tendido; un
+artículo sin una dimensión válida vuelve a la estimación a partir de sus
+conductores y su sección. `apply_cable_part` expone la misma operación de catálogo
+a través del registro de comandos compartido.
 El selector de cables incluye los artículos locales del proyecto además del catálogo
 configurado; los metadatos y las clasificaciones locales tienen prioridad para los
 números de artículo repetidos. `list_cable_parts` expone las opciones del proyecto y las

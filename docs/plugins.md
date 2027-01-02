@@ -1242,9 +1242,9 @@ wire cleanup and collinear merging preserve different policies and properties.
 
 `apply_cable_part` (`cable`, `part`) applies a project or built-in catalog part to
 an existing cable. It uses the same operation as the editor, including type,
-supplied core names and cross-section, and `Outer diameter` from technical data
-in millimetres. Missing or invalid diameters reset the override to zero so routing
-uses its estimate. It returns the configured cable fields and `diameter_mm` (zero
+supplied core names and cross-section, and the typed outer diameter (or
+`Outer diameter` from technical data) in millimetres. Missing or invalid diameters
+reset the override to zero so routing uses its estimate. It returns the configured cable fields and `diameter_mm` (zero
 means estimated), and rejects unknown cable or part names without changing state.
 
 `list_cable_parts` takes no parameters and returns the available cable articles

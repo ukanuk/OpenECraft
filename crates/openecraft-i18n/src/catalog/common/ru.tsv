@@ -427,6 +427,7 @@ Markers	Маркеры
 Marking	Маркировка
 Match case	С учётом регистра
 Material	Материал
+Maximum	Максимум
 Measured at the origin	Измерено на вводе
 Median {} %	Медиана {} %
 Medium	Среда
@@ -435,6 +436,7 @@ Messages	Сообщения
 Metal carriers meeting at a node are connected	Металлические кабельные конструкции, сходящиеся в узле, соединены
 Metre	Метр
 Millimetre	Миллиметр
+Minimum	Минимум
 Minimum digits of the counter (leading zeros)	Минимальное число разрядов счётчика (ведущие нули)
 Missing parameter: {}	Отсутствует параметр: {}
 Missing value for --{}	Отсутствует значение для --{}

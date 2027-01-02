@@ -25,7 +25,13 @@
     "voltage": "",
     "current": "",
     "power": "",
-    "tech_data": "Clamping range min: 64\nClamping range max: 70\nEAN: 4011617600077",
+    "tech_data": "EAN: 4011617600077",
+    "clamping_range": [
+      {
+        "min": 64,
+        "max": 70
+      }
+    ],
     "certificates": "",
     "datasheet": "",
     "width": 0,

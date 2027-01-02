@@ -476,6 +476,7 @@ Cable type	Kabeltyp	Type de câble	Tipo de cable
 Cable weight	Kabelgewicht	Poids du câble	Peso del cable
 Cable without tag	Kabel ohne Kennzeichen	Câble sans repère	Cable sin designación
 Cable {}	Kabel {}	Câble {}	Cable {}
+Cable {} ({} mm) does not fit the clamping range of {} ({})	Kabel {} ({} mm) passt nicht in den Klemmbereich von {} ({})	Le câble {} ({} mm) ne convient pas à la plage de serrage de {} ({})	El cable {} ({} mm) no encaja en el rango de apriete de {} ({})
 Cable {} ({} mm) does not fit the clamping range of {} ({}–{} mm)	Kabel {} ({} mm) passt nicht in den Klemmbereich von {} ({}–{} mm)	Le câble {} ({} mm) ne convient pas à la plage de serrage de {} ({}–{} mm)	El cable {} ({} mm) no encaja en el rango de apriete de {} ({}–{} mm)
 Cable {} already exists	Kabel {} existiert bereits	Le câble {} existe déjà	El cable {} ya existe
 Cable {} carries analogue signals of {} and must be shielded	Leitung {} führt Analogsignale von {} und muss geschirmt sein	Le câble {} transporte des signaux analogiques de {} et doit être blindé	El cable {} lleva señales analógicas de {} y debe estar apantallado
@@ -1696,7 +1697,6 @@ Mass	Masse	Masse	Masa
 Matches nothing in the project	Passt zu nichts im Projekt	Ne correspond à rien dans le projet	No coincide con nada del proyecto
 Mating faces	Steckseiten	Faces d'accouplement	Caras de acoplamiento
 Max. pressure (bar)	Max. Druck (bar)	Pression max. (bar)	Presión máx. (bar)
-Maximum	Maximum	Maximum	Máximo
 Maximum ambient temperature	Maximale Umgebungstemperatur	Température ambiante maximale	Temperatura ambiente máxima
 Maximum conductor cross-section	Maximaler Leiterquerschnitt	Section de conducteur maximale	Sección máxima del conductor
 Maximum installation altitude	Maximale Aufstellhöhe	Altitude d'installation maximale	Altitud de instalación máxima
@@ -1732,12 +1732,13 @@ Meter	Messgerät	Appareil de mesure	Instrumento de medida
 Meter cabinet	Zählerschrank	Armoire de comptage	Armario de contadores
 Meters, current transformers and drives in the main circuit	Messgeräte, Stromwandler und Antriebe im Hauptstromkreis	Appareils de mesure, transformateurs de courant et variateurs dans le circuit principal	Medidores, transformadores de corriente y accionamientos en el circuito principal
 Metric horsepower	Pferdestärke (metrisch)	Cheval-vapeur (métrique)	Caballo de vapor (métrico)
+Micrometre	Mikrometer	Micromètre	Micrómetro
+Mil	Mil	Mil	Mil
 Milliampere	Milliampere	Milliampère	Miliamperio
 Millibar	Millibar	Millibar	Milibar
 Millimetres	Millimeter	Millimètres	Milímetros
 Millisecond	Millisekunde	Milliseconde	Milisegundo
 Millivolt	Millivolt	Millivolt	Milivoltio
-Minimum	Minimum	Minimum	Mínimo
 Minimum ambient temperature	Minimale Umgebungstemperatur	Température ambiante minimale	Temperatura ambiente mínima
 Minimum bending radius	Minimaler Biegeradius	Rayon de courbure minimal	Radio de curvatura mínimo
 Minimum clearance	Mindestabstand	Distance minimale	Distancia mínima
@@ -2113,6 +2114,10 @@ Other module	Sonstige Baugruppe	Autre module	Otro módulo
 Other properties	Weitere Eigenschaften	Autres propriétés	Otras propiedades
 Our side is in file format {}, the other side in {}: the merged project has the newer one	Unsere Seite hat das Dateiformat {}, die andere Seite {}: Das gemergte Projekt hat das neuere	Notre côté est au format de fichier {}, l'autre côté au format {} : le projet fusionné a le plus récent	Nuestro lado tiene el formato de archivo {}, el otro lado {}: el proyecto fusionado tiene el más reciente
 Outdoor area	Außenbereich	Zone extérieure	Zona exterior
+Outer diameter (maximum)	Außendurchmesser (Maximum)	Diamètre extérieur (maximum)	Diámetro exterior (máximo)
+Outer diameter (minimum)	Außendurchmesser (Minimum)	Diamètre extérieur (minimum)	Diámetro exterior (mínimo)
+Outer diameter (nominal)	Außendurchmesser (Nennmaß)	Diamètre extérieur (nominal)	Diámetro exterior (nominal)
+Outer diameter (typical)	Außendurchmesser (typisch)	Diamètre extérieur (typique)	Diámetro exterior (típico)
 Outgoing circuits	Abgänge	Départs	Salidas
 Outgoing circuits (A)	Abgänge (A)	Départs (A)	Salidas (A)
 Output current	Ausgangsstrom	Courant de sortie	Corriente de salida
@@ -2311,6 +2316,11 @@ Part {}: a source of the discrepancy '{}' has no value	Artikel {}: eine Quelle d
 Part {}: a source value of the discrepancy '{}' holds a control character	Artikel {}: ein Quellenwert der Abweichung '{}' enthält ein Steuerzeichen	Article {} : une valeur de source de l'écart '{}' contient un caractère de contrôle	Artículo {}: un valor de fuente de la discrepancia '{}' contiene un carácter de control
 Part {}: more than {} discrepancies	Artikel {}: mehr als {} Abweichungen	Article {} : plus de {} écarts	Artículo {}: más de {} discrepancias
 Part {}: the archive address '{}' is no web address (http, https)	Artikel {}: die Archivadresse '{}' ist keine Webadresse (http, https)	Article {} : l'adresse d'archive '{}' n'est pas une adresse web (http, https)	Artículo {}: la dirección de archivo '{}' no es una dirección web (http, https)
+Part {}: the clamping range count {} is below 1	Artikel {}: die Anzahl {} des Klemmbereichs liegt unter 1	Article {} : le nombre {} de la plage de serrage est inférieur à 1	Artículo {}: el número {} del rango de sujeción es inferior a 1
+Part {}: the clamping range max {} is not plausible	Artikel {}: der Klemmbereich max. {} ist nicht plausibel	Article {} : la plage de serrage max. {} n'est pas plausible	Artículo {}: el rango de sujeción máx. {} no es plausible
+Part {}: the clamping range min {} is above its max {}	Artikel {}: der Klemmbereich min. {} liegt über seinem Max. {}	Article {} : la plage de serrage min. {} est au-dessus de son max. {}	Artículo {}: el rango de sujeción mín. {} está por encima de su máx. {}
+Part {}: the clamping range min {} is not plausible	Artikel {}: der Klemmbereich min. {} ist nicht plausibel	Article {} : la plage de serrage min. {} n'est pas plausible	Artículo {}: el rango de sujeción mín. {} no es plausible
+Part {}: the clamping range needs both a min and a max	Artikel {}: der Klemmbereich braucht ein Min. und ein Max.	Article {} : la plage de serrage a besoin d'un min. et d'un max.	Artículo {}: el rango de sujeción necesita un mín. y un máx.
 Part {}: the current '{}' is far above power over voltage (about {} A): an inrush current?	Artikel {}: der Strom '{}' liegt weit über Leistung durch Spannung (etwa {} A): ein Einschaltstrom?	Article {} : le courant '{}' est très supérieur à la puissance divisée par la tension (environ {} A) : un courant d'appel ?	Artículo {}: la corriente '{}' está muy por encima de la potencia dividida por la tensión (unos {} A): ¿una corriente de arranque?
 Part {}: the current '{}' needs its unit, e.g. {}	Artikel {}: der Strom '{}' braucht seine Einheit, z. B. {}	Article {} : le courant '{}' doit indiquer son unité, p. ex. {}	Artículo {}: la corriente '{}' necesita su unidad, p. ej. {}
 Part {}: the datasheet '{}' is neither a web address nor a file of the part	Artikel {}: das Datenblatt '{}' ist weder eine Webadresse noch eine Datei des Artikels	Article {} : la fiche technique '{}' n'est ni une adresse web ni un fichier de l'article	Artículo {}: la hoja de datos '{}' no es ni una dirección web ni un archivo del artículo
@@ -2325,6 +2335,11 @@ Part {}: the discrepancy of '{}' has no sources	Artikel {}: die Abweichung von '
 Part {}: the height {} is not plausible	Artikel {}: die Höhe {} ist nicht plausibel	Article {} : la hauteur {} n'est pas plausible	Artículo {}: el alto {} no es plausible
 Part {}: the manufacturer '{}' is spelled '{}' in the other parts	Artikel {}: der Hersteller '{}' wird in den anderen Artikeln '{}' geschrieben	Article {} : le fabricant '{}' s'écrit '{}' dans les autres articles	Artículo {}: el fabricante '{}' se escribe '{}' en los demás artículos
 Part {}: the manufacturer is missing	Artikel {}: der Hersteller fehlt	Article {} : le fabricant manque	Artículo {}: falta el fabricante
+Part {}: the outer diameter max {} is not plausible	Artikel {}: das Maximum des Außendurchmessers {} ist nicht plausibel	Article {} : le diamètre extérieur max. {} n'est pas plausible	Artículo {}: el diámetro exterior máx. {} no es plausible
+Part {}: the outer diameter min {} is above its max {}	Artikel {}: das Minimum {} des Außendurchmessers liegt über seinem Maximum {}	Article {} : le diamètre extérieur min. {} est au-dessus de son max. {}	Artículo {}: el diámetro exterior mín. {} está por encima de su máx. {}
+Part {}: the outer diameter min {} is not plausible	Artikel {}: das Minimum des Außendurchmessers {} ist nicht plausibel	Article {} : le diamètre extérieur min. {} n'est pas plausible	Artículo {}: el diámetro exterior mín. {} no es plausible
+Part {}: the outer diameter {} is not plausible	Artikel {}: der Außendurchmesser {} ist nicht plausibel	Article {} : le diamètre extérieur {} n'est pas plausible	Artículo {}: el diámetro exterior {} no es plausible
+Part {}: the outer diameter {} is outside its limits {}–{}	Artikel {}: der Außendurchmesser {} liegt außerhalb seiner Grenzen {}–{}	Article {} : le diamètre extérieur {} est hors de ses limites {}–{}	Artículo {}: el diámetro exterior {} está fuera de sus límites {}–{}
 Part {}: the part is an accessory and cannot have accessories of its own	Artikel {}: der Artikel ist ein Zubehör und kann kein eigenes Zubehör haben	Article {} : l'article est un accessoire et ne peut pas avoir ses propres accessoires	Artículo {}: el artículo es un accesorio y no puede tener accesorios propios
 Part {}: the part number '{}' consists of dots only	Artikel {}: die Artikelnummer '{}' besteht nur aus Punkten	Article {} : le numéro d'article '{}' n'est fait que de points	Artículo {}: el número de artículo '{}' consta solo de puntos
 Part {}: the part number '{}' holds a control character	Artikel {}: die Artikelnummer '{}' enthält ein Steuerzeichen	Article {} : le numéro d'article '{}' contient un caractère de commande	Artículo {}: el número de artículo '{}' contiene un carácter de control
@@ -4281,6 +4296,7 @@ the sizing tables the project names are not in this version	die im Projekt genan
 the variant {} of the file cannot be read: {}	die Variante {} der Datei kann nicht gelesen werden: {}	la variante {} du fichier ne peut pas être lue : {}	la variante {} del archivo no se puede leer: {}
 through cable passages into the neighbouring enclosure	durch Kabeldurchführungen in den Nachbarschrank	par des passages de câbles vers l'armoire voisine	a través de pasos de cables al armario vecino
 turquoise	türkis	turquoise	turquesa
+typ.	typ.	typ.	típ.
 unknown row {}	unbekannte Zeile {}	ligne inconnue {}	fila desconocida {}
 unlimited	unbegrenzt	illimité	ilimitado
 used: colour of the wire or core	belegt: Farbe der Ader oder Kabelader	utilisée : couleur du fil ou du conducteur	usado: color del cable o conductor
