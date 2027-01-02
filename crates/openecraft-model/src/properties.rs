@@ -2636,7 +2636,6 @@ pub fn part_field(p: &Part, key: &str) -> String {
             text.replace("typ. ", &format!("{} ", openecraft_i18n::tr("typ.")))
         },
         "part.outer_diameter_nominal" => exact_mm(p.outer_diameter.nominal_mm()),
-        "part.outer_diameter_typical" => exact_mm(p.outer_diameter.typical_mm()),
         "part.outer_diameter_plus" => exact_mm(p.outer_diameter.plus_mm()),
         "part.outer_diameter_minus" => exact_mm(p.outer_diameter.minus_mm()),
         "part.outer_diameter_min" => exact_mm(p.outer_diameter.min_value_mm()),

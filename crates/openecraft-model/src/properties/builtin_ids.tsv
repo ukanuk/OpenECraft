@@ -551,7 +551,7 @@
 551	part.outer_diameter
 552	part.clamping_range
 553	part.outer_diameter_nominal
-554	part.outer_diameter_typical
+554	part.reserved_554
 555	part.outer_diameter_plus
 556	part.outer_diameter_minus
 557	part.outer_diameter_min

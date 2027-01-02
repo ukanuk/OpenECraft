@@ -85,32 +85,28 @@ fn no_channel_of_a_plc_card_walks_the_project_while_its_symbols_are_kept() {
 #[test]
 fn outer_diameter_fields_are_read_only_length_properties_for_formats() {
     let mut prj = project();
-    let mut add = |num: &str, od: &str| {
-        prj.parts.push(Part {
-            number: num.into(),
-            outer_diameter: crate::parts::parse_outer_diameter_text(od).unwrap(),
-            ..Default::default()
-        });
+    let od = |f: [&str; 5], unit: &str| crate::parts::OuterDiameter::from_fields(f, unit).unwrap();
+    let mut add = |num: &str, d: crate::parts::OuterDiameter| {
+        prj.parts.push(Part { number: num.into(), outer_diameter: d, ..Default::default() });
     };
-    add("MIX", "15 mm ± 1 µm");
-    add("TYP", "approx. 5.8 mm");
-    add("MOL", "6,2 +0,2/-0 mm");
-    add("LIM", "2.1 - 2.6 mm");
-    add("HER", "0.60 mil ± 0.04 mil");
+    add("MIX", od(["15 mm", "1 µm", "1 µm", "", ""], ""));
+    add("HEL", od(["5.8", "", "", "", ""], "mm"));
+    add("MOL", od(["6,2", "0,2", "0", "", ""], "mm"));
+    add("LIM", od(["", "", "", "2.1", "2.6"], "mm"));
+    add("HER", od(["0.60", "0.04", "0.04", "", ""], "mil"));
 
     let mix = Object::Part("MIX".into());
     assert_eq!(get(&prj, &mix, "part.outer_diameter"), "15 mm ± 1 µm");
     assert_eq!(get(&prj, &mix, "part.outer_diameter_nominal"), "15");
     assert_eq!(get(&prj, &mix, "part.outer_diameter_plus"), "0.001");
     assert_eq!(get(&prj, &mix, "part.outer_diameter_minus"), "0.001");
-    assert_eq!(get(&prj, &mix, "part.outer_diameter_typical"), "");
     assert_eq!(get(&prj, &mix, "part.outer_diameter_min"), "");
     assert_eq!(get(&prj, &mix, "part.outer_diameter_max"), "");
 
-    let typ = Object::Part("TYP".into());
-    assert_eq!(get(&prj, &typ, "part.outer_diameter"), "typ. 5.8 mm");
-    assert_eq!(get(&prj, &typ, "part.outer_diameter_nominal"), "");
-    assert_eq!(get(&prj, &typ, "part.outer_diameter_typical"), "5.8");
+    // Helukabel approx. 5.8 mm is stored as the value.
+    let hel = Object::Part("HEL".into());
+    assert_eq!(get(&prj, &hel, "part.outer_diameter"), "5.8 mm");
+    assert_eq!(get(&prj, &hel, "part.outer_diameter_nominal"), "5.8");
 
     let mol = Object::Part("MOL".into());
     assert_eq!(get(&prj, &mol, "part.outer_diameter_minus"), "0", "printed zero stays 0");
